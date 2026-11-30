@@ -85,7 +85,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions, revealing or clipping the cards at the moving panel edge. On hover or keyboard focus, sweep white across the heading from left to right in either state, revealing black text as it passes. Reverse the sweep when hover or focus ends. Apply the disclosure and highlight immediately for reduced motion. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
 
-Place the TT+ introduction and inventory on the landing page. Display partner logos in a spaced, noninteractive grid.
+Center the TT+ Audio logo and supporting line beneath the equipment list. Display partner logos in a spaced, noninteractive grid.
 
 ### Supporting pages
 

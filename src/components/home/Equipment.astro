@@ -13,16 +13,6 @@ import "./equipment.css";
   <div class="section-heading">
     <h2 id="equipment-title" data-home-reveal="title">Equipment</h2>
   </div>
-  <div class="equipment-intro">
-    <img
-      src="/partners/tt-audio.png"
-      alt="TT+ Audio"
-      width="180"
-      height="100"
-      loading="lazy"
-    />
-    <p class="muted">TT+ Audio is at the core of our live sound systems.</p>
-  </div>
   <div class="equipment-list">
     {
       equipmentGroups.map((group) => (
@@ -58,5 +48,15 @@ import "./equipment.css";
         </details>
       ))
     }
+  </div>
+  <div class="equipment-brand">
+    <img
+      src="/partners/tt-audio.png"
+      alt="TT+ Audio"
+      width="180"
+      height="100"
+      loading="lazy"
+    />
+    <p class="muted">TT+ Audio is at the core of our live sound systems.</p>
   </div>
 </section>

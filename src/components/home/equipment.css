@@ -1,16 +1,15 @@
-.equipment-intro {
+.equipment-brand {
   display: grid;
-  grid-template-columns: 144px 1fr;
-  gap: 2rem;
-  align-items: center;
-  margin-bottom: 1.75rem;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  text-align: center;
 }
-.equipment-intro img {
-  width: 100%;
+.equipment-brand img {
+  width: clamp(6.25rem, 11vw, 9rem);
   height: auto;
-  object-fit: contain;
 }
-.equipment-intro p {
+.equipment-brand p {
   margin: 0;
 }
 .equipment-group {
@@ -160,10 +159,6 @@
   }
 }
 @media (max-width: 600px) {
-  .equipment-intro {
-    grid-template-columns: 100px 1fr;
-    gap: 1rem;
-  }
   .equipment-summary-content {
     grid-template-columns: 1fr 24px;
     gap: 0.25rem 0.5rem;
