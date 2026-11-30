@@ -1,3 +1,9 @@
-.stories-section {
-  padding-top: 2rem;
+#workmap {
+  position: relative;
+}
+
+/* Keep existing links to the former Stories section working. */
+#stories {
+  position: absolute;
+  top: 0;
 }

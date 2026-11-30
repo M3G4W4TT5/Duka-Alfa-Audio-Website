@@ -3,10 +3,10 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import Hero from "../components/home/Hero";
 import AboutIntro from "../components/home/AboutIntro.astro";
 import ServiceCard from "../components/ui/ServiceCard.astro";
-import StoriesCarousel from "../components/home/StoriesCarousel";
+import WorkAtlas from "../components/workmap/WorkAtlas";
 import Equipment from "../components/home/Equipment.astro";
 import Partners from "../components/home/Partners.astro";
-import { heroSlides, services, site, stories } from "../lib/content";
+import { heroSlides, services, site } from "../lib/content";
 import { browserPhoto } from "../lib/images";
 import "../styles/home.css";
 import "../styles/reveal.css";
@@ -18,17 +18,10 @@ const slides = await Promise.all(
     durationMs: slide.durationMs,
   })),
 );
-const storySlides = await Promise.all(
-  stories.map(async (story) => ({
-    slug: story.slug,
-    title: story.title,
-    tags: story.tags,
-    photo: await browserPhoto(story.photo),
-  })),
-);
+const { initialArticleSlug, title } = Astro.props;
 ---
 
-<SiteLayout home>
+<SiteLayout home title={title}>
   <Hero
     slides={slides}
     title={site.heroTitle}
@@ -49,27 +42,11 @@ const storySlides = await Promise.all(
       }
     </div>
   </section>
-  {
-    storySlides.length > 0 && (
-      <section
-        class="stories-section"
-        id="stories"
-        aria-labelledby="stories-title"
-      >
-        <>
-          <div class="section-heading wrap">
-            <>
-              <h2 id="stories-title" data-home-reveal="title">Selected Stories</h2>
-            </>
-          </div>
-          <StoriesCarousel
-            stories={storySlides}
-            client:visible={{ rootMargin: "600px" }}
-          />
-        </>
-      </section>
-    )
-  }
+  <section id="workmap" aria-labelledby="work-index-title">
+    <div id="stories"></div>
+    <WorkAtlas initialArticleSlug={initialArticleSlug} client:visible={{ rootMargin: "600px" }} />
+    {initialArticleSlug && <script is:inline>document.getElementById("workmap").scrollIntoView({ behavior: "instant" });</script>}
+  </section>
   <Equipment />
   <Partners />
 </SiteLayout>

@@ -1,0 +1,9 @@
+---
+import Home from "../index.astro";
+import { caseStudies } from "../../lib/content";
+
+export function getStaticPaths() {
+  return caseStudies.map(({ slug, title }) => ({ params: { slug }, props: { title } }));
+}
+---
+<Home initialArticleSlug={Astro.params.slug} title={Astro.props.title} />

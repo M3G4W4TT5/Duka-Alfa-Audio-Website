@@ -1,8 +1,8 @@
 # Former overview pages
 /services /#services 301
 /services/ /#services 301
-/stories /#stories 301
-/stories/ /#stories 301
+/stories /#workmap 301
+/stories/ /#workmap 301
 /equipment /#equipment 301
 /equipment/ /#equipment 301
 /partners /#partners 301

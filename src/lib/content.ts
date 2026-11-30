@@ -15,3 +15,4 @@ export {
   stories,
 } from "../data/site";
 export { history } from "../data/history";
+export { caseStudies } from "../data/workmap/cases";
