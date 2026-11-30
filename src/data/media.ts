@@ -26,6 +26,10 @@ import gts_29 from "../assets/equipment/gts-29.png";
 import xps_16k from "../assets/equipment/xps-16k.png";
 import avantis from "../assets/equipment/avantis.png";
 import eaw_kf740 from "../assets/equipment/eaw-kf740.png";
+import rcf_sub_8006_as from "../assets/equipment/rcf-sub-8006-as.png";
+import midas_m32_live from "../assets/equipment/midas-m32-live.png";
+import behringer_wing from "../assets/equipment/behringer-wing.png";
+import pioneer_dj_djm_a9 from "../assets/equipment/pioneer-dj-djm-a9.png";
 
 export const media = {
   "dokufest-2024": dokufest_2024,
@@ -56,4 +60,8 @@ export const media = {
   "xps-16k": xps_16k,
   avantis: avantis,
   "eaw-kf740": eaw_kf740,
+  "rcf-sub-8006-as": rcf_sub_8006_as,
+  "midas-m32-live": midas_m32_live,
+  "behringer-wing": behringer_wing,
+  "pioneer-dj-djm-a9": pioneer_dj_djm_a9,
 };

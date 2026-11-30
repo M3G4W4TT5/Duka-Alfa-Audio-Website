@@ -26,11 +26,15 @@ import "./equipment.css";
   <div class="equipment-list">
     {
       equipmentGroups.map((group) => (
-        <details class="equipment-group" open={group.id === "sound"}>
+        <details class="equipment-group">
           <summary>
-            <span>{group.title}</span>
-            <span class="equipment-summary">{group.summary}</span>
-            <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />
+            {[false, true].map((fill) => (
+              <span class:list={["equipment-summary-content", { "equipment-summary-fill": fill }]} aria-hidden={fill || undefined}>
+                <span class="equipment-summary-title">{group.title}</span>
+                <span class="equipment-summary">{group.summary}</span>
+                <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />
+              </span>
+            ))}
           </summary>
           <ul class="equipment-products" role="list">
             {group.items.map((item) => (

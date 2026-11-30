@@ -43,7 +43,6 @@ interface EquipmentItem {
   photo?: Photo;
 }
 export interface EquipmentGroup {
-  id: string;
   title: string;
   summary: string;
   items: EquipmentItem[];

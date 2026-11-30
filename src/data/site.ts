@@ -235,7 +235,6 @@ export const partners: Partner[] = [
 
 export const equipmentGroups: EquipmentGroup[] = [
   {
-    id: "sound",
     title: "Sound",
     summary: "Line arrays, subwoofers, consoles and DJ gear",
     items: [
@@ -283,17 +282,29 @@ export const equipmentGroups: EquipmentGroup[] = [
         description: "KF740 shown.",
         photo: { image: media["eaw-kf740"], alt: "EAW KF740 line array module." },
       },
-      { name: "RCF subwoofers" },
-      { name: "Midas M32 / M32R", description: "Digital mixing consoles." },
+      {
+        name: "RCF subwoofers",
+        description: "SUB 8006-AS shown as an example.",
+        photo: { image: media["rcf-sub-8006-as"], alt: "RCF SUB 8006-AS subwoofer." },
+      },
+      {
+        name: "Midas M32 / M32R",
+        description: "Digital mixing consoles. M32 LIVE pictured.",
+        photo: { image: media["midas-m32-live"], alt: "Midas M32 LIVE digital mixing console." },
+      },
       {
         name: "Behringer WING / WING Compact",
-        description: "Digital mixing consoles.",
+        description: "Digital mixing consoles. WING pictured.",
+        photo: { image: media["behringer-wing"], alt: "Behringer WING digital mixing console." },
       },
-      { name: "AlphaTheta / Pioneer DJ", description: "CDJs and DJ mixers." },
+      {
+        name: "AlphaTheta / Pioneer DJ",
+        description: "CDJs and mixers. DJM-A9 shown as an example.",
+        photo: { image: media["pioneer-dj-djm-a9"], alt: "Pioneer DJ DJM-A9 mixer." },
+      },
     ],
   },
   {
-    id: "rigging",
     title: "Rigging",
     summary: "Speaker suspension and stage hoists",
     items: [
@@ -309,7 +320,6 @@ export const equipmentGroups: EquipmentGroup[] = [
     ],
   },
   {
-    id: "stage",
     title: "Stage",
     summary: "Decking, roof and support towers",
     items: [
@@ -320,7 +330,6 @@ export const equipmentGroups: EquipmentGroup[] = [
     ],
   },
   {
-    id: "lights",
     title: "Lights",
     summary: "Beam fixtures, LED bars and lighting control",
     items: [
@@ -330,7 +339,6 @@ export const equipmentGroups: EquipmentGroup[] = [
     ],
   },
   {
-    id: "led-screens",
     title: "LED Screens",
     summary: "24 modular rental panels",
     items: [

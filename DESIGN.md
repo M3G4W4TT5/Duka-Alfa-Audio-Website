@@ -83,7 +83,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 ### Equipment and partners
 
-Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Open Sound by default. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
+Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Start every group collapsed. On hover or keyboard focus, sweep white across the collapsed heading from left to right, revealing black text as it passes. Reverse the sweep when hover or focus ends and show the filled state immediately for reduced motion. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
 
 Place the TT+ introduction and inventory on the landing page. Display partner logos in a spaced, noninteractive grid.
 
