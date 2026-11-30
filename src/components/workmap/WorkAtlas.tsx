@@ -332,7 +332,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   return <div className="work-track" ref={track}>
     <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}
       onPointerDownCapture={resumeWorkmap} onKeyDownCapture={resumeWorkmap}>
-    <div className="work-hero">
+    <div className="section-heading work-hero">
       <h2 id="work-index-title">Work</h2>
       <button type="button" ref={drawerButton} className="hero-toggle" aria-labelledby="work-index-title"
         aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
