@@ -238,19 +238,29 @@ export const equipmentGroups: EquipmentGroup[] = [
     id: "sound",
     title: "Sound",
     summary: "Line arrays, subwoofers, consoles and DJ gear",
-    featured: [
+    items: [
       {
-        name: "TT+ Audio GTX 12 / GTX 10",
-        description: "Touring line-array modules.",
+        name: "TT+ Audio GTX 12",
+        description: "Touring line-array module.",
         photo: {
           image: media["gtx-12"],
           alt: "TT+ Audio GTX 12 line array module.",
         },
       },
       {
-        name: "TT+ Audio GTS 29 / GTS 19",
-        description: "Ground-stacked and flown subwoofers.",
+        name: "TT+ Audio GTX 10",
+        description: "Touring line-array module.",
+        photo: { image: media["gtx-10"], alt: "TT+ Audio GTX 10 line array module." },
+      },
+      {
+        name: "TT+ Audio GTS 29",
+        description: "Ground-stacked subwoofer.",
         photo: { image: media["gts-29"], alt: "TT+ Audio GTS 29 subwoofer." },
+      },
+      {
+        name: "TT+ Audio GTS 19G",
+        description: "Subwoofer for flown arrays.",
+        photo: { image: media["gts-19g"], alt: "TT+ Audio GTS 19G subwoofer." },
       },
       {
         name: "RCF XPS 16K",
@@ -268,9 +278,12 @@ export const equipmentGroups: EquipmentGroup[] = [
           alt: "Allen & Heath Avantis digital mixing console.",
         },
       },
-    ],
-    items: [
-      { name: "EAW line arrays and RCF subwoofers" },
+      {
+        name: "EAW line arrays",
+        description: "KF740 shown.",
+        photo: { image: media["eaw-kf740"], alt: "EAW KF740 line array module." },
+      },
+      { name: "RCF subwoofers" },
       { name: "Midas M32 / M32R", description: "Digital mixing consoles." },
       {
         name: "Behringer WING / WING Compact",
@@ -287,6 +300,10 @@ export const equipmentGroups: EquipmentGroup[] = [
       {
         name: "Flown TT+ Audio systems",
         description: "GTX line arrays and GTS 19 subwoofers.",
+        photo: {
+          image: media["gtx-array-system"],
+          alt: "Example of a suspended TT+ Audio GTX line array.",
+        },
       },
       { name: "Stage hoists" },
     ],

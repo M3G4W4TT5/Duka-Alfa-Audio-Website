@@ -18,10 +18,14 @@ import gate_detail from "../assets/photos/gate-detail.jpg";
 import production from "../assets/photos/production.jpg";
 import rental from "../assets/photos/rental.jpg";
 import lighting from "../assets/photos/lighting.jpg";
+import gtx_10 from "../assets/equipment/gtx-10.png";
 import gtx_12 from "../assets/equipment/gtx-12.png";
+import gtx_array_system from "../assets/equipment/gtx-array-system.png";
+import gts_19g from "../assets/equipment/gts-19g.png";
 import gts_29 from "../assets/equipment/gts-29.png";
 import xps_16k from "../assets/equipment/xps-16k.png";
 import avantis from "../assets/equipment/avantis.png";
+import eaw_kf740 from "../assets/equipment/eaw-kf740.png";
 
 export const media = {
   "dokufest-2024": dokufest_2024,
@@ -44,8 +48,12 @@ export const media = {
   production: production,
   rental: rental,
   lighting: lighting,
+  "gtx-10": gtx_10,
   "gtx-12": gtx_12,
+  "gtx-array-system": gtx_array_system,
+  "gts-19g": gts_19g,
   "gts-29": gts_29,
   "xps-16k": xps_16k,
   avantis: avantis,
+  "eaw-kf740": eaw_kf740,
 };

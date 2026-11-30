@@ -40,11 +40,11 @@ export interface Partner {
 interface EquipmentItem {
   name: string;
   description?: string;
+  photo?: Photo;
 }
 export interface EquipmentGroup {
   id: string;
   title: string;
   summary: string;
-  featured?: Array<EquipmentItem & { photo: Photo }>;
   items: EquipmentItem[];
 }

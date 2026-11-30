@@ -1,5 +1,5 @@
 ---
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ImageOff } from "lucide-react";
 import { equipmentGroups } from "../../lib/content";
 import Photo from "../media/Photo.astro";
 import "./equipment.css";
@@ -32,31 +32,23 @@ import "./equipment.css";
             <span class="equipment-summary">{group.summary}</span>
             <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />
           </summary>
-          <div class="equipment-group-content">
-            {group.featured && (
-              <ul class="equipment-products" role="list">
-                {group.featured.map((item) => (
-                  <li class="equipment-product">
-                    <div class="equipment-photo">
-                      <Photo photo={item.photo} sizes="(min-width: 900px) 25vw, 50vw" />
-                    </div>
-                    <div class="equipment-product-copy">
-                      <h3>{item.name}</h3>
-                      {item.description && <p>{item.description}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <ul class="equipment-items" role="list">
-              {group.items.map((item) => (
-                <li>
-                  <span>{item.name}</span>
+          <ul class="equipment-products" role="list">
+            {group.items.map((item) => (
+              <li class="equipment-product">
+                <div class="equipment-photo">
+                  {item.photo ? (
+                    <Photo photo={item.photo} sizes="(min-width: 900px) 25vw, 50vw" />
+                  ) : (
+                    <ImageOff className="equipment-placeholder" size={28} strokeWidth={1.25} aria-hidden="true" />
+                  )}
+                </div>
+                <div class="equipment-product-copy">
+                  <h3>{item.name}</h3>
                   {item.description && <p>{item.description}</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </details>
       ))
     }
