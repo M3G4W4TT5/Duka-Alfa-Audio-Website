@@ -120,8 +120,12 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
         <ArticleGallery key={study.slug} study={study} />
         <div className="case-article__details">
           <p className="summary">{study.summary}</p>
-          <h3>Equipment</h3>
           <h3>Services</h3>
+          <p>{study.services ?? 'Project service description goes here.'}</p>
+          <h3>Equipment</h3>
+          {study.equipment
+            ? <ul>{study.equipment.map((item) => <li key={item}>{item}</li>)}</ul>
+            : <p>Project equipment list goes here.</p>}
         </div>
       </div></div>
     </article>
