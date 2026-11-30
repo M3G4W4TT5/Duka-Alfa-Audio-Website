@@ -195,6 +195,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     const study = studiesBySlug.get(link?.dataset.readMore ?? '');
     if (!link || !study) return;
     event.preventDefault();
+    if (!article) alignToRow(rowSlug(study.slug));
     if (drawer) {
       setDrawer(false);
       setPointed(undefined);

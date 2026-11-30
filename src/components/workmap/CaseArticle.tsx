@@ -118,7 +118,11 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
           <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
         </header>
         <ArticleGallery key={study.slug} study={study} />
-        <p className="summary">{study.summary}</p>
+        <div className="case-article__details">
+          <p className="summary">{study.summary}</p>
+          <h3>Equipment</h3>
+          <h3>Services</h3>
+        </div>
       </div></div>
     </article>
   </dialog>;
