@@ -69,7 +69,7 @@ Service cards are whole-card links to their detail pages. Retain the subtle imag
 
 ### Homepage
 
-Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title. Footer text and controls stay static during the scroll reveal. Behind them, use the navigation menu's pointer-lit Chladni simulation and a dark overlay for legibility. Pause it when covered or offscreen and use a solid dark background for reduced motion.
+Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title on scroll. Footer text and controls stay static during the scroll reveal. Behind them, use the navigation menu's pointer-lit Chladni simulation and a dark overlay for legibility. Pause it when covered or offscreen and use a solid dark background for reduced motion.
 
 ### Hero
 
@@ -83,7 +83,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 ### Equipment and partners
 
-Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Start every group collapsed. On hover or keyboard focus, sweep white across the collapsed heading from left to right, revealing black text as it passes. Reverse the sweep when hover or focus ends and show the filled state immediately for reduced motion. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
+Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions, revealing or clipping the cards at the moving panel edge. On hover or keyboard focus, sweep white across the heading from left to right in either state, revealing black text as it passes. Reverse the sweep when hover or focus ends. Apply the disclosure and highlight immediately for reduced motion. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
 
 Place the TT+ introduction and inventory on the landing page. Display partner logos in a spaced, noninteractive grid.
 

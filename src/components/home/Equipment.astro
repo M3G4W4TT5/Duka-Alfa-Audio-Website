@@ -36,23 +36,25 @@ import "./equipment.css";
               </span>
             ))}
           </summary>
-          <ul class="equipment-products" role="list">
-            {group.items.map((item) => (
-              <li class="equipment-product">
-                <div class="equipment-photo">
-                  {item.photo ? (
-                    <Photo photo={item.photo} sizes="(min-width: 900px) 25vw, 50vw" />
-                  ) : (
-                    <ImageOff className="equipment-placeholder" size={28} strokeWidth={1.25} aria-hidden="true" />
-                  )}
-                </div>
-                <div class="equipment-product-copy">
-                  <h3>{item.name}</h3>
-                  {item.description && <p>{item.description}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div class="equipment-panel">
+            <ul class="equipment-products" role="list">
+              {group.items.map((item) => (
+                <li class="equipment-product">
+                  <div class="equipment-photo">
+                    {item.photo ? (
+                      <Photo photo={item.photo} sizes="(min-width: 900px) 25vw, 50vw" />
+                    ) : (
+                      <ImageOff className="equipment-placeholder" size={28} strokeWidth={1.25} aria-hidden="true" />
+                    )}
+                  </div>
+                  <div class="equipment-product-copy">
+                    <h3>{item.name}</h3>
+                    {item.description && <p>{item.description}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </details>
       ))
     }

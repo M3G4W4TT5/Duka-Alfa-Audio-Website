@@ -57,11 +57,11 @@
 .equipment-summary-fill .equipment-summary {
   color: inherit;
 }
-.equipment-group:not([open]) > summary:focus-visible .equipment-summary-fill {
+.equipment-group > summary:focus-visible .equipment-summary-fill {
   mask-position: left center;
 }
 @media (hover: hover) and (pointer: fine) {
-  .equipment-group:not([open]) > summary:hover .equipment-summary-fill {
+  .equipment-group > summary:hover .equipment-summary-fill {
     mask-position: left center;
   }
 }
@@ -77,6 +77,41 @@
 }
 .equipment-group[open] .equipment-chevron {
   transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .equipment-group {
+    --equipment-panel-duration: 1s;
+    /* Samples of the reference's in-out quintic easing at 5% intervals. */
+    --equipment-panel-easing: linear(
+      0, 0.000005, 0.00016, 0.001215, 0.00512, 0.015625, 0.03888,
+      0.084035, 0.16384, 0.295245, 0.5, 0.704755, 0.83616, 0.915965,
+      0.96112, 0.984375, 0.99488, 0.998785, 0.99984, 0.999995, 1
+    );
+  }
+  .equipment-chevron {
+    transition: transform 500ms linear(
+      0, 0.0008, 0.0128, 0.0648, 0.2048, 0.5, 0.7952, 0.9352, 0.9872, 0.9992, 1
+    );
+  }
+  .equipment-group[open] .equipment-chevron {
+    transition: transform var(--equipment-panel-duration) var(--equipment-panel-easing);
+  }
+  @supports selector(::details-content) and (transition-behavior: allow-discrete) {
+    .equipment-group::details-content {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      overflow: clip;
+      transition:
+        grid-template-rows var(--equipment-panel-duration) var(--equipment-panel-easing),
+        content-visibility var(--equipment-panel-duration) allow-discrete;
+    }
+    .equipment-group[open]::details-content {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .equipment-panel {
+      min-block-size: 0;
+    }
+  }
 }
 .equipment-products {
   display: grid;
