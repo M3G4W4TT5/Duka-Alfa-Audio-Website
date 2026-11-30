@@ -17,8 +17,10 @@
   }
 
   .history[data-motion] .history-signature[data-shown] .history-signature-stroke {
-    --signature-delay: max(0ms, var(--reveal-body-duration) + var(--reveal-body-stagger) * var(--signature-line-order) + 80ms - var(--signature-elapsed));
-    animation: sign-founder-name var(--stroke-duration) linear calc(var(--signature-delay) + var(--stroke-delay)) forwards;
+    --signature-speed: 1.25;
+    --signature-delay: max(0ms, var(--reveal-body-duration) + var(--reveal-body-stagger) * var(--signature-line-order) - 120ms - var(--signature-elapsed));
+    animation: sign-founder-name calc(var(--stroke-duration) / var(--signature-speed)) linear
+      calc(var(--signature-delay) + var(--stroke-delay) / var(--signature-speed)) forwards;
   }
 }
 

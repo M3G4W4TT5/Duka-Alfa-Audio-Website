@@ -99,7 +99,7 @@ The 404 page uses the FK site typography, the eyebrow “OOPS! WRONG TURN”, a 
 
 The About Us page opens directly on the 2008–2026 company history. Lay it out as a continuous horizontal sequence on landscape screens from 64rem wide. Use a vertical reading order on narrow and portrait screens. On desktop, set each year above its story and alternate text columns with inset and full-bleed photographs. Reduce the year size on shorter landscape screens. On mobile, introduce the story before the year. Set the years and titles in white and the lightweight body copy in soft grey on black. Use existing event photography for the review.
 
-The About header uses the shared phone icon linking to Contact. Overlay a minimal Return to home link on the final photograph of the current timeline. Place the original sign-off beneath the founder’s note and reveal its strokes after the text. Omit the footer and inline contact links on this page.
+The About header uses the shared phone icon linking to Contact. Overlay a minimal Return to home link on the final photograph of the current timeline. Place the original sign-off beneath the founder’s note and begin its 1.44-second handwriting reveal 120ms before the final line finishes fading. Omit the footer and inline contact links on this page.
 
 Stagger the year digits and headline lines upwards through masks. Fade in the body copy line by line. Reveal inset photographs from the lower edge or corner and let the image travel slightly inside its frame on the reading axis. Keep the timeline in a single expanded view. Reduced motion shows the complete text and images immediately.
 
