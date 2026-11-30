@@ -92,8 +92,12 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
     visibleArticle.current = study;
     afterPack.current = undefined;
     setPacking(false);
-    rememberMap(study.slug, article ? '/#workmap' : undefined);
-    pushArticle(study.slug, link.href);
+    if (article) {
+      history.replaceState({ ...history.state, dukaAtlas: { view: 'article', slug: study.slug } }, '', link.href);
+    } else {
+      rememberMap(study.slug);
+      pushArticle(study.slug, link.href);
+    }
     setArticle(study);
   }
 

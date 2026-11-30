@@ -55,7 +55,7 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
   </figure>;
 }
 
-export default function CaseArticle({ study, packing, onPacked }: { study: CaseStudy; packing: boolean; onPacked: () => void }) {
+export default function CaseArticle({ study, editions, packing, onPacked }: { study: CaseStudy; editions?: readonly CaseStudy[]; packing: boolean; onPacked: () => void }) {
   const root = useRef<HTMLElement>(null);
   const packed = useEffectEvent(onPacked);
   useLayoutEffect(() => {
@@ -94,6 +94,10 @@ export default function CaseArticle({ study, packing, onPacked }: { study: CaseS
           <span className="category">{study.workType}</span>
         </div>
         <h2 id="case-article-title">{study.title}</h2>
+        {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
+          {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
+            aria-current={item.slug === study.slug ? 'page' : undefined}>{item.edition?.label ?? item.edition?.year}</a>)}
+        </nav>}
         <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
       </header>
       <p className="summary">{study.summary}</p>

@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
+import type { CaseStudy } from '../../data/workmap/cases';
+
+export const scrollPerProject = 100;
+type Row = { study: CaseStudy };
+
+// CSS pins the atlas. The page's native scroll offset drives the list on wheel, touch and keyboard.
+export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) => void) {
+  const track = useRef<HTMLDivElement>(null);
+  const lastSlot = useRef<number | undefined>(undefined);
+  const visibleRows = useRef(rows);
+  useLayoutEffect(() => { visibleRows.current = rows; }, [rows]);
+
+  function progress() {
+    const node = track.current;
+    if (!node?.firstElementChild) return 0;
+    return Math.round(parseFloat(getComputedStyle(node.firstElementChild).top) - node.getBoundingClientRect().top);
+  }
+
+  const readScroll = useEffectEvent(() => {
+    const distance = progress();
+    const slot = Math.ceil(distance / scrollPerProject) - 1;
+    const previous = lastSlot.current;
+    lastSlot.current = slot;
+    if (slot === previous || !rows.length) return;
+    if (slot >= 0 && slot < rows.length) browse(rows[slot].study);
+    else if (previous !== undefined && previous >= 0 && previous < rows.length) {
+      browse(rows[slot < 0 ? 0 : rows.length - 1].study);
+    }
+  });
+
+  useEffect(() => {
+    readScroll();
+    window.addEventListener('scroll', readScroll, { passive: true });
+    return () => window.removeEventListener('scroll', readScroll);
+  }, []);
+
+  // A click or pin selection within the pinned section moves the scroll sequence to that row.
+  const alignToRow = useCallback((slug?: string) => {
+    const items = visibleRows.current;
+    const distance = progress();
+    if (distance < -1 || distance > items.length * scrollPerProject) return;
+    const index = items.findIndex(({ study }) => study.slug === slug);
+    if (index < 0 || index === Math.ceil(distance / scrollPerProject) - 1) return;
+    lastSlot.current = index;
+    window.scrollBy({ top: (index + 0.5) * scrollPerProject - distance, behavior: 'instant' });
+  }, []);
+
+  return { track, alignToRow };
+}

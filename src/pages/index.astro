@@ -42,7 +42,7 @@ const { initialArticleSlug, title } = Astro.props;
       }
     </div>
   </section>
-  <section id="workmap" aria-labelledby="work-index-title">
+  <section class="wrap" id="workmap" aria-labelledby="work-index-title">
     <div id="stories"></div>
     <WorkAtlas initialArticleSlug={initialArticleSlug} client:visible={{ rootMargin: "600px" }} />
     {initialArticleSlug && <script is:inline>document.getElementById("workmap").scrollIntoView({ behavior: "instant" });</script>}

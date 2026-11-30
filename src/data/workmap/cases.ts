@@ -8,6 +8,7 @@ export interface CaseStudy {
   title: string;
   city: string;
   coordinates: [longitude: number, latitude: number];
+  edition?: { series: string; year: number; label?: string };
   approximateLocation?: boolean;
   tags: readonly string[];
   mapDescription?: string;
@@ -28,6 +29,7 @@ const rilindjaWarehouse: [number, number] = [21.15502, 42.65982];
 
 const entries: readonly CatalogEntry[] = [
   {
+    edition: { series: 'DokuFest', year: 2025 },
     slug: 'dokufest', title: 'DokuFest 2025', city: 'Prizren',
     workType: 'Festivals', coordinates: dokuKino,
     tags: ['festival', 'cinema', 'production'],
@@ -42,6 +44,7 @@ const entries: readonly CatalogEntry[] = [
     summary: 'NGOM hired Duka for the 2025 edition at Prizren Fortress. The crew supplied the sound system, lighting, staging, LED screens and DJ equipment. Armen Miran was on the bill.',
   },
   {
+    edition: { series: 'DokuFest', year: 2024 },
     slug: 'dokufest-2024', title: 'DokuFest 2024', city: 'Prizren',
     workType: 'Festivals', coordinates: dokuKino,
     tags: ['festival', 'cinema'],
@@ -49,6 +52,7 @@ const entries: readonly CatalogEntry[] = [
     summary: 'Prizren’s documentary and short-film festival extends into the evening with live music. This selection follows the 2024 edition. DokuKino is the map reference for a festival spread across several venues.',
   },
   {
+    edition: { series: 'DokuFest', year: 2022 },
     slug: 'dokufest-2022', title: 'DokuFest 2022', city: 'Prizren',
     workType: 'Festivals', coordinates: dokuKino,
     tags: ['festival', 'cinema'],
@@ -112,6 +116,7 @@ const entries: readonly CatalogEntry[] = [
     summary: 'DokuFest presented the concert as part of its 2025 DokuNights programme. Duka’s own photographs show the flown sound system by day and the crowd from the side of the fortress stage after dark.',
   },
   {
+    edition: { series: 'RAVE 15 Years', year: 2025, label: 'Sven Väth' },
     slug: 'rave-15-years', title: 'RAVE 15 Years / Sven Väth', city: 'Prishtina',
     workType: 'Club and DJ nights', coordinates: palaceOfYouth,
     tags: ['electronic', 'sound'],
@@ -119,6 +124,7 @@ const entries: readonly CatalogEntry[] = [
     summary: 'RAVE hired Duka for sound on both stages on 16 August 2025. The main stage used GTX line arrays and a full DJ booth. The second stage paired EAW arrays with RCF subwoofers.',
   },
   {
+    edition: { series: 'RAVE 15 Years', year: 2025, label: 'Yousuke Yukimatsu' },
     slug: 'rave-yousuke-yukimatsu', title: 'RAVE 15 Years / Yousuke Yukimatsu', city: 'Prishtina',
     workType: 'Club and DJ nights', coordinates: palaceOfYouth,
     tags: ['electronic', 'DJ booth'],

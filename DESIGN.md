@@ -77,7 +77,7 @@ Use a full-screen image carousel with a stationary central heading and message. 
 
 ### Workmap
 
-Pair the experiment’s project index with its interactive map on the shared site background. Selecting a project reveals its location and opens its photo article through Read more. On phones the Workmap heading toggles the project index.
+Pair the experiment’s project index with its interactive map on the shared site background. Align both edges with the other sections and use the site's section-heading size with the Workmap typeface. Keep the desktop index compact. Pin Workmap while page scrolling advances through the visible projects, then release it at the end of the list. Group recurring event editions in one row with their documented year range and link to each edition in its article. The opening view places Prishtina above and right of centre and includes the Adriatic coastal projects. Selecting a project reveals its location and opens its photo article through Read more. On phones the Workmap heading toggles the project index.
 
 Story detail pages omit the Project Stories eyebrow. Use a shared case-article template for context, confirmed contribution, gallery, relevant facts and enquiry. Omit unsupported or absent content rather than filling it with invented details.
 

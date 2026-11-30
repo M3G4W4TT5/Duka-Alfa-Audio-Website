@@ -13,10 +13,11 @@ import { nearestPin, usePinHover } from './usePinHover';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './case-map.css';
 
-const PRISHTINA: [number, number] = [21.163, 42.660];
+// The regional overview spans the coast and Kosovo, with Prishtina northeast of center.
+const OVERVIEW_CENTER: [number, number] = [20.64, 42.33];
+const OVERVIEW_NORTH = 43.25;
 const REGION: [number, number, number, number] = [16.8, 39.25, 25.3, 45.3];
 const MIN_ZOOM = 5.4;
-const OPENING_MIN_ZOOM = 7;
 const CITY_DETAIL_ZOOM = 11.4;
 const CITY_TRAVEL_TIME = 1760;
 const PIN_COLOR_TIME = 150;
@@ -85,16 +86,16 @@ function minimumZoomAt(map: Map, location: LngLat, screen?: { x: number; y: numb
 }
 
 function openingZoom(width: number, height: number, cities: readonly City[]) {
-  const home = cities.find((city) => city.name === 'Prishtina') ?? cities[0];
-  const center = MercatorCoordinate.fromLngLat(home?.at ?? PRISHTINA);
+  const center = MercatorCoordinate.fromLngLat(OVERVIEW_CENTER);
+  const north = MercatorCoordinate.fromLngLat([OVERVIEW_CENTER[0], OVERVIEW_NORTH]);
   const edges = cities.map((city) => MercatorCoordinate.fromLngLat(city.at));
   const dx = Math.max(0, ...edges.map((at) => Math.abs(center.x - at.x)));
-  const dy = Math.max(0, ...edges.map((at) => Math.abs(center.y - at.y)));
+  const dy = center.y - north.y;
   const padding = Math.min(32, width * 0.075);
   return clamp(Math.log2(Math.min(
     (width / 2 - padding) / (512 * dx),
-    (height / 2 - padding) / (512 * dy),
-  )), OPENING_MIN_ZOOM, 8);
+    (height / 2) / (512 * dy),
+  )), MIN_ZOOM, CITY_DETAIL_ZOOM);
 }
 
 function reducedMotion() {
@@ -533,7 +534,6 @@ export default function CaseMap({
     const container = containerRef.current;
     if (!container) return;
 
-    const opening = cityGroups.find(({ name }) => name === 'Prishtina') ?? cityGroups[0];
     selectedPin.current = undefined;
     foldingPin.current = undefined;
     inspection.current = undefined;
@@ -545,7 +545,6 @@ export default function CaseMap({
     setFocus(undefined);
     clearHover(true);
     const openingLevel = openingZoom(container.clientWidth, container.clientHeight, cityGroups);
-    const initialCenter = opening?.at ?? PRISHTINA;
     let lastProposal: MercatorCoordinate | undefined;
     let pointer: [number, number] | undefined;
     let keyboardPivot: LngLat | undefined;
@@ -555,7 +554,7 @@ export default function CaseMap({
       map = new Map({
         container,
         style: createMapStyle(new URL(assetPath, window.location.href), getComputedStyle(container).getPropertyValue('--color-bg').trim()),
-        center: initialCenter,
+        center: OVERVIEW_CENTER,
         zoom: openingLevel,
         minZoom: MIN_ZOOM,
         maxZoom: 17.25,
