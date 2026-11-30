@@ -1,5 +1,6 @@
 import { addProtocol, type ExpressionSpecification, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
-import { FetchSource, PMTiles, Protocol } from 'pmtiles';
+import { PMTiles, Protocol } from 'pmtiles';
+import { createArchiveSource } from './archive-source';
 
 export const PIN_RED = '#D7261C';
 const interpolator: ['linear'] = ['linear'];
@@ -125,30 +126,7 @@ export function createMapStyle(assetBase: URL, ground: string): StyleSpecificati
   if (!protocolInstalled) {
     const protocol = new Protocol();
     const archive = new URL('balkans.pmtiles', assetBase).href;
-    // Store the regional archive in 16 MiB files while preserving PMTiles byte ranges.
-    const partSize = 16 * 1024 * 1024;
-    protocol.add(new PMTiles({
-      getKey: () => archive,
-      async getBytes(offset, length, signal) {
-        const reads = [];
-        for (let position = offset; position < offset + length;) {
-          const part = Math.floor(position / partSize);
-          const start = position % partSize;
-          const size = Math.min(partSize - start, offset + length - position);
-          reads.push(new FetchSource(archive + '.' + part).getBytes(start, size, signal));
-          position += size;
-        }
-        const parts = await Promise.all(reads);
-        if (parts.length === 1) return { data: parts[0].data };
-        const data = new Uint8Array(length);
-        let cursor = 0;
-        for (const part of parts) {
-          data.set(new Uint8Array(part.data), cursor);
-          cursor += part.data.byteLength;
-        }
-        return { data: data.buffer };
-      },
-    }));
+    protocol.add(new PMTiles(createArchiveSource(archive)));
     addProtocol('pmtiles', protocol.tile);
     protocolInstalled = true;
   }

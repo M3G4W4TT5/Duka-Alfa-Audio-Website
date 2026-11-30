@@ -99,7 +99,7 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
   return <dialog className="case-reader" ref={root} aria-labelledby="case-article-title" data-packing={packing || undefined}
     onCancel={(event) => { event.preventDefault(); if (!packing) history.back(); }}>
     <article className="case-article" aria-labelledby="case-article-title" inert={packing}>
-      <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Workmap" onClick={(event) => {
+      <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Work" onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
         history.back();

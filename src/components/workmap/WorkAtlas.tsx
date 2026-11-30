@@ -333,7 +333,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}
       onPointerDownCapture={resumeWorkmap} onKeyDownCapture={resumeWorkmap}>
     <div className="work-hero">
-      <h2 id="work-index-title">Workmap</h2>
+      <h2 id="work-index-title">Work</h2>
       <button type="button" ref={drawerButton} className="hero-toggle" aria-labelledby="work-index-title"
         aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
           if (drawer && event.key === 'Escape') { cancelBrowse(); moveCursor(selectedSlug.current); closeDrawer(); }
