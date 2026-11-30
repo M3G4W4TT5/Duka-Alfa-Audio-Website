@@ -66,18 +66,24 @@
   }
   @supports selector(::details-content) and (transition-behavior: allow-discrete) {
     .equipment-group::details-content {
+      transition: content-visibility var(--equipment-panel-duration) allow-discrete;
+    }
+    .equipment-panel {
       display: grid;
       grid-template-rows: minmax(0, 0fr);
       overflow: clip;
-      transition:
-        grid-template-rows var(--equipment-panel-duration) var(--equipment-panel-easing),
-        content-visibility var(--equipment-panel-duration) allow-discrete;
+      transition: grid-template-rows var(--equipment-panel-duration) var(--equipment-panel-easing);
     }
-    .equipment-group[open]::details-content {
+    .equipment-group[open] > .equipment-panel {
       grid-template-rows: minmax(0, 1fr);
     }
-    .equipment-panel {
-      min-block-size: 0;
+    @starting-style {
+      .equipment-group[open] > .equipment-panel {
+        grid-template-rows: minmax(0, 0fr);
+      }
+    }
+    .equipment-products {
+      align-self: start;
     }
   }
 }

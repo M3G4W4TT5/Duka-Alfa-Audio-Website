@@ -1,3 +1,10 @@
+.partners.section {
+  --partners-content-height: calc(100dvh - 2 * var(--section-space));
+  padding-block: 0 max(0px, calc((100dvh - var(--partners-content-height)) / 2));
+}
+.partners > h2 {
+  display: flow-root;
+}
 .partners-grid {
   margin-top: 3rem;
   display: grid;

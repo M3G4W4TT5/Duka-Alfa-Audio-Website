@@ -32,7 +32,7 @@
   grid-area: title;
   position: relative;
 }
-.work-hero h2 { margin: 0; font-family: var(--map-sans); font-weight: 500; line-height: .98; letter-spacing: -.065em; }
+.work-hero h2 { font-family: var(--font-body); }
 .hero-toggle { display: none; }
 .work-index { grid-area: index; display: flex; min-height: 0; min-width: 0; flex-direction: column; border-top: 1px solid var(--line); }
 .work-tree {

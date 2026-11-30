@@ -46,5 +46,14 @@ import "./partners.css";
 
 <script>
   import { mountPartner } from "./partner-dialog";
-  document.querySelectorAll<HTMLElement>(".partner").forEach(mountPartner);
+
+  const section = document.getElementById("partners");
+  if (section) {
+    section.querySelectorAll<HTMLElement>(".partner").forEach(mountPartner);
+
+    // The footer starts to appear when the end of this section reaches the viewport edge.
+    new ResizeObserver(([entry]) => {
+      section.style.setProperty("--partners-content-height", `${entry.contentRect.height}px`);
+    }).observe(section);
+  }
 </script>
