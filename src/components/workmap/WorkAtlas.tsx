@@ -25,7 +25,6 @@ const bySlug = new Map(entries.flatMap((entry) => entry.editions.map(({ slug }) 
 const studiesBySlug = new Map<string, CaseStudy>(caseStudies.map((study) => [study.slug, study]));
 const rowSlug = (slug?: string) => bySlug.get(slug ?? '')?.study.slug;
 const settleDelay = 500;
-const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 function distanceToView(row: HTMLElement, viewport: DOMRect) {
   const bounds = row.getBoundingClientRect();
@@ -286,7 +285,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}>
     <div className="work-hero">
       <h2 id="work-index-title">Workmap</h2>
-      <span className="index-total" aria-label={`${entries.length} projects`}>{twoDigits(entries.length)}</span>
       <button type="button" ref={drawerButton} className="hero-toggle" aria-labelledby="work-index-title"
         aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
           if (drawer && event.key === 'Escape') { cancelBrowse(); moveCursor(selectedSlug.current); closeDrawer(); }
@@ -334,7 +332,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     <section className="work-map" aria-label={article ? 'Project article' : 'Project map'} onPointerDownCapture={article ? undefined : mapInput}
       onWheelCapture={article ? undefined : (event) => {
         if (event.ctrlKey || event.metaKey) mapInput();
-        else event.stopPropagation();
       }} onKeyDownCapture={article ? undefined : mapInput}>
       <div className="work-map__frame" ref={frame}>
         {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : undefined}

@@ -326,6 +326,7 @@ export default function CaseMap({
   active = true,
   request, highlight, onHoverChange, onSelectionChange, onUnavailable,
 }: CaseMapProps) {
+  const rootRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLCanvasElement>(null);
   const toneRef = useRef<HTMLDivElement>(null);
@@ -380,7 +381,10 @@ export default function CaseMap({
     setFocus(undefined);
     setCredits(false);
     map?.setMinZoom(MIN_ZOOM);
-    if (map) enableNavigation(map);
+    if (map) {
+      enableNavigation(map);
+      if (!map.cooperativeGestures.isEnabled() && !map.dragPan.isActive()) map.cooperativeGestures.enable();
+    }
     refreshPins.current?.();
   }
 
@@ -532,7 +536,8 @@ export default function CaseMap({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const root = rootRef.current;
+    if (!container || !root) return;
 
     selectedPin.current = undefined;
     foldingPin.current = undefined;
@@ -728,7 +733,10 @@ export default function CaseMap({
       if (journey.arrived && !moving && !map.isMoving()) {
         journeyRef.current = undefined;
         map.setMinZoom(minimumZoomAt(map, LngLat.convert(study.coordinates)));
-        enableNavigation(map);
+        // Inspection keeps the wheel and pinch zoom locked. A drag dismisses the details.
+        map.dragPan.enable();
+        map.keyboard.enable();
+        if (map.cooperativeGestures.isEnabled()) map.cooperativeGestures.disable();
         if (!isCentered(map, study)) map.jumpTo({ center: study.coordinates });
         schedule();
       }
@@ -757,7 +765,10 @@ export default function CaseMap({
     });
     map.on('drag', (event) => {
       const input = event.originalEvent;
-      if (input && (!('touches' in input) || input.touches.length === 1)) pan();
+      if (input && (inspection.current || !('touches' in input) || input.touches.length === 1)) pan();
+    });
+    map.on('dragend', () => {
+      if (!inspection.current && !map.cooperativeGestures.isEnabled()) map.cooperativeGestures.enable();
     });
     map.on('move', schedule);
     map.on('render', paintGrid);
@@ -808,6 +819,17 @@ export default function CaseMap({
       if (event.target instanceof Element && event.target.closest('.map-credits, .case-focus-title, .case-intel a')) return;
       closeInspection();
     };
+    // Ordinary wheel input scrolls the page through the index. Over open details it
+    // must move neither the page nor the camera, including modified trackpad wheels.
+    const routeWheel = (event: WheelEvent) => {
+      if (inspection.current) {
+        event.preventDefault();
+        event.stopPropagation();
+      } else if (!event.ctrlKey && !event.metaKey) {
+        event.stopPropagation();
+      }
+    };
+    root.addEventListener('wheel', routeWheel, { capture: true, passive: false });
     const surface = map.getCanvasContainer();
     surface.addEventListener('pointerdown', takeOverFlight, true);
     map.on('click', (event) => {
@@ -832,6 +854,7 @@ export default function CaseMap({
     window.addEventListener('keydown', escape);
     schedule();
     return () => {
+      root.removeEventListener('wheel', routeWheel, true);
       surface.removeEventListener('pointerdown', takeOverFlight, true);
       window.removeEventListener('keydown', escape);
       window.cancelAnimationFrame(request);
@@ -902,6 +925,7 @@ export default function CaseMap({
 
   return (
     <section
+      ref={rootRef}
       className="case-map"
       inert={!active}
       aria-label="Explore Duka case studies"

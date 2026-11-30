@@ -1,5 +1,11 @@
 #workmap {
+  --work-pin-inset: min(12dvh, max(8.5dvh, var(--header-height)));
   position: relative;
+}
+
+/* Align fragment navigation and native scroll-through to the same resting position. */
+#workmap, #stories {
+  scroll-margin-top: calc(var(--work-pin-inset) - var(--header-height) - 1rem);
 }
 
 /* Keep existing links to the former Stories section working. */
