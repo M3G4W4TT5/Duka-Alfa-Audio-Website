@@ -20,7 +20,7 @@ import rental from "../assets/photos/rental.jpg";
 import lighting from "../assets/photos/lighting.jpg";
 import gtx_12 from "../assets/equipment/gtx-12.png";
 import gts_29 from "../assets/equipment/gts-29.png";
-import ttr_16k from "../assets/equipment/ttr-16k.png";
+import xps_16k from "../assets/equipment/xps-16k.png";
 import avantis from "../assets/equipment/avantis.png";
 
 export const media = {
@@ -46,6 +46,6 @@ export const media = {
   lighting: lighting,
   "gtx-12": gtx_12,
   "gts-29": gts_29,
-  "ttr-16k": ttr_16k,
+  "xps-16k": xps_16k,
   avantis: avantis,
 };

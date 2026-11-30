@@ -37,9 +37,14 @@ export interface Partner {
   name: string;
   logo: string;
 }
+interface EquipmentItem {
+  name: string;
+  description?: string;
+}
 export interface EquipmentGroup {
   id: string;
   title: string;
   summary: string;
-  items: { name: string; description: string; photo?: Photo }[];
+  featured?: Array<EquipmentItem & { photo: Photo }>;
+  items: EquipmentItem[];
 }

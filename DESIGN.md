@@ -83,7 +83,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 ### Equipment and partners
 
-Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Use equipment cards inside dropdowns. Sound cards retain product thumbnails; Stage and Lights use text cards without large event photos. Category summaries show quantity/type placeholders pending client inventory. Omit the configuration/availability note.
+Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Open Sound by default. Keep four compact product cards with thumbnails in Sound and use short text lists for the rest. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
 
 Place the TT+ introduction and inventory on the landing page. Display partner logos in a spaced, noninteractive grid.
 

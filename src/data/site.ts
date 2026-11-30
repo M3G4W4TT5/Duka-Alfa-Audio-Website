@@ -233,95 +233,91 @@ export const partners: Partner[] = [
   { name: "AlphaTheta", logo: "/partners/alphatheta.png" },
 ];
 
-// Equipment quantities are review placeholders until the client supplies inventory.
 export const equipmentGroups: EquipmentGroup[] = [
   {
     id: "sound",
     title: "Sound",
-    summary: "+100 speakers",
-    items: [
+    summary: "Line arrays, subwoofers, consoles and DJ gear",
+    featured: [
       {
-        name: "TT+ Audio GTX 12",
-        description: "Three-way line array module.",
+        name: "TT+ Audio GTX 12 / GTX 10",
+        description: "Touring line-array modules.",
         photo: {
           image: media["gtx-12"],
           alt: "TT+ Audio GTX 12 line array module.",
         },
       },
       {
-        name: "TT+ Audio GTS 29",
-        description: "High-performance subwoofer.",
+        name: "TT+ Audio GTS 29 / GTS 19",
+        description: "Ground-stacked and flown subwoofers.",
         photo: { image: media["gts-29"], alt: "TT+ Audio GTS 29 subwoofer." },
       },
       {
-        name: "TT+ Audio TTR 16K",
-        description: "Touring rack assembly.",
+        name: "RCF XPS 16K",
+        description: "Four-channel DSP amplifier.",
         photo: {
-          image: media["ttr-16k"],
-          alt: "TT+ Audio TTR 16K touring rack assembly.",
+          image: media["xps-16k"],
+          alt: "RCF XPS 16K amplifier.",
         },
       },
       {
         name: "Allen & Heath Avantis",
-        description: "Digital mixing console.",
+        description: "Digital mixing console with dPack.",
         photo: {
           image: media.avantis,
           alt: "Allen & Heath Avantis digital mixing console.",
         },
       },
     ],
+    items: [
+      { name: "EAW line arrays and RCF subwoofers" },
+      { name: "Midas M32 / M32R", description: "Digital mixing consoles." },
+      {
+        name: "Behringer WING / WING Compact",
+        description: "Digital mixing consoles.",
+      },
+      { name: "AlphaTheta / Pioneer DJ", description: "CDJs and DJ mixers." },
+    ],
   },
   {
     id: "rigging",
     title: "Rigging",
-    summary: "+50 rigging components",
+    summary: "Speaker suspension and stage hoists",
     items: [
       {
-        name: "Truss & support",
-        description:
-          "The structure behind the setup. Dimensions and configurations are discussed for each project.",
+        name: "Flown TT+ Audio systems",
+        description: "GTX line arrays and GTS 19 subwoofers.",
       },
-      {
-        name: "Suspended sound",
-        description:
-          "Sound systems considered together with the space and support structure.",
-      },
+      { name: "Stage hoists" },
     ],
   },
   {
     id: "stage",
     title: "Stage",
-    summary: "+100 stage modules",
+    summary: "Decking, roof and support towers",
     items: [
       {
-        name: "Stage structures",
-        description:
-          "Stage layout and structure are discussed around the event and site.",
+        name: "Aluminium stage system",
+        description: "Stage decking, roof and support towers.",
       },
     ],
   },
   {
     id: "lights",
     title: "Lights",
-    summary: "+100 lighting fixtures",
+    summary: "Beam fixtures, LED bars and lighting control",
     items: [
-      {
-        name: "Stage & club lighting",
-        description:
-          "Lighting systems for live events and permanent installations.",
-      },
+      { name: "Dage beam lights" },
+      { name: "LED bars" },
+      { name: "grandMA2", description: "Lighting control console." },
     ],
   },
   {
     id: "led-screens",
     title: "LED Screens",
-    summary: "+100 LED panels",
+    summary: "24 modular rental panels",
     items: [
-      {
-        name: "Modular LED screens",
-        description:
-          "Screen configurations and content requirements are discussed for each event.",
-      },
+      { name: "Modular LED panels", description: "Screen configurations sized to the event." },
     ],
   },
 ];
