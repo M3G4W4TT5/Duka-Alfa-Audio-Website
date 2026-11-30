@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { BrowserPhoto } from "../../data/types";
+import { mountHomeReveals } from "./home-reveals";
 import "./stories.css";
 
 interface CarouselStory {
@@ -12,12 +13,16 @@ interface Props {
   stories: CarouselStory[];
 }
 export default function StoriesCarousel({ stories }: Props) {
+  const shell = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
   const [active, setActive] = useState(0);
   const [dragging, setDragging] = useState(false);
   const activeRef = useRef(active);
   activeRef.current = active;
+  useEffect(() => {
+    if (shell.current) return mountHomeReveals(shell.current);
+  }, []);
   useEffect(() => {
     const element = track.current;
     if (!element) return;
@@ -44,10 +49,12 @@ export default function StoriesCarousel({ stories }: Props) {
   };
   return (
     <div
+      ref={shell}
       className="stories-shell"
       role="region"
       aria-label="Selected project stories"
       aria-roledescription="carousel"
+      data-home-reveals
     >
       <div
         ref={track}
@@ -114,6 +121,8 @@ export default function StoriesCarousel({ stories }: Props) {
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${stories.length}: ${story.title}`}
+            data-home-reveal="photo"
+            data-home-reveal-focus
           >
             <img
               className="story-photo"
@@ -129,9 +138,9 @@ export default function StoriesCarousel({ stories }: Props) {
             />
             <div className="story-shade" />
             <div className="story-copy">
-              <h3>{story.title}</h3>
+              <h3 data-home-reveal="title">{story.title}</h3>
               {story.tags.length > 0 && (
-                <ul className="story-tags">
+                <ul className="story-tags" data-home-reveal="fade">
                   {story.tags.slice(0, 4).map((tag) => (
                     <li key={tag}>{tag}</li>
                   ))}
@@ -141,6 +150,7 @@ export default function StoriesCarousel({ stories }: Props) {
                 className="menu__link"
                 href={`/stories/${story.slug}/`}
                 tabIndex={active === index ? 0 : -1}
+                data-home-reveal="fade"
               >
                 Learn More<span className="sr-only"> about {story.title}</span>
               </a>

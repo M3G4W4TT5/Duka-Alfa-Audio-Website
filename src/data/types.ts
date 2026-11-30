@@ -34,10 +34,8 @@ export interface Story {
   contribution?: string;
 }
 export interface Partner {
-  slug: string;
   name: string;
   logo: string;
-  description?: string;
 }
 export interface EquipmentGroup {
   id: string;

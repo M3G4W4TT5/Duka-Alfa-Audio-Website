@@ -1,6 +1,13 @@
 ---
 import { site } from "../../lib/content";
+import Contact from "../home/Contact.astro";
 import "./footer.css";
+
+interface Props {
+  landing?: boolean;
+}
+
+const { landing = false } = Astro.props;
 
 // Social brand marks: https://github.com/simple-icons/simple-icons (CC0).
 const socialPaths: Record<string, string> = {
@@ -10,43 +17,61 @@ const socialPaths: Record<string, string> = {
 };
 ---
 
-<footer class="site-footer wrap">
-  <div class="footer-top">
-    <a class="footer-brand" href="/" aria-label="Duka Alfa Audio home">
-      <img
-        src="/identity/full-logo.svg"
-        alt="Duka Alfa Audio — professional sound and lighting"
-        width="240"
-        height="68"
-        loading="lazy"
-      />
-    </a>
-    <ul class="footer-social" aria-label="Social media">
-      {site.social.map((item) => (
-        <li class="icon-content">
-          <a href={item.href} data-social={item.label.toLowerCase()} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (opens in a new tab)`}>
-            <span class="filled" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialPaths[item.label.toLowerCase()]} /></svg>
-          </a>
-          <span class="tooltip" aria-hidden="true">{item.label}</span>
-        </li>
-      ))}
-    </ul>
-    <a class="designer-credit" href="https://memoryone.eu/">
-      <span>Designed by</span>
-      <span class="designer-logo">
+<footer class:list={["site-footer", { "landing-footer": landing }]}>
+  {landing && <Contact />}
+  <div class="footer-details wrap">
+    <div class="footer-top">
+      <a class="footer-brand" href="/" aria-label="Duka Alfa Audio home">
         <img
-          src="/identity/memoryone-logo.webp"
-          alt="Memory(One)"
-          width="2001"
-          height="601"
+          src="/identity/full-logo.svg"
+          alt="Duka Alfa Audio - professional sound and lighting"
+          width="240"
+          height="68"
           loading="lazy"
         />
-      </span>
-    </a>
+      </a>
+      <ul class="footer-social" aria-label="Social media">
+        {site.social.map((item) => (
+          <li class="icon-content">
+            <a href={item.href} data-social={item.label.toLowerCase()} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (opens in a new tab)`}>
+              <span class="filled" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialPaths[item.label.toLowerCase()]} /></svg>
+            </a>
+            <span class="tooltip" aria-hidden="true">{item.label}</span>
+          </li>
+        ))}
+      </ul>
+      <a class="designer-credit" href="https://memoryone.eu/">
+        <span>Designed by</span>
+        <span class="designer-logo">
+          <img
+            src="/identity/memoryone-logo.webp"
+            alt="Memory(One)"
+            width="2001"
+            height="601"
+            loading="lazy"
+          />
+        </span>
+      </a>
+    </div>
+    <nav class="footer-bottom" aria-label="Legal">
+      <a href="/privacy/">Privacy Notice</a>
+      <a href="/legal/">Legal Information</a>
+    </nav>
   </div>
-  <nav class="footer-bottom" aria-label="Legal">
-    <a href="/privacy/">Privacy Notice</a>
-    <a href="/legal/">Legal Information</a>
-  </nav>
 </footer>
+
+<script>
+  const footer = document.querySelector<HTMLElement>(".landing-footer");
+  if (footer) {
+    const alignReveal = () => {
+      const viewportHeight = document.documentElement.clientHeight;
+      const footerHeight = footer.getBoundingClientRect().height;
+      // Keep the top reachable when the footer is taller than the viewport.
+      footer.style.setProperty("--footer-bottom", `${Math.min(0, viewportHeight - footerHeight)}px`);
+    };
+    alignReveal();
+    new ResizeObserver(alignReveal).observe(footer);
+    window.addEventListener("resize", alignReveal);
+  }
+</script>

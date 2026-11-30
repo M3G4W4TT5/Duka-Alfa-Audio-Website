@@ -30,7 +30,7 @@ Ordinary links inherit the font and weight of their surrounding text. Do not app
 
 ## Icons
 
-Use only [Lucide React](https://lucide.dev/guide/react) (`lucide-react`) for interface icons. Add icons sparingly when they clarify an action:
+Use [Lucide React](https://lucide.dev/guide/react) (`lucide-react`) for interface icons. Add icons sparingly when they clarify an action:
 
 | Purpose | Component |
 | --- | --- |
@@ -38,7 +38,7 @@ Use only [Lucide React](https://lucide.dev/guide/react) (`lucide-react`) for int
 | Email addresses where an icon is useful | `Mail` |
 | Header contact link and phone numbers where an icon is useful | `Phone` |
 | Previous/next and equipment disclosures | `ChevronLeft`, `ChevronRight` |
-| Services disclosure | `Plus`, `Minus` |
+| Menu toggle | Two animated horizontal strokes |
 | Homepage scroll cue | `ChevronDown` |
 
 Use consistent outline strokes and inherit text colour through `currentColor`, including hover states. The standard size is 20 CSS pixels; adjust only where the control needs it. Do not add an icon to every link or contact detail. Brand logos, wordmarks and the favicon remain identity assets. The explicitly requested footer WhatsApp, Facebook and Instagram marks use Simple Icons brand SVGs; Lucide remains the source for interface icons. Carousel dots remain state indicators.
@@ -49,7 +49,9 @@ Use named imports. Render icons statically in Astro presentation components; use
 
 ### Header and navigation
 
-Place the original white mark on the left, the wordmark in the centre and a bare phone icon linking to Contact on the right. The mark toggles the fading navigation overlay. Use About Us for the company navigation link. Services expands inside navigation and groups Bespoke Home Audio within Installations.
+Use a two-stroke menu button on the left and a phone link to the landing contact section on the right. Centre the supplied full Duka lockup between them. On arrival the mark moves to the centre as the lettering slides under its right edge. Finish the fold within two seconds. Hover or keyboard focus unfolds the logo. Opening the menu holds it open until the menu closes. On button hover, retract each stroke to the right and redraw it from the left, starting with the top stroke. An open menu uses a close glyph.
+
+Use a flat list in the overlay. About opens the history page. Services, Stories, Equipment, Partners and Contact open sections of the landing page. Reveal each label down through its mask, in reading order. Use the history title’s upward reveal for the note eyebrow and the history paragraph’s line fade for the body.
 
 Show the Chladni sand pattern behind the whole open menu, including the transparent header bar. Compose the desktop pattern to the right of the links and use a dedicated portrait crop for narrow screens. Prepare the first frame while the menu is closed and pause the simulation after preparation. Reveal the menu with the live pattern or a matching still. When the live pattern is ready, draw the same crop behind the still before fading it out. Use solid black for reduced motion and when neither artwork presentation is available. Keep the links and header legible as menu content scrolls. Mouse and pen movement can light the live pattern.
 
@@ -57,17 +59,17 @@ Keep the header visible through the homepage hero. Beyond the hero, downward scr
 
 ### Footer
 
-Use a compact footer with the supplied full Duka Alfa Audio logo on the left, WhatsApp, Facebook and Instagram links in the centre and the Memory(One) design credit on the right. Each social link is 50px with a 30px brand mark, an upward colour fill and a matching tooltip on hover or keyboard focus. Use WhatsApp green, Facebook blue and the supplied Instagram gradient. Centre Privacy Notice and Legal Information below the main row. Stack and centre the three groups on narrow screens.
+On the landing page, place the contact section and the footer credits together below a single divider. Centre the contact content in the space above the credits. Keep the footer anchored beneath the opaque landing content so scrolling uncovers it. Accommodate short viewports, keyboard navigation and reduced motion. The credit row contains the full Duka logo on the left, WhatsApp, Facebook and Instagram links in the centre and the Memory(One) credit on the right. Each social link is 50px with a 30px brand mark, an upward colour fill and a matching tooltip on hover or keyboard focus. Use WhatsApp green, Facebook blue and the supplied Instagram gradient. Centre the legal links beneath the row and stack the groups on narrow screens.
 
 ### Clickable cards
 
-Service and story overview cards are whole-card links. Omit repeated Learn More and Read Story labels. Retain the subtle image zoom on hover. Show a white 2.5px edge with a diagonal gradient reveal from 0% to 100% over 0.6 seconds on hover or visible keyboard focus; offset the edge 5px outside the card. Respect reduced motion and retain the existing keyboard focus outline. Use the shared card components on the homepage and overview pages.
+Service cards are whole-card links to their detail pages. Retain the subtle image zoom and keyboard outline. Offset the white 2.5px edge 5px outside the card, with a 0.6-second diagonal gradient reveal on hover or visible keyboard focus.
 
 ## Page patterns
 
 ### Homepage
 
-Order sections as hero → company introduction → four service cards → selected stories → equipment → partners → contact → footer. Use About us for the company introduction heading and READ MORE for its button. Omit the service and selected-stories subtitles. Retain all five service routes; Bespoke Home Audio remains grouped within Installations in navigation; omit the separate homepage sentence linking to it.
+Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Within Equipment, animate only the section title. Footer content stays static during its scroll reveal.
 
 ### Hero
 
@@ -75,9 +77,7 @@ Use a full-screen image carousel with a stationary central heading and message. 
 
 ### Stories
 
-Use a full-width carousel supporting drag, swipe and keyboard navigation. Each slide has an image, title, up to four factual tags and Learn More. Place clickable pagination dots at the bottom centre, with the active dot filled white, without previous/next arrow buttons. More Stories links to the overview.
-
-The stories overview omits the Selected Work eyebrow and places its image cards closer to the introductory text.
+Use a full-width carousel supporting drag, swipe and keyboard navigation. Each slide has an image, title, up to four factual tags and a Learn More link to its story. Place clickable pagination dots at the bottom centre with the active dot filled white.
 
 Story detail pages omit the Project Stories eyebrow. Use a shared case-article template for context, confirmed contribution, gallery, relevant facts and enquiry. Omit unsupported or absent content rather than filling it with invented details.
 
@@ -85,17 +85,15 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Use equipment cards inside dropdowns. Sound cards retain product thumbnails; Stage and Lights use text cards without large event photos. Category summaries show quantity/type placeholders pending client inventory. Omit the configuration/availability note.
 
-On the Equipment page, omit the introductory eyebrow and the separate TT+ logo/heading/paragraph block. Place the equipment list closer to the page introduction. The homepage retains its TT+ introduction.
-
-Display supplied partner logos in a spaced grid linking to individual partner pages. The partners overview omits its Brands & Equipment eyebrow and places the logo grid closer to the introduction.
-
-Individual partner pages place the supplied logo to the right of the partner title, omit the Our Partners eyebrow and redundant partner & Duka heading, and bring the description/enquiry section closer to the title. Equipment appears only on the homepage and Equipment page.
+Place the TT+ introduction and inventory on the landing page. Display partner logos in a spaced, noninteractive grid.
 
 ### Supporting pages
 
-The Services overview at `/services/` lists all five services using the existing service cards in a responsive grid matching the Stories overview. Service detail pages omit the Our Services eyebrow.
+Keep individual service and story pages, the company history, Privacy Notice and Legal Information. Previously published section and partner URLs redirect to the relevant landing section. Service detail pages start with the service title.
 
-Contact sections omit the Get in Touch eyebrow. The homepage has no divider between partners and contact. On desktop align the introductory heading with the top of the Name/Email input borders; on mobile retain stacked reflow. The Contact page starts directly with this contact section and omits the separate page introduction and divider.
+On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form.
+
+The 404 page uses the FK site typography, the eyebrow “OOPS! WRONG TURN”, a link home and large nested 404 numerals moving outwards behind the text. Allow the visitor to pause the animation. Use a static background for reduced motion.
 
 The About Us page opens directly on the 2008–2026 company history. Lay it out as a continuous horizontal sequence on landscape screens from 64rem wide. Use a vertical reading order on narrow and portrait screens. On desktop, set each year above its story and alternate text columns with inset and full-bleed photographs. Reduce the year size on shorter landscape screens. On mobile, introduce the story before the year. Set the years and titles in white and the lightweight body copy in soft grey on black. Use existing event photography for the review.
 
@@ -103,7 +101,7 @@ The About header uses the shared phone icon linking to Contact. The timeline end
 
 Stagger the year digits and headline lines upwards through masks. Fade in the body copy line by line. Reveal inset photographs from the lower edge or corner and let the image travel slightly inside its frame on the reading axis. Keep the timeline in a single expanded view. Reduced motion shows the complete text and images immediately.
 
-Use shared layouts for service details, company introduction, stories overview and cases, equipment, partners, contact and legal information. Keep enquiry actions clear. Forms expose their actual availability and validation state; operational enablement is managed outside this design specification.
+Use the shared layout on supporting pages. Keep enquiry actions clear. Forms expose their actual availability and validation state.
 
 ## Responsive behaviour and accessibility
 

@@ -221,23 +221,14 @@ export const stories: Story[] = [
 ];
 
 export const partners: Partner[] = [
-  {
-    slug: "tt-audio",
-    name: "TT+ Audio",
-    logo: "/partners/tt-audio.png",
-    description: "TT+ Audio is our main live gear brand.",
-  },
-  { slug: "rcf", name: "RCF", logo: "/partners/rcf.png" },
-  {
-    slug: "electro-voice",
-    name: "Electro-Voice",
-    logo: "/partners/electro-voice.png",
-  },
-  { slug: "dynacord", name: "Dynacord", logo: "/partners/dynacord.png" },
-  { slug: "audac", name: "AUDAC", logo: "/partners/audac.png" },
-  { slug: "hk-audio", name: "HK Audio", logo: "/partners/hk-audio.png" },
-  { slug: "work-pro", name: "WORK PRO", logo: "/partners/work-pro.png" },
-  { slug: "alphatheta", name: "AlphaTheta", logo: "/partners/alphatheta.png" },
+  { name: "TT+ Audio", logo: "/partners/tt-audio.png" },
+  { name: "RCF", logo: "/partners/rcf.png" },
+  { name: "Electro-Voice", logo: "/partners/electro-voice.png" },
+  { name: "Dynacord", logo: "/partners/dynacord.png" },
+  { name: "AUDAC", logo: "/partners/audac.png" },
+  { name: "HK Audio", logo: "/partners/hk-audio.png" },
+  { name: "WORK PRO", logo: "/partners/work-pro.png" },
+  { name: "AlphaTheta", logo: "/partners/alphatheta.png" },
 ];
 
 // Equipment quantities are review placeholders until the client supplies inventory.

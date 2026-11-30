@@ -1,14 +1,23 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import PageIntro from "../components/ui/PageIntro.astro";
 import Button from "../components/ui/Button.astro";
+import "../styles/not-found-page.css";
 ---
 
-<SiteLayout title="Page Not Found"
-  ><PageIntro
-    title="This page isn’t here."
-    eyebrow="404"
-    intro="Return to the homepage to explore Duka Alfa Audio."
-    ><Button href="/" label="Back to Home" /></PageIntro
-  ></SiteLayout
->
+<SiteLayout title="Page Not Found" description="The requested page could not be found.">
+  <section class="not-found" aria-labelledby="not-found-title">
+    <div class="not-found__artwork" aria-hidden="true">
+      <span class="not-found__number">404</span>
+      <span class="not-found__number">404</span>
+    </div>
+    <div class="not-found__content wrap">
+      <p class="eyebrow muted">OOPS! WRONG TURN</p>
+      <h1 id="not-found-title">Page not found</h1>
+      <Button href="/" label="Back to Home" arrow />
+    </div>
+    <label class="not-found__pause">
+      <input type="checkbox" />
+      Pause background motion
+    </label>
+  </section>
+</SiteLayout>

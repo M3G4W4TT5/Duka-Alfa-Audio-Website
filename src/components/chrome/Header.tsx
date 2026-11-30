@@ -1,25 +1,34 @@
-import { Minus, Phone, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import type { Service } from "../../data/types";
+import { Phone } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { navigation } from "../../data/navigation";
 import NavigationChladni from "#navigation-chladni";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
 
 interface Props {
-  services: Pick<Service, "slug" | "title" | "parent">[];
   home?: boolean;
 }
 
 const blankImage = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export default function Header({ services, home = false }: Props) {
+export default function Header({ home = false }: Props) {
   const { open, showArtwork, still, close, toggleMenu, reportArtwork,
     stillImage, decodeStill, selectCheckedInLook, replaceArtwork, finishReveal } = useNavigationPresentation();
   const [hidden, setHidden] = useState(false);
+  const [logoIntro, setLogoIntro] = useState(true);
   const [scrolled, setScrolled] = useState(!home);
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    // Allow the SSR logo to hold from first paint even when hydration arrives late.
+    const paint = performance.getEntriesByName("first-contentful-paint")[0];
+    const elapsed = paint ? performance.now() - paint.startTime : 0;
+    const timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 1200 - elapsed));
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let previous = window.scrollY;
@@ -41,8 +50,9 @@ export default function Header({ services, home = false }: Props) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [home]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    setLogoIntro(false);
     const background = Array.from(
       document.querySelectorAll<HTMLElement>(
         "main, footer, .skip",
@@ -90,9 +100,22 @@ export default function Header({ services, home = false }: Props) {
     };
   }, [close, open]);
 
+  function closeForLocalNavigation(event: MouseEvent<HTMLElement>) {
+    if (!open || event.defaultPrevented || event.button !== 0 ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!link) return;
+    const { origin, pathname, search } = window.location;
+    if (link.origin !== origin || link.pathname !== pathname || link.search !== search) return;
+    if (link.closest(".navigation-overlay")) toggle.current?.focus({ preventScroll: true });
+    // Restore the document before the browser handles the fragment link.
+    flushSync(close);
+  }
+
   return (
     <header
       ref={root}
+      onClick={closeForLocalNavigation}
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}
       aria-label={open ? "Website navigation" : undefined}
@@ -110,19 +133,24 @@ export default function Header({ services, home = false }: Props) {
             toggleMenu();
           }}
         >
-          <img src="/identity/mark.svg" alt="" width="58" height="58" />
+          <span className="menu-glyph" aria-hidden="true">
+            <span className="menu-stroke" />
+            <span className="menu-stroke" />
+          </span>
         </button>
-        <a className="wordmark" href="/" aria-label="Duka Alfa Audio home">
-          <img
-            src="/identity/wordmark.svg"
-            alt="DUKA ALFA AUDIO"
-            width="256"
-            height="23"
-          />
+        <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro || open}>
+          <svg className="brand-mark" viewBox="21 8 102 102" aria-hidden="true">
+            <use href="/identity/full-logo.svg#full-logo" />
+          </svg>
+          <span className="brand-wipe" aria-hidden="true">
+            <svg className="brand-lettering" viewBox="123 8 272 102">
+              <use href="/identity/full-logo.svg#full-logo" />
+            </svg>
+          </span>
         </a>
         <a
           className="header-contact"
-          href="/contact/"
+          href="/#contact"
           aria-label="Contact Duka Alfa Audio"
         >
           <Phone size={22} strokeWidth={1.5} aria-hidden="true" />
@@ -154,37 +182,24 @@ export default function Header({ services, home = false }: Props) {
         <nav className="navigation-scroll" aria-label="Main navigation">
           <div className="overlay-content">
             <div className="menu-links">
-              {navigation.slice(0, 2).map((item) => (
-                <a key={item.href} href={item.href}>
-                  {item.label}
-                </a>
-              ))}
-              <details className="menu-services">
-                <summary>Services<Plus className="menu-expand" size={20} aria-hidden="true" /><Minus className="menu-collapse" size={20} aria-hidden="true" /></summary>
-                <div className="service-submenu">
-                  {services.map((service) => (
-                    <a
-                      key={service.slug}
-                      className={service.parent ? "submenu-child" : ""}
-                      href={`/services/${service.slug}/`}
-                    >
-                      {service.title}
-                    </a>
-                  ))}
-                </div>
-              </details>
-              {navigation.slice(2).map((item) => (
-                <a key={item.href} href={item.href}>
-                  {item.label}
+              {navigation.map((item, index) => (
+                <a key={item.href} href={item.href} style={{ "--order": index } as CSSProperties}>
+                  <span className="menu-wipe-mask">
+                    <span className="menu-wipe-label">{item.label}</span>
+                  </span>
                 </a>
               ))}
             </div>
-            <div className="menu-note">
-              <p className="eyebrow">Professional sound & lighting</p>
+            <div className="menu-note" style={{ "--order": navigation.length } as CSSProperties}>
+              <p className="eyebrow">
+                <span className="menu-wipe-mask">
+                  <span className="menu-wipe-label">Professional sound & lighting</span>
+                </span>
+              </p>
               <p>
-                From live stages
+                <span className="menu-note-line">From live stages</span>
                 <br />
-                to the spaces we share.
+                <span className="menu-note-line">to the spaces we share.</span>
               </p>
             </div>
           </div>

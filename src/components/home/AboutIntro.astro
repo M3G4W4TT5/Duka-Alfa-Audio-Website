@@ -8,12 +8,14 @@ import "./about.css";
   class="about-intro section wrap"
   id="about"
   aria-labelledby="about-title"
+  data-home-reveal-focus
 >
-  <h2 id="about-title">About us</h2>
+  <h2 id="about-title" data-home-reveal="title">About us</h2>
   <div class="prose">
-    {site.about.map((paragraph) => <p>{paragraph}</p>)}<Button
+    {site.about.map((paragraph) => <p data-home-reveal="body">{paragraph}</p>)}<Button
       href="/about-us/discover-duka/"
       label="Read More"
+      reveal
     />
   </div>
 </section>

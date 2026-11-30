@@ -1,0 +1,117 @@
+.not-found {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100svh;
+  padding-block: max(calc(var(--header-height) + 2rem), 24svh) 5rem;
+}
+
+.not-found__artwork {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.not-found__number {
+  grid-area: 1 / 1;
+  width: max-content;
+  color: var(--color-surface);
+  font-size: max(27rem, 92vw, 108svh);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.08em;
+  line-height: 1;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-line) 55%, var(--color-bg));
+  transform: scale(1);
+}
+
+.not-found__number + .not-found__number {
+  opacity: 0.8;
+  transform: scale(0.17);
+}
+
+.not-found__content .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.not-found__content h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+}
+
+.not-found__pause {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .not-found__artwork {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .not-found__number {
+    animation: not-found-zoom 20s -16.5s linear infinite;
+  }
+
+  .not-found__number + .not-found__number {
+    animation-delay: -6.5s;
+  }
+
+  .not-found__pause {
+    position: absolute;
+    inset: auto var(--page-gutter) 1rem auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+
+  .not-found__pause input {
+    margin: 0;
+    accent-color: var(--color-ink);
+  }
+
+  .not-found:has(.not-found__pause input:checked) .not-found__number {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes not-found-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.045);
+  }
+
+  20% {
+    opacity: 0.75;
+    transform: scale(0.092);
+  }
+
+  40% {
+    opacity: 0.88;
+    transform: scale(0.188);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.385);
+  }
+
+  80% {
+    opacity: 1;
+    transform: scale(0.79);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.62);
+  }
+}

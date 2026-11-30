@@ -4,11 +4,12 @@ interface Props {
   href: string;
   label: string;
   arrow?: boolean;
+  reveal?: boolean;
 }
-const { href, label, arrow = false } = Astro.props;
+const { href, label, arrow = false, reveal = false } = Astro.props;
 ---
 
-<a class="menu__link" href={href}
+<a class="menu__link" href={href} data-home-reveal={reveal ? "fade" : undefined}
   >{label}{
     arrow && (
       <ArrowUpRight className="icon" size=20 aria-hidden="true" />

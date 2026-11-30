@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BrowserPhoto } from "../../data/types";
+import { mountHomeReveals } from "./home-reveals";
 import "./hero.css";
 
 interface Props {
@@ -10,11 +11,15 @@ interface Props {
   intervalMs: number;
 }
 export default function Hero({ slides, title, message, intervalMs }: Props) {
+  const copy = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [visible, setVisible] = useState(true);
   const [scrollDismissed, setScrollDismissed] = useState(false);
+  useEffect(() => {
+    if (copy.current) return mountHomeReveals(copy.current);
+  }, []);
   useEffect(() => {
     const dismiss = () => {
       if (window.scrollY > 0) {
@@ -89,9 +94,9 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
         )}
       </div>
       <div className="hero-shade" />
-      <div className="hero-copy">
-        <h1>{title}</h1>
-        <p>{message}</p>
+      <div ref={copy} className="hero-copy" data-home-reveals>
+        <h1 data-home-reveal="title">{title}</h1>
+        <p data-home-reveal="body">{message}</p>
       </div>
       <a
         className={`hero-scroll${scrollDismissed ? " is-dismissed" : ""}`}

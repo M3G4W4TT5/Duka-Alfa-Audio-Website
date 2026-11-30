@@ -6,11 +6,11 @@ import ServiceCard from "../components/ui/ServiceCard.astro";
 import StoriesCarousel from "../components/home/StoriesCarousel";
 import Equipment from "../components/home/Equipment.astro";
 import Partners from "../components/home/Partners.astro";
-import Contact from "../components/home/Contact.astro";
-import Button from "../components/ui/Button.astro";
 import { heroSlides, services, site, stories } from "../lib/content";
 import { browserPhoto } from "../lib/images";
 import "../styles/home.css";
+import "../styles/reveal.css";
+import "../styles/home-reveals.css";
 const slides = await Promise.all(
   heroSlides.map(async (slide) => ({
     ...(await browserPhoto(slide)),
@@ -39,13 +39,13 @@ const storySlides = await Promise.all(
   <AboutIntro />
   <section class="section wrap" id="services" aria-labelledby="services-title">
     <div class="section-heading">
-      <h2 id="services-title">Our Services</h2>
+      <h2 id="services-title" data-home-reveal="title">Our Services</h2>
     </div>
     <div class="services-grid">
       {
         services
           .filter((service) => !service.parent)
-          .map((service) => <ServiceCard service={service} />)
+          .map((service) => <ServiceCard service={service} reveal />)
       }
     </div>
   </section>
@@ -59,21 +59,24 @@ const storySlides = await Promise.all(
         <>
           <div class="section-heading wrap">
             <>
-              <h2 id="stories-title">Selected Stories</h2>
+              <h2 id="stories-title" data-home-reveal="title">Selected Stories</h2>
             </>
           </div>
           <StoriesCarousel
             stories={storySlides}
             client:visible={{ rootMargin: "600px" }}
           />
-          <div class="stories-more center">
-            <Button href="/stories/" label="More Stories" />
-          </div>
         </>
       </section>
     )
   }
   <Equipment />
   <Partners />
-  <Contact />
 </SiteLayout>
+
+<script>
+  import { mountHomeReveals } from "../components/home/home-reveals";
+
+  const main = document.getElementById("main");
+  if (main) mountHomeReveals(main);
+</script>

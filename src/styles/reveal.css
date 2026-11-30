@@ -1,0 +1,40 @@
+/* Each mask holds one actual line of type, including after a font or size change. */
+.reveal-visual,
+.reveal-line-mask,
+.reveal-line {
+  display: block;
+}
+
+.reveal-line {
+  white-space: nowrap;
+}
+
+.reveal-line-mask {
+  overflow: clip;
+  /* Keep accents and descenders inside a tight display line. */
+  padding-block: .07em;
+  margin-block: -.07em;
+}
+
+[data-reveal] > .sr-only,
+[data-home-reveal] > .sr-only {
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.history[data-motion] [data-reveal], [data-home-reveal][data-ready]):not([data-shown]) .reveal-title-line {
+    transform: translateY(100%);
+  }
+
+  :is(.history[data-motion] [data-reveal], [data-home-reveal][data-ready]):not([data-shown]) .reveal-body-line {
+    opacity: 0;
+  }
+
+  [data-shown] > .reveal-visual .reveal-title-line {
+    transition: transform .8s var(--reveal-ease) calc(var(--order) * 50ms);
+  }
+
+  [data-shown] > .reveal-visual .reveal-body-line {
+    transition: opacity .8s var(--reveal-ease) calc(var(--order) * 50ms);
+  }
+}

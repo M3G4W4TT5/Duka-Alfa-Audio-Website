@@ -17,6 +17,9 @@
   overflow: hidden;
   background: var(--color-surface);
 }
+.service-card-photo-mask {
+  height: 100%;
+}
 .service-card-photo img {
   transition: transform var(--motion-fade);
 }

@@ -40,9 +40,6 @@
   font-size: 0.95rem;
   color: var(--color-muted);
 }
-.equipment-chevron {
-  transition: transform var(--motion-fast);
-}
 .equipment-group[open] .equipment-chevron {
   transform: rotate(90deg);
 }
@@ -91,8 +88,4 @@
     grid-column: 2;
     grid-row: 1 / 3;
   }
-}
-
-.equipment-page {
-  padding-top: 2rem;
 }

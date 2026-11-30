@@ -1,62 +1,4 @@
-interface Passage {
-  element: HTMLElement;
-  text: string;
-}
-
-// Measure normal browser wrapping before masking each line. This preserves
-// kerning, text balancing and the actual metrics of the locally hosted font.
-function splitPassages(passages: Passage[]) {
-  const fragments = passages.map(({ element, text }) => {
-    const node = element.firstChild!;
-    const range = document.createRange();
-    const lineStarts: number[] = [];
-    let lastTop = -Infinity;
-    function recordLine(offset: number, top: number) {
-      if (Math.abs(top - lastTop) > 1) lineStarts.push(offset);
-      lastTop = top;
-    }
-    for (const match of text.matchAll(/\S+/g)) {
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      const rects = range.getClientRects();
-      if (rects.length === 1) {
-        recordLine(match.index, rects[0].top);
-        continue;
-      }
-      // A hyphenated word can occupy two lines. Keep the browser's exact break.
-      let offset = match.index;
-      for (const character of match[0]) {
-        range.setStart(node, offset);
-        range.setEnd(node, offset + character.length);
-        recordLine(offset, range.getBoundingClientRect().top);
-        offset += character.length;
-      }
-    }
-
-    const original = document.createElement("span");
-    original.className = "sr-only";
-    original.textContent = text;
-    const visual = document.createElement("span");
-    visual.setAttribute("aria-hidden", "true");
-    const title = element.dataset.reveal === "title";
-    lineStarts.forEach((start, index) => {
-      const ink = document.createElement("span");
-      ink.className = title ? "history-line history-title-line" : "history-line history-body-line";
-      ink.style.setProperty("--order", String(index));
-      ink.textContent = text.slice(start, lineStarts[index + 1]);
-      if (title) {
-        const mask = document.createElement("span");
-        mask.className = "history-line-mask";
-        mask.append(ink);
-        visual.append(mask);
-      } else {
-        visual.append(ink);
-      }
-    });
-    return [original, visual];
-  });
-  passages.forEach(({ element }, index) => element.replaceChildren(...fragments[index]));
-}
+import { splitRevealLines } from "../../lib/reveal-lines";
 
 export function mountHistory(viewport: HTMLElement) {
   const wide = matchMedia("(min-width: 64rem) and (orientation: landscape)");
@@ -258,7 +200,7 @@ export function mountHistory(viewport: HTMLElement) {
     viewport.toggleAttribute("data-preparing", !reduced.matches && !fontsReady);
     viewport.toggleAttribute("data-motion", motion);
     if (motion) {
-      splitPassages(passages);
+      splitRevealLines(passages);
       for (const group of textGroups) {
         if (!group.hasAttribute("data-shown")) textObserver.observe(group);
       }

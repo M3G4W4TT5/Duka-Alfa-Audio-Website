@@ -1,0 +1,29 @@
+# Former overview pages
+/services /#services 301
+/services/ /#services 301
+/stories /#stories 301
+/stories/ /#stories 301
+/equipment /#equipment 301
+/equipment/ /#equipment 301
+/partners /#partners 301
+/partners/ /#partners 301
+/contact /#contact 301
+/contact/ /#contact 301
+
+# Former partner detail pages, keeping /partners/*.png available
+/partners/tt-audio /#partners 301
+/partners/tt-audio/ /#partners 301
+/partners/rcf /#partners 301
+/partners/rcf/ /#partners 301
+/partners/electro-voice /#partners 301
+/partners/electro-voice/ /#partners 301
+/partners/dynacord /#partners 301
+/partners/dynacord/ /#partners 301
+/partners/audac /#partners 301
+/partners/audac/ /#partners 301
+/partners/hk-audio /#partners 301
+/partners/hk-audio/ /#partners 301
+/partners/work-pro /#partners 301
+/partners/work-pro/ /#partners 301
+/partners/alphatheta /#partners 301
+/partners/alphatheta/ /#partners 301

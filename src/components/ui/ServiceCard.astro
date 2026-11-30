@@ -5,8 +5,9 @@ import "./service-card.css";
 import "./card-edge.css";
 interface Props {
   service: Service;
+  reveal?: boolean;
 }
-const { service } = Astro.props;
+const { service, reveal = false } = Astro.props;
 ---
 
 <article
@@ -15,19 +16,22 @@ const { service } = Astro.props;
     { "product-card": service.slug === "sales-distribution" },
   ]}
 >
-  <a href={`/services/${service.slug}/`} class="service-card-link card-edge">
+  <a href={`/services/${service.slug}/`} class="service-card-link card-edge" data-home-reveal-focus={reveal || undefined}>
     {
       service.photo && (
-        <div class="service-card-photo">
-          <Photo
-            photo={service.photo}
-            sizes="(min-width: 1100px) 25vw, (min-width: 600px) 50vw, 100vw"
-          />
+        <div class="service-card-photo" data-home-reveal={reveal ? "photo" : undefined}>
+          <div class="service-card-photo-mask">
+            <Photo
+              photo={service.photo}
+              sizes="(min-width: 1100px) 25vw, (min-width: 600px) 50vw, 100vw"
+            />
+          </div>
         </div>
       )
     }
     <div class="service-card-copy">
-      <h3>{service.title}</h3><p>{service.summary}</p>
+      <h3 data-home-reveal={reveal ? "title" : undefined}>{service.title}</h3>
+      <p data-home-reveal={reveal ? "body" : undefined}>{service.summary}</p>
     </div>
   </a>
 </article>

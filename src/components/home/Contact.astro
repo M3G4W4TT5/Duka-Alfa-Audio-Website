@@ -1,16 +1,8 @@
 ---
 import "./contact.css";
-interface Props {
-  standalone?: boolean;
-}
-const { standalone = false } = Astro.props;
 ---
 
-<section
-  class:list={["contact section wrap", { "contact-page": standalone }]}
-  id="contact"
-  aria-labelledby="contact-title"
->
+<section class="contact wrap" aria-labelledby="contact-title">
   <div class="contact-intro">
     <h2 id="contact-title">
       Let’s talk about<br />your next project.
