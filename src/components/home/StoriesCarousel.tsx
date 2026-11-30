@@ -147,7 +147,7 @@ export default function StoriesCarousel({ stories }: Props) {
                 </ul>
               )}
               <a
-                className="menu__link"
+                className="menu__link hover-underline"
                 href={`/stories/${story.slug}/`}
                 tabIndex={active === index ? 0 : -1}
                 data-home-reveal="fade"

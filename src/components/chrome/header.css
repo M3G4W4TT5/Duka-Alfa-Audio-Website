@@ -275,9 +275,8 @@
   text-decoration: none;
   line-height: 1.2;
   width: fit-content;
-}
-.menu-links a:hover {
-  text-decoration: underline;
+  --underline-thickness: 2px;
+  --underline-bottom: -.06em;
 }
 .menu-wipe-mask,
 .menu-wipe-label {

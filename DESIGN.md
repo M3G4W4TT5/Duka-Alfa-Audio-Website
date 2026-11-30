@@ -4,7 +4,7 @@ This file defines the current design for Duka Alfa Audio. Update the relevant se
 
 ## Visual direction
 
-Use a black background, white text, spacious layouts and large supplied photographs. Keep accents restrained. Content action links use white text with line-height 2 and a 2px underline that expands from the centre over 0.4 seconds on hover or keyboard focus. They have no box outline. The contact form’s Send Message button has a transparent background and a white outline. Hover reverses its foreground and background colours. Preserve supplied logo geometry, aspect ratios and lettering, including the Memory(One) footer credit.
+Use a black background, white text, spacious layouts and large supplied photographs. Keep accents restrained. Content action links use white text with line-height 2, a 2px underline and no box outline. Across the site, hover underlines draw from left to right in 300ms, then retract toward the right in 350ms. Keyboard focus uses the same treatment. The contact form’s Send Message button has a transparent background and a white outline. Hover reverses its foreground and background colours. Preserve supplied logo geometry, aspect ratios and lettering, including the Memory(One) footer credit.
 
 Use shared tokens in `src/styles/tokens.css` for colours, spacing, typography and motion. Use existing responsive sizes and spacing unless a revision changes them. Photo crops respect individual focal points; reserve image dimensions to avoid layout shifts.
 

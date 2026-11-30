@@ -9,7 +9,7 @@ interface Props {
 const { href, label, arrow = false, reveal = false } = Astro.props;
 ---
 
-<a class="menu__link" href={href} data-home-reveal={reveal ? "fade" : undefined}
+<a class="menu__link hover-underline" href={href} data-home-reveal={reveal ? "fade" : undefined}
   >{label}{
     arrow && (
       <ArrowUpRight className="icon" size=20 aria-hidden="true" />

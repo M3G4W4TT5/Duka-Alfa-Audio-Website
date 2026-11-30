@@ -46,9 +46,6 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.designer-credit:hover > span:first-child {
-  text-decoration: underline;
-}
 .designer-logo {
   position: relative;
   display: block;

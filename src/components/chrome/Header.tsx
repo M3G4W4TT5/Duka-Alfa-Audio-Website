@@ -246,7 +246,7 @@ export default function Header({ home = false, pinned = false }: Props) {
               {navigation.map((item, index) => (
                 <a key={item.href} href={item.href} style={{ "--order": index } as CSSProperties}>
                   <span className="menu-wipe-mask">
-                    <span className="menu-wipe-label">{item.label}</span>
+                    <span className="menu-wipe-label hover-underline">{item.label}</span>
                   </span>
                 </a>
               ))}
