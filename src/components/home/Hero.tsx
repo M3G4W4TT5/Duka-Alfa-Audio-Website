@@ -18,7 +18,19 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
   const [visible, setVisible] = useState(true);
   const [scrollDismissed, setScrollDismissed] = useState(false);
   useEffect(() => {
-    if (copy.current) return mountHomeReveals(copy.current);
+    const element = copy.current;
+    if (!element) return;
+    if (!document.documentElement.hasAttribute("data-landing-intro")) {
+      return mountHomeReveals(element);
+    }
+
+    let unmountReveals: ReturnType<typeof mountHomeReveals>;
+    const startReveals = () => { unmountReveals = mountHomeReveals(element); };
+    document.addEventListener("duka:intro-complete", startReveals, { once: true });
+    return () => {
+      document.removeEventListener("duka:intro-complete", startReveals);
+      unmountReveals?.();
+    };
   }, []);
   useEffect(() => {
     const dismiss = () => {

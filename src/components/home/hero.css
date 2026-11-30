@@ -69,6 +69,9 @@
   pointer-events: none;
   transition: opacity var(--motion-fade), visibility 0s var(--motion-fade);
 }
+[data-landing-intro] :is(.hero-copy, .hero-scroll) {
+  visibility: hidden;
+}
 @media (max-width: 600px) {
   .hero {
     min-height: 620px;
