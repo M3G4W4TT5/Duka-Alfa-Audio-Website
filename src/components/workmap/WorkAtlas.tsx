@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
 import { workProjects, type WorkProject } from '../../data/workmap/work-projects';
 import { useWorkScroll, scrollPerProject } from './useWorkScroll';
+import type { MapRequest } from './CaseMap';
 import CaseArticle from './CaseArticle';
 import { useArticleView } from './useArticleView';
 import './work-atlas.css';
@@ -65,7 +66,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const [pinPreview, setPinPreview] = useState<{ slugs: readonly string[]; reveal?: string }>();
   const [pending, setPending] = useState<string>();
   const [settledEntry, setSettledEntry] = useState<string>();
-  const [request, setRequest] = useState(initial ? { study: initial } : undefined);
+  const [request, setRequest] = useState<MapRequest | undefined>(initial ? { kind: 'inspect', study: initial } : undefined);
   const [unavailable, setUnavailable] = useState(false);
   const [mounted, setMounted] = useState(false);
   const scrollport = useRef<HTMLElement>(null);
@@ -73,11 +74,12 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const currentSlug = useRef(initial?.slug);
   const selectedSlug = useRef<string>(undefined);
   const intent = useRef(initial?.slug);
+  const inspectedDuringVisit = useRef(!!initial);
   const timer = useRef<number>(undefined);
   const visible = useMemo(() => entries.filter((entry) => !closed.has(entry.section) && !closed.has(entry.group)), [closed]);
   const { track, alignToRow } = useWorkScroll(visible, (study) => {
     if (rowSlug(currentSlug.current) !== study.slug) select(study, true);
-  });
+  }, leaveWorkmap);
   const settled = !!current && current === settledEntry && !pending;
   const listHoverEnabled = !current || settled;
   const preview = listHoverEnabled ? pointed : undefined;
@@ -128,6 +130,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
 
   const mapSelection = useCallback((slug?: string) => {
     selectedSlug.current = slug;
+    if (slug) inspectedDuringVisit.current = true;
     if (intent.current && intent.current !== slug) return;
     if (slug && !intent.current) alignToRow(rowSlug(slug));
     intent.current = undefined;
@@ -135,15 +138,29 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     if (slug) expandEntry(slug);
   }, [alignToRow, expandEntry, moveCursor]);
 
-  const { article, frame, packing, finishPacking, openArticle, revealMapForSelection } = useArticleView(initial, (study) => {
+  const { article, frame, packing, finishPacking, openArticle, revealMapForSelection, clearOnExit } = useArticleView(initial, (study) => {
     if (intent.current === study.slug && timer.current === undefined) return;
     if (!intent.current && selectedSlug.current === study.slug) return;
     cancelBrowse();
     intent.current = selectedSlug.current === study.slug ? undefined : study.slug;
     moveCursor(study.slug);
     expandEntry(study.slug);
-    setRequest({ study });
+    setRequest({ kind: 'inspect', study });
   });
+
+  function leaveWorkmap() {
+    cancelBrowse();
+    inspectedDuringVisit.current = false;
+    selectedSlug.current = undefined;
+    moveCursor(undefined);
+    setSettledEntry(undefined);
+    setPinPreview(undefined);
+    setPointed(undefined);
+    setDrawer(false);
+    clearOnExit();
+    if (scrollport.current) scrollport.current.scrollTop = 0;
+    setRequest({ kind: 'overview' });
+  }
 
   function readMore(event: MouseEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -164,6 +181,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     moveCursor(study.slug);
     setPointed(undefined);
     setPending(delayed ? study.slug : undefined);
+    if (delayed && !inspectedDuringVisit.current && !article) setRequest({ kind: 'preview', study });
     const commit = () => {
       timer.current = undefined;
       setPending(undefined);
@@ -171,7 +189,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
       revealMapForSelection(study, () => {
         if (intent.current !== study.slug) return;
         if (selectedSlug.current === study.slug) intent.current = undefined;
-        setRequest({ study });
+        setRequest({ kind: 'inspect', study });
       });
     };
     if (delayed) timer.current = window.setTimeout(commit, settleDelay);
@@ -334,7 +352,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
         if (event.ctrlKey || event.metaKey) mapInput();
       }} onKeyDownCapture={article ? undefined : mapInput}>
       <div className="work-map__frame" ref={frame}>
-        {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : undefined}
+        {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : request?.kind === 'preview' && pending ? request.study : undefined}
           onHoverChange={mapHover} onSelectionChange={mapSelection} onUnavailable={mapUnavailable} /></Suspense>}
         {article && <CaseArticle key={article.slug} study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}
       </div>

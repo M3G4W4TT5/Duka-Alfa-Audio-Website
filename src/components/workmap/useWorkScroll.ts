@@ -5,8 +5,9 @@ export const scrollPerProject = 100;
 type Row = { study: CaseStudy };
 
 // CSS pins the atlas. The page's native scroll offset drives the list on wheel, touch and keyboard.
-export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) => void) {
+export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) => void, leave: () => void) {
   const track = useRef<HTMLDivElement>(null);
+  const lastDistance = useRef<number | undefined>(undefined);
   const lastSlot = useRef<number | undefined>(undefined);
   const visibleRows = useRef(rows);
   useLayoutEffect(() => { visibleRows.current = rows; }, [rows]);
@@ -20,19 +21,30 @@ export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) =
   const readScroll = useEffectEvent(() => {
     const distance = progress();
     const slot = Math.ceil(distance / scrollPerProject) - 1;
+    const previousDistance = lastDistance.current;
+    const end = rows.length * scrollPerProject;
+    lastDistance.current = distance;
+    if (previousDistance !== undefined && (
+      (previousDistance >= 0 && distance < 0) || (previousDistance <= end && distance > end)
+    )) leave();
     const previous = lastSlot.current;
     lastSlot.current = slot;
     if (slot === previous || !rows.length) return;
     if (slot >= 0 && slot < rows.length) browse(rows[slot].study);
-    else if (previous !== undefined && previous >= 0 && previous < rows.length) {
-      browse(rows[slot < 0 ? 0 : rows.length - 1].study);
-    }
   });
 
+  const leaveViewport = useEffectEvent(leave);
   useEffect(() => {
+    // Covers manual map interaction while the section is only partly in view.
+    let wasVisible = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (wasVisible && !entry.isIntersecting) leaveViewport();
+      wasVisible = entry.isIntersecting;
+    });
+    if (track.current) observer.observe(track.current);
     readScroll();
     window.addEventListener('scroll', readScroll, { passive: true });
-    return () => window.removeEventListener('scroll', readScroll);
+    return () => { observer.disconnect(); window.removeEventListener('scroll', readScroll); };
   }, []);
 
   // A click or pin selection within the pinned section moves the scroll sequence to that row.

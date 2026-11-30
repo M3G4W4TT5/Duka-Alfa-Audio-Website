@@ -307,12 +307,14 @@ function CityEdge({ edge, tint, highlighted, onChoose }: {
   );
 }
 
+export type MapRequest = { kind: 'overview' } | { kind: 'preview' | 'inspect'; study: CaseStudy };
+
 interface CaseMapProps {
   cases?: readonly CaseStudy[];
   assetPath?: string;
   articlePath?: string;
   active?: boolean;
-  request?: { study: CaseStudy };
+  request?: MapRequest;
   highlight?: CaseStudy;
   onHoverChange?: (slugs: readonly string[]) => void;
   onSelectionChange?: (slug?: string) => void;
@@ -330,6 +332,7 @@ export default function CaseMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLCanvasElement>(null);
   const toneRef = useRef<HTMLDivElement>(null);
+  const explored = useRef(false);
   const mapRef = useRef<Map | null>(null);
   const selectedPin = useRef<ZoomPin | undefined>(undefined);
   // Keep the outgoing marker drawable while its details fold on the moving map.
@@ -517,16 +520,39 @@ export default function CaseMap({
     journey.frame = requestAnimationFrame(step);
   }
 
-  const chooseFromIndex = useEffectEvent((study: CaseStudy) => {
+  const applyRequest = useEffectEvent((command: MapRequest) => {
     const map = mapRef.current;
-    if (!map || journeyRef.current?.study.slug === study.slug || (selectedPin.current?.key === study.slug && isCentered(map, study))) return;
+    if (!map) return;
+    const { clientWidth, clientHeight } = map.getContainer();
+    if (command.kind === 'overview') {
+      closeInspection();
+      map.stop();
+      foldingPin.current = undefined;
+      releasedProject.current = undefined;
+      setFolding(undefined);
+      map.jumpTo({ center: OVERVIEW_CENTER, zoom: openingZoom(clientWidth, clientHeight, cityGroups) });
+      explored.current = false;
+      refreshPins.current?.();
+      return;
+    }
+    const { study } = command;
+    if (command.kind === 'preview') {
+      if (journeyRef.current) closeInspection();
+      snapAfterPan.current = false;
+      map.easeTo({
+        center: study.coordinates, zoom: 9.8, duration: reducedMotion() ? 0 : 160,
+        easing: (t) => 1 - (1 - t) ** 3,
+      });
+      return;
+    }
+    if (journeyRef.current?.study.slug === study.slug || (selectedPin.current?.key === study.slug && isCentered(map, study))) return;
     const edge = frameRef.current.edges.find(({ city }) => city.name === study.city);
     const origin = selectedPin.current?.study ?? foldingPin.current?.study;
     if (edge || (origin && origin.city !== study.city)) travelToProject(map, study);
     else moveToProject(map, study, individualZoom(index, study, Math.max(map.getZoom(), 12.25), map.getMaxZoom()));
   });
   useEffect(() => {
-    if (ready && request) chooseFromIndex(request.study);
+    if (ready && request) applyRequest(request);
   }, [ready, request]);
 
   // Feed container events to MapLibre for both the hit areas and the bare map.
@@ -633,7 +659,7 @@ export default function CaseMap({
       const visible = new Set<string>();
       const representatives = new globalThis.Map<string, string>();
       const zoom = map.getZoom();
-      const instant = reducedMotion();
+      const instant = !explored.current || reducedMotion();
       const locked = selectedPin.current ?? foldingPin.current;
       // Keep the destination in the clustering index until its incoming splits finish.
       const excludedStudy = foldingPin.current?.study ?? (journeyRef.current ? undefined : selectedPin.current?.study);
@@ -748,7 +774,7 @@ export default function CaseMap({
       labelWidths = measureMapLabels(cases, family);
       schedule();
     });
-    let explored = false;
+    explored.current = false;
     const pan = () => {
       if (selectedPin.current) {
         releasedProject.current = selectedPin.current.study;
@@ -757,7 +783,7 @@ export default function CaseMap({
       snapAfterPan.current = true;
     };
     map.on('movestart', (event) => {
-      explored = true;
+      explored.current = true;
       setCredits(false);
       clearHover();
       const key = event.originalEvent;
@@ -805,9 +831,9 @@ export default function CaseMap({
     map.on('resize', () => {
       snapAfterPan.current = false;
       updateZoomFloor();
-      if (!explored) {
+      if (!explored.current) {
         map.jumpTo({ zoom: openingZoom(container.clientWidth, container.clientHeight, cityGroups) });
-        explored = false;
+        explored.current = false;
       }
       schedule();
     });

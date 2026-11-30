@@ -109,5 +109,20 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
     returnToMap(selectPin);
   }
 
-  return { article, frame, packing, finishPacking, openArticle, revealMapForSelection };
+  function clearOnExit() {
+    const state = history.state;
+    if (state?.dukaAtlas) {
+      const { dukaAtlas, ...rest } = state;
+      const path = dukaAtlas.view === 'article' ? '/' + window.location.hash : undefined;
+      history.replaceState(rest, '', path);
+    }
+    visibleArticle.current = undefined;
+    afterPack.current = undefined;
+    opener.current = null;
+    wasReading.current = false;
+    setPacking(false);
+    setArticle(undefined);
+  }
+
+  return { article, frame, packing, finishPacking, openArticle, revealMapForSelection, clearOnExit };
 }
