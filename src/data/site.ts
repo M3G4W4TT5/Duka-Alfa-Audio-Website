@@ -1,6 +1,8 @@
 import { media } from "./media";
 import type { EquipmentGroup, Partner, Service, Slide, Story } from "./types";
 
+export const whatsApp = { label: "WhatsApp", href: "https://wa.me/38345385277" };
+
 // Temporary English review fixtures. Final projections will be derived after design.
 export const site = {
   name: "Duka Alfa Audio",
@@ -14,7 +16,7 @@ export const site = {
     "Expertise, passion and reliability guide everything we do.",
   ],
   social: [
-    { label: "WhatsApp", href: "https://wa.me/38345385277" },
+    whatsApp,
     { label: "Facebook", href: "https://www.facebook.com/dukaalfaaudio/" },
     { label: "Instagram", href: "https://www.instagram.com/dukalfaudio/" },
   ],

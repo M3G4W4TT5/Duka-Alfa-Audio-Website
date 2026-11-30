@@ -2,6 +2,10 @@
   --reveal-ease: cubic-bezier(.625, .05, 0, 1);
 }
 
+.main-over-footer [data-home-reveal="photo"] {
+  background: var(--color-bg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-home-reveal="photo"][data-ready] > :is(img, .service-card-photo-mask) {
     clip-path: inset(0);

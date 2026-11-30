@@ -1,4 +1,6 @@
 .site-header {
+  --reveal-duration: 800ms;
+  --reveal-ease: cubic-bezier(.625, .05, 0, 1);
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
@@ -70,14 +72,16 @@
   transform: translateY(-4.5px) rotate(-45deg);
 }
 .wordmark {
-  --mark-size: clamp(42px, 5.3vw, 64px);
-  --lettering-width: calc(var(--mark-size) * 272 / 102);
+  --brand-height: clamp(17px, 2.1vw, 23px);
+  --lettering-width: calc(var(--brand-height) * 267 / 46);
   --visible-width: 0px;
   --lettering-offset: -100%;
   --brand-motion: 650ms cubic-bezier(.625,.05,0,1);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   justify-self: center;
+  min-width: 44px;
   min-height: 44px;
 }
 .wordmark[data-expanded="true"], .wordmark:focus-visible {
@@ -92,13 +96,13 @@
 }
 .brand-mark, .brand-lettering {
   display: block;
-  height: var(--mark-size);
+  height: var(--brand-height);
   overflow: hidden;
 }
 .brand-mark {
-  width: var(--mark-size);
+  width: calc(var(--brand-height) * 100.7 / 92.5);
 }
-/* Both crops come from the same SVG. The narrowing window moves with the mark. */
+/* The two crops fit their visible artwork. The narrowing window moves with the mark. */
 .brand-wipe {
   width: var(--visible-width);
   overflow: hidden;
@@ -109,21 +113,63 @@
   transform: translateX(var(--lettering-offset));
   transition: transform var(--brand-motion);
 }
-.header-contact {
+.header-contact-links {
+  position: relative;
   justify-self: end;
+}
+.header-contact,
+.header-whatsapp {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+}
+.header-contact {
   transition: color var(--motion-fast);
 }
 .header-contact:hover {
   color: var(--color-muted);
 }
+.header-whatsapp {
+  --whatsapp-offset: -100%;
+  position: absolute;
+  inset: 100% 0 auto;
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.header-whatsapp-mask {
+  overflow: clip;
+}
+.header-whatsapp svg {
+  display: block;
+  transform: translateY(var(--whatsapp-offset));
+  transition: transform var(--reveal-duration) var(--reveal-ease);
+}
+.header-contact-links:focus-within .header-whatsapp {
+  --whatsapp-offset: 0%;
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .header-contact-links:hover .header-whatsapp {
+    --whatsapp-offset: 0%;
+    pointer-events: auto;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .header-contact,
+  .header-whatsapp {
+    height: min(44px, calc(var(--header-height) / 2));
+  }
+  .header-whatsapp {
+    --whatsapp-offset: 0%;
+    position: static;
+    pointer-events: auto;
+  }
+}
 .navigation-overlay {
-  --reveal-duration: 800ms;
-  --reveal-ease: cubic-bezier(.625, .05, 0, 1);
   --reveal-stagger: 50ms;
+  --close-duration: 500ms;
+  --close-ease: cubic-bezier(1, 0, .375, .95);
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -134,14 +180,16 @@
   background: var(--color-bg);
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity var(--motion-fade),
-    visibility var(--motion-fade);
+  transition: opacity var(--motion-fade);
   isolation: isolate;
 }
 .navigation-overlay.is-open {
   opacity: 1;
   visibility: visible;
+}
+.navigation-overlay.is-closing {
+  opacity: 0;
+  transition-delay: calc(var(--close-duration) + var(--last-order) * var(--reveal-stagger));
 }
 .navigation-artwork {
   position: absolute;
@@ -219,17 +267,19 @@
 }
 .menu-wipe-label {
   transform: translateY(var(--reveal-offset, 100%));
-  /* Reset the text after the overlay has faded out. */
-  transition: transform 0s var(--motion-fade);
 }
-.navigation-overlay.is-open .menu-wipe-label {
+.navigation-overlay.is-open:not(.is-closing) .menu-links .menu-wipe-label {
   transform: none;
   transition: transform var(--reveal-duration) var(--reveal-ease) calc(var(--order) * var(--reveal-stagger));
 }
-.navigation-overlay.is-open .menu-links > a:focus-visible .menu-wipe-label {
+.navigation-overlay.is-open:not(.is-closing) .menu-links > a:focus-visible .menu-wipe-label {
   transition: none;
 }
+.navigation-overlay.is-closing .menu-links .menu-wipe-label {
+  transition: transform var(--close-duration) var(--close-ease) calc((var(--last-order) - var(--order)) * var(--reveal-stagger));
+}
 .menu-note {
+  --note-delay: calc(var(--reveal-duration) + var(--last-order) * var(--reveal-stagger));
   align-self: end;
   justify-self: end;
   color: var(--color-muted);
@@ -238,14 +288,23 @@
 .menu-note-line {
   --line-order: 1;
   opacity: 0;
-  transition: opacity 0s var(--motion-fade);
 }
 .menu-note-line:last-child {
   --line-order: 2;
 }
-.navigation-overlay.is-open .menu-note-line {
+.navigation-overlay.is-open:not(.is-closing) .menu-note .menu-wipe-label {
+  transform: none;
+  transition: transform var(--reveal-duration) var(--reveal-ease) var(--note-delay);
+}
+.navigation-overlay.is-open:not(.is-closing) .menu-note-line {
   opacity: 1;
-  transition: opacity var(--reveal-duration) var(--reveal-ease) calc((var(--order) + var(--line-order)) * var(--reveal-stagger));
+  transition: opacity var(--reveal-duration) var(--reveal-ease) calc(var(--note-delay) + var(--line-order) * var(--reveal-stagger));
+}
+.navigation-overlay.is-closing .menu-note .menu-wipe-label {
+  transition: transform var(--close-duration) var(--close-ease);
+}
+.navigation-overlay.is-closing .menu-note-line {
+  transition: opacity var(--close-duration) var(--close-ease);
 }
 @media (prefers-reduced-motion: reduce) {
   .navigation-artwork {

@@ -49,8 +49,7 @@
 .contact .button {
   justify-self: start;
 }
-.contact-privacy,
-.contact-status {
+.contact-privacy {
   color: var(--color-muted);
   font-size: 0.8rem;
   margin: 0;

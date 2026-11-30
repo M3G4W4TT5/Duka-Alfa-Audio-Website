@@ -10,7 +10,7 @@ import "./contact.css";
       Tell us about your event, your space or the sound you’re looking for.
     </p>
   </div>
-  <form action="/api/contact" method="post" aria-describedby="form-status">
+  <form action="/api/contact" method="post">
     <div class="contact-fields">
       <label
         >Name<input
@@ -45,8 +45,5 @@ import "./contact.css";
       Read our <a href="/privacy/">Privacy Notice</a>.
     </p>
     <button class="button" type="submit" disabled>Send Message</button>
-    <p id="form-status" class="contact-status" role="status">
-      Design review: enquiries are not enabled yet.
-    </p>
   </form>
 </section>

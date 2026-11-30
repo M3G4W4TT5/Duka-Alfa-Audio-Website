@@ -49,13 +49,13 @@ Use named imports. Render icons statically in Astro presentation components; use
 
 ### Header and navigation
 
-Use a two-stroke menu button on the left and a phone link to the landing contact section on the right. Centre the supplied full Duka lockup between them. On arrival the mark moves to the centre as the lettering slides under its right edge. Finish the fold within two seconds. Hover or keyboard focus unfolds the logo. Opening the menu holds it open until the menu closes. On button hover, retract each stroke to the right and redraw it from the left, starting with the top stroke. An open menu uses a close glyph.
+Use a two-stroke menu button on the left and a phone link to the landing contact section on the right. Place a white WhatsApp mark below the phone link, using the same icon and destination as the footer. Wipe it down into view on hover or keyboard focus, and wipe it back up on exit. Keep both links available on touchscreens. Centre the compact Duka lockup between the controls and match the visible height of the mark to the full lettering and tagline. Hold the full lockup for 900ms on arrival, then move the mark to the centre as the lettering slides under its right edge. Finish the fold within two seconds. Hover or keyboard focus unfolds the logo. Opening the menu holds it open until the menu closes. On button hover, retract each stroke to the right and redraw it from the left, starting with the top stroke. An open menu uses a close glyph.
 
-Use a flat list in the overlay. About opens the history page. Services, Stories, Equipment, Partners and Contact open sections of the landing page. Reveal each label down through its mask, in reading order. Use the history title’s upward reveal for the note eyebrow and the history paragraph’s line fade for the body.
+Use a flat list in the overlay. About opens the history page. Services, Stories, Equipment, Partners and Contact open sections of the landing page. Reveal each label down through its mask in reading order. Start the note after the last link finishes, using the history title's upward reveal for the eyebrow and the history paragraph's line fade for the body. Close the menu by wiping the links up through their masks in reverse order, then fading out the overlay. Follow an activated link in the current tab once the overlay finishes closing.
 
 Show the Chladni sand pattern behind the whole open menu, including the transparent header bar. Compose the desktop pattern to the right of the links and use a dedicated portrait crop for narrow screens. Prepare the first frame while the menu is closed and pause the simulation after preparation. Reveal the menu with the live pattern or a matching still. When the live pattern is ready, draw the same crop behind the still before fading it out. Use solid black for reduced motion and when neither artwork presentation is available. Keep the links and header legible as menu content scrolls. Mouse and pen movement can light the live pattern.
 
-Keep the header visible through the homepage hero. Beyond the hero, downward scrolling hides the entire header and upward scrolling reveals it. On supporting pages, use the same directional scroll behaviour. Visible keyboard focus keeps the header controls accessible.
+Keep the header visible through the homepage hero. At the top of the hero the header stays transparent as the menu opens. The black backing returns when the menu opens after scrolling away from the top or when the page scrolls past 60px. Beyond the hero, downward scrolling hides the entire header and upward scrolling reveals it. On supporting pages, use the same directional scroll behaviour. Visible keyboard focus keeps the header controls accessible.
 
 ### Footer
 
@@ -69,7 +69,7 @@ Service cards are whole-card links to their detail pages. Retain the subtle imag
 
 ### Homepage
 
-Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Within Equipment, animate only the section title. Footer content stays static during its scroll reveal.
+Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title. Footer content stays static during its scroll reveal.
 
 ### Hero
 
@@ -91,9 +91,9 @@ Place the TT+ introduction and inventory on the landing page. Display partner lo
 
 Keep individual service and story pages, the company history, Privacy Notice and Legal Information. Previously published section and partner URLs redirect to the relevant landing section. Service detail pages start with the service title.
 
-On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form.
+On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form. Convey the enquiry form's unavailable state with disabled controls.
 
-The 404 page uses the FK site typography, the eyebrow “OOPS! WRONG TURN”, a link home and large nested 404 numerals moving outwards behind the text. Allow the visitor to pause the animation. Use a static background for reduced motion.
+The 404 page uses the FK site typography, the eyebrow “OOPS! WRONG TURN”, a link home and large nested 404 numerals moving outwards behind the text. Keep the navbar and 404 scene alone on this page. Scrolling drives the zoom in either direction while the message stays in view. Use a static, single viewport for reduced motion.
 
 The About Us page opens directly on the 2008–2026 company history. Lay it out as a continuous horizontal sequence on landscape screens from 64rem wide. Use a vertical reading order on narrow and portrait screens. On desktop, set each year above its story and alternate text columns with inset and full-bleed photographs. Reduce the year size on shorter landscape screens. On mobile, introduce the story before the year. Set the years and titles in white and the lightweight body copy in soft grey on black. Use existing event photography for the review.
 

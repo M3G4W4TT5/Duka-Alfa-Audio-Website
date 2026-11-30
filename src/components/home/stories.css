@@ -37,7 +37,7 @@
 }
 .story-shade {
   z-index: -1;
-  background: var(--color-overlay);
+  background: var(--color-bg);
   opacity: var(--image-shade);
 }
 .story-copy {

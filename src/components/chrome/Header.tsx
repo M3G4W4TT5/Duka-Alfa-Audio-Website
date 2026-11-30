@@ -1,42 +1,51 @@
 import { Phone } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { navigation } from "../../data/navigation";
+import { whatsApp } from "../../data/site";
 import NavigationChladni from "#navigation-chladni";
+import { socialPaths } from "./social-paths";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
 
 interface Props {
   home?: boolean;
+  pinned?: boolean;
 }
 
 const blankImage = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export default function Header({ home = false }: Props) {
+export default function Header({ home = false, pinned = false }: Props) {
   const { open, showArtwork, still, close, toggleMenu, reportArtwork,
     stillImage, decodeStill, selectCheckedInLook, replaceArtwork, finishReveal } = useNavigationPresentation();
   const [hidden, setHidden] = useState(false);
   const [logoIntro, setLogoIntro] = useState(true);
-  const [scrolled, setScrolled] = useState(!home);
+  const [backing, setBacking] = useState<"transparent" | "menu" | "solid">(home ? "transparent" : "solid");
+  const [closing, setClosing] = useState(false);
+  const destination = useRef<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const expanded = open && !closing;
+  const solid = backing === "solid" || (open && backing === "menu");
 
   useEffect(() => {
     // Allow the SSR logo to hold from first paint even when hydration arrives late.
     const paint = performance.getEntriesByName("first-contentful-paint")[0];
     const elapsed = paint ? performance.now() - paint.startTime : 0;
-    const timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 1200 - elapsed));
+    const timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 900 - elapsed));
     return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
+    if (pinned) return;
     let previous = window.scrollY;
     const onScroll = () => {
       const current = Math.max(0, window.scrollY);
       const heroEnd =
         document.querySelector<HTMLElement>(".hero")?.offsetHeight ?? 0;
-      setScrolled(!home || current > 60);
+      setBacking(!home || current > 60 ? "solid" : current > 0 ? "menu" : "transparent");
       if (home && current < heroEnd) {
         setHidden(false);
         previous = current;
@@ -48,7 +57,44 @@ export default function Header({ home = false }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, [home]);
+  }, [home, pinned]);
+
+  const beginClose = useCallback((href: string | null = null) => {
+    destination.current = href;
+    toggle.current?.focus({ preventScroll: true });
+    setClosing(true);
+  }, []);
+
+  useEffect(() => {
+    const clearDestination = () => { destination.current = null; };
+    window.addEventListener("pagehide", clearDestination);
+    window.addEventListener("popstate", clearDestination);
+    window.addEventListener("hashchange", clearDestination);
+    return () => {
+      window.removeEventListener("pagehide", clearDestination);
+      window.removeEventListener("popstate", clearDestination);
+      window.removeEventListener("hashchange", clearDestination);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!closing || !overlay.current) return;
+    let active = true;
+    // The overlay fades after the reverse stagger. Its own transition includes both.
+    const fade = overlay.current.getAnimations();
+    void Promise.allSettled(fade.map((animation) => animation.finished)).then(() => {
+      if (!active) return;
+      const href = destination.current;
+      destination.current = null;
+      // Unlock scrolling and remove inert before the browser follows a fragment.
+      flushSync(() => {
+        close();
+        setClosing(false);
+      });
+      if (href) window.location.assign(href);
+    });
+    return () => { active = false; };
+  }, [close, closing]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -65,8 +111,7 @@ export default function Header({ home = false }: Props) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        close();
-        toggle.current?.focus();
+        beginClose();
       }
       if (event.key !== "Tab") return;
       const items = Array.from(
@@ -98,40 +143,49 @@ export default function Header({ home = false }: Props) {
       document.body.classList.remove("menu-open");
       document.removeEventListener("keydown", onKey);
     };
-  }, [close, open]);
+  }, [beginClose, open]);
 
-  function closeForLocalNavigation(event: MouseEvent<HTMLElement>) {
+  function closeForNavigation(event: MouseEvent<HTMLElement>) {
     if (!open || event.defaultPrevented || event.button !== 0 ||
       event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (!link) return;
-    const { origin, pathname, search } = window.location;
-    if (link.origin !== origin || link.pathname !== pathname || link.search !== search) return;
-    if (link.closest(".navigation-overlay")) toggle.current?.focus({ preventScroll: true });
-    // Restore the document before the browser handles the fragment link.
-    flushSync(close);
+    if (!link || link.origin !== window.location.origin || link.hasAttribute("download") ||
+      (link.target && link.target !== "_self")) return;
+    event.preventDefault();
+    if (!closing) beginClose(link.href);
+  }
+
+  function handleMenuToggle() {
+    if (expanded) {
+      beginClose();
+      return;
+    }
+    toggle.current?.focus({ preventScroll: true });
+    if (closing) {
+      destination.current = null;
+      setClosing(false);
+    } else {
+      toggleMenu();
+    }
   }
 
   return (
     <header
       ref={root}
-      onClick={closeForLocalNavigation}
+      onClick={closeForNavigation}
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}
       aria-label={open ? "Website navigation" : undefined}
-      className={`site-header ${hidden && !open ? "is-hidden" : ""} ${scrolled || open ? "is-solid" : ""} ${open ? "has-open-navigation" : ""}`}
+      className={`site-header ${hidden && !open ? "is-hidden" : ""} ${solid ? "is-solid" : ""} ${open ? "has-open-navigation" : ""}`}
     >
       <div className="header-bar">
         <button
           ref={toggle}
           className="menu-toggle"
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          aria-expanded={open}
+          aria-label={expanded ? "Close navigation" : "Open navigation"}
+          aria-expanded={expanded}
           aria-controls="site-navigation"
-          onClick={() => {
-            toggle.current?.focus();
-            toggleMenu();
-          }}
+          onClick={handleMenuToggle}
         >
           <span className="menu-glyph" aria-hidden="true">
             <span className="menu-stroke" />
@@ -139,30 +193,38 @@ export default function Header({ home = false }: Props) {
           </span>
         </button>
         <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro || open}>
-          <svg className="brand-mark" viewBox="21 8 102 102" aria-hidden="true">
+          <svg className="brand-mark" viewBox="21.5 12.25 100.7 92.5" aria-hidden="true">
             <use href="/identity/full-logo.svg#full-logo" />
           </svg>
           <span className="brand-wipe" aria-hidden="true">
-            <svg className="brand-lettering" viewBox="123 8 272 102">
+            <svg className="brand-lettering" viewBox="128 36 267 46">
               <use href="/identity/full-logo.svg#full-logo" />
             </svg>
           </span>
         </a>
-        <a
-          className="header-contact"
-          href="/#contact"
-          aria-label="Contact Duka Alfa Audio"
-        >
-          <Phone size={22} strokeWidth={1.5} aria-hidden="true" />
-        </a>
+        <div className="header-contact-links">
+          <a className="header-contact" href="/#contact" aria-label="Contact Duka Alfa Audio">
+            <Phone size={22} strokeWidth={1.5} aria-hidden="true" />
+          </a>
+          <a className="header-whatsapp" href={whatsApp.href} target="_blank" rel="noopener noreferrer"
+            aria-label="WhatsApp (opens in a new tab)">
+            <span className="header-whatsapp-mask" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d={socialPaths.whatsapp} />
+              </svg>
+            </span>
+          </a>
+        </div>
       </div>
       <div
         id="site-navigation"
-        className={`navigation-overlay ${open ? "is-open" : ""}`}
-        inert={!open}
-        aria-hidden={!open}
+        ref={overlay}
+        className={`navigation-overlay ${open ? "is-open" : ""} ${closing ? "is-closing" : ""}`}
+        style={{ "--last-order": navigation.length - 1 } as CSSProperties}
+        inert={!expanded}
+        aria-hidden={!expanded}
         onTransitionEnd={(event) => {
-          if (open && event.target === event.currentTarget && event.propertyName === "opacity") finishReveal();
+          if (expanded && event.target === event.currentTarget && event.propertyName === "opacity") finishReveal();
         }}
       >
         <NavigationChladni open={open} showArtwork={showArtwork} dialog={root} reportArtwork={reportArtwork}
@@ -190,7 +252,7 @@ export default function Header({ home = false }: Props) {
                 </a>
               ))}
             </div>
-            <div className="menu-note" style={{ "--order": navigation.length } as CSSProperties}>
+            <div className="menu-note">
               <p className="eyebrow">
                 <span className="menu-wipe-mask">
                   <span className="menu-wipe-label">Professional sound & lighting</span>

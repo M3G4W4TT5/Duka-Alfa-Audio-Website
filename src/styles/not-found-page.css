@@ -1,4 +1,4 @@
-.not-found {
+.not-found__scene {
   position: relative;
   isolation: isolate;
   min-block-size: 100svh;
@@ -43,10 +43,6 @@
   font-size: clamp(2.25rem, 5vw, 4rem);
 }
 
-.not-found__pause {
-  display: none;
-}
-
 @media (forced-colors: active) {
   .not-found__artwork {
     display: none;
@@ -54,33 +50,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .not-found__number {
-    animation: not-found-zoom 20s -16.5s linear infinite;
+  .not-found[data-scrub] {
+    min-block-size: 240svh;
   }
 
-  .not-found__number + .not-found__number {
-    animation-delay: -6.5s;
+  .not-found[data-scrub] .not-found__scene {
+    position: sticky;
+    inset-block-start: 0;
   }
 
-  .not-found__pause {
-    position: absolute;
-    inset: auto var(--page-gutter) 1rem auto;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    color: var(--color-muted);
-    cursor: pointer;
-    font-size: 0.8rem;
+  .not-found[data-scrub] .not-found__number {
+    animation: not-found-zoom 20s linear infinite paused;
+    animation-delay: calc(-16.5s + var(--scrub-offset, 0s));
   }
 
-  .not-found__pause input {
-    margin: 0;
-    accent-color: var(--color-ink);
-  }
-
-  .not-found:has(.not-found__pause input:checked) .not-found__number {
-    animation-play-state: paused;
+  .not-found[data-scrub] .not-found__number + .not-found__number {
+    animation-delay: calc(-6.5s + var(--scrub-offset, 0s));
   }
 }
 
