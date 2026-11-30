@@ -43,12 +43,8 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
     <div className="case-gallery__stage">
       <img src={photo.src} alt={photo.alt} />
       {canBrowse && <>
-        <button className="case-gallery__arrow" type="button" aria-label="Previous photo" onClick={() => step(-1)}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m10 2-6 6 6 6" /></svg>
-        </button>
-        <button className="case-gallery__arrow case-gallery__arrow--next" type="button" aria-label="Next photo" onClick={() => step(1)}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="m6 2 6 6-6 6" /></svg>
-        </button>
+        <button className="case-gallery__half" type="button" aria-label="Previous photo" onClick={() => step(-1)} />
+        <button className="case-gallery__half case-gallery__half--next" type="button" aria-label="Next photo" onClick={() => step(1)} />
       </>}
     </div>
     {canBrowse && <div className="case-gallery__thumbs" ref={thumbnails} role="group" aria-label="Photo thumbnails">

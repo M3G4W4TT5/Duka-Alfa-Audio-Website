@@ -231,23 +231,16 @@ html:has(.case-reader:modal) { overflow: hidden; scroll-behavior: auto; }
 .case-gallery__stage { position: relative; aspect-ratio: 3 / 2; background: #000; }
 .case-gallery img { display: block; width: 100%; height: 100%; }
 .case-gallery__stage img { object-fit: contain; }
-.case-gallery__arrow {
+.case-gallery__half {
   position: absolute;
-  top: 50%;
-  left: 6px;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  inset: 0 auto 0 0;
+  width: 50%;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
-  cursor: pointer;
+  cursor: w-resize;
 }
-.case-gallery__arrow--next { left: auto; right: 6px; }
-.case-gallery__arrow svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; filter: drop-shadow(0 1px 2px #000); }
+.case-gallery__half--next { left: auto; right: 0; cursor: e-resize; }
 .case-gallery__thumbs {
   position: relative;
   display: flex;
