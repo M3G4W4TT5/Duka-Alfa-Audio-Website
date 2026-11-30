@@ -76,10 +76,12 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const intent = useRef(initial?.slug);
   const inspectedDuringVisit = useRef(!!initial);
   const timer = useRef<number>(undefined);
+  const resetTimer = useRef<number>(undefined);
+  const leaving = useRef(false);
   const visible = useMemo(() => entries.filter((entry) => !closed.has(entry.section) && !closed.has(entry.group)), [closed]);
   const { track, alignToRow } = useWorkScroll(visible, (study) => {
-    if (rowSlug(currentSlug.current) !== study.slug) select(study, true);
-  }, leaveWorkmap);
+    if (rowSlug(currentSlug.current) !== study.slug || (!intent.current && rowSlug(selectedSlug.current) !== study.slug)) select(study, true);
+  }, leaveWorkmap, resumeWorkmap);
   const settled = !!current && current === settledEntry && !pending;
   const listHoverEnabled = !current || settled;
   const preview = listHoverEnabled ? pointed : undefined;
@@ -103,7 +105,10 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     intent.current = undefined;
     setPending(undefined);
   }, []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    window.clearTimeout(resetTimer.current);
+  }, []);
 
   const expandEntry = useCallback((slug: string) => {
     const entry = bySlug.get(slug);
@@ -149,6 +154,28 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   });
 
   function leaveWorkmap() {
+    if (leaving.current) return;
+    leaving.current = true;
+    // Pause the hold without dropping the regional highlight during the grace period.
+    if (timer.current !== undefined) {
+      window.clearTimeout(timer.current);
+      timer.current = undefined;
+      intent.current = undefined;
+    }
+    resetTimer.current = window.setTimeout(resetWorkmap, 1000);
+  }
+
+  function resumeWorkmap() {
+    if (!leaving.current) return;
+    leaving.current = false;
+    const port = scrollport.current;
+    if (resetTimer.current === undefined && port) port.scrollTo({ top: port.scrollTop, behavior: 'instant' });
+    window.clearTimeout(resetTimer.current);
+    setRequest(previous => previous?.kind === 'overview' ? { kind: 'resume' } : previous);
+  }
+
+  function resetWorkmap() {
+    resetTimer.current = undefined;
     cancelBrowse();
     inspectedDuringVisit.current = false;
     selectedSlug.current = undefined;
@@ -158,7 +185,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     setPointed(undefined);
     setDrawer(false);
     clearOnExit();
-    if (scrollport.current) scrollport.current.scrollTop = 0;
+    scrollport.current?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     setRequest({ kind: 'overview' });
   }
 
@@ -176,6 +203,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }
 
   function select(study: CaseStudy, delayed: boolean) {
+    resumeWorkmap();
     window.clearTimeout(timer.current);
     intent.current = study.slug;
     moveCursor(study.slug);
@@ -290,6 +318,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }
 
   function mapInput() {
+    resumeWorkmap();
     if (intent.current) {
       cancelBrowse();
       moveCursor(selectedSlug.current);
@@ -300,7 +329,8 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const mapUnavailable = useCallback(() => setUnavailable(true), []);
 
   return <div className="work-track" ref={track}>
-    <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}>
+    <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}
+      onPointerDownCapture={resumeWorkmap} onKeyDownCapture={resumeWorkmap}>
     <div className="work-hero">
       <h2 id="work-index-title">Workmap</h2>
       <button type="button" ref={drawerButton} className="hero-toggle" aria-labelledby="work-index-title"

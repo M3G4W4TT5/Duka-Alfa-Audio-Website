@@ -20,6 +20,7 @@ const REGION: [number, number, number, number] = [16.8, 39.25, 25.3, 45.3];
 const MIN_ZOOM = 5.4;
 const CITY_DETAIL_ZOOM = 11.4;
 const CITY_TRAVEL_TIME = 1760;
+const PREVIEW_ZOOM = 9.8;
 const PIN_COLOR_TIME = 150;
 const RETICLE_SNAP_RADIUS = 28;
 const RETICLE_RELEASE_RADIUS = 44;
@@ -307,7 +308,7 @@ function CityEdge({ edge, tint, highlighted, onChoose }: {
   );
 }
 
-export type MapRequest = { kind: 'overview' } | { kind: 'preview' | 'inspect'; study: CaseStudy };
+export type MapRequest = { kind: 'overview' } | { kind: 'resume' } | { kind: 'preview' | 'inspect'; study: CaseStudy };
 
 interface CaseMapProps {
   cases?: readonly CaseStudy[];
@@ -333,6 +334,7 @@ export default function CaseMap({
   const gridRef = useRef<HTMLCanvasElement>(null);
   const toneRef = useRef<HTMLDivElement>(null);
   const explored = useRef(false);
+  const returningToOverview = useRef(false);
   const mapRef = useRef<Map | null>(null);
   const selectedPin = useRef<ZoomPin | undefined>(undefined);
   // Keep the outgoing marker drawable while its details fold on the moving map.
@@ -524,23 +526,41 @@ export default function CaseMap({
     const map = mapRef.current;
     if (!map) return;
     const { clientWidth, clientHeight } = map.getContainer();
+    if (returningToOverview.current) {
+      map.stop();
+      // Re-entry holds the current camera until the next row or a completed hold.
+      if (command.kind === 'preview') return;
+    }
+    if (command.kind === 'resume') return;
     if (command.kind === 'overview') {
       closeInspection();
       map.stop();
-      foldingPin.current = undefined;
       releasedProject.current = undefined;
-      setFolding(undefined);
-      map.jumpTo({ center: OVERVIEW_CENTER, zoom: openingZoom(clientWidth, clientHeight, cityGroups) });
-      explored.current = false;
-      refreshPins.current?.();
+      const zoom = openingZoom(clientWidth, clientHeight, cityGroups);
+      returningToOverview.current = true;
+      map.once('moveend', () => {
+        returningToOverview.current = false;
+        if (map.getCenter().distanceTo(LngLat.convert(OVERVIEW_CENTER)) < 1 && Math.abs(map.getZoom() - zoom) < 0.001) {
+          explored.current = false;
+          refreshPins.current?.();
+        }
+      });
+      map.easeTo({ center: OVERVIEW_CENTER, zoom, duration: reducedMotion() ? 0 : 850, easing: ease });
       return;
     }
     const { study } = command;
     if (command.kind === 'preview') {
       if (journeyRef.current) closeInspection();
       snapAfterPan.current = false;
+      const point = map.project(study.coordinates);
+      const radius = clamp(Math.min(clientWidth, clientHeight) * 0.18, 44, 120);
+      if (Math.abs(map.getZoom() - PREVIEW_ZOOM) < 0.05 &&
+          Math.hypot(point.x - clientWidth / 2, point.y - clientHeight / 2) <= radius) {
+        map.stop();
+        return;
+      }
       map.easeTo({
-        center: study.coordinates, zoom: 9.8, duration: reducedMotion() ? 0 : 160,
+        center: study.coordinates, zoom: PREVIEW_ZOOM, duration: reducedMotion() ? 0 : 160,
         easing: (t) => 1 - (1 - t) ** 3,
       });
       return;

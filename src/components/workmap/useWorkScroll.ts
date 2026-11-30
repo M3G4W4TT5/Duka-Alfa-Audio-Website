@@ -5,7 +5,7 @@ export const scrollPerProject = 100;
 type Row = { study: CaseStudy };
 
 // CSS pins the atlas. The page's native scroll offset drives the list on wheel, touch and keyboard.
-export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) => void, leave: () => void) {
+export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) => void, leave: () => void, resume: () => void) {
   const track = useRef<HTMLDivElement>(null);
   const lastDistance = useRef<number | undefined>(undefined);
   const lastSlot = useRef<number | undefined>(undefined);
@@ -24,9 +24,14 @@ export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) =
     const previousDistance = lastDistance.current;
     const end = rows.length * scrollPerProject;
     lastDistance.current = distance;
-    if (previousDistance !== undefined && (
-      (previousDistance >= 0 && distance < 0) || (previousDistance <= end && distance > end)
-    )) leave();
+    if (distance >= 0 && distance <= end) resume();
+    else if (previousDistance !== undefined && distance !== previousDistance) {
+      const bounds = track.current!.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      const approaching = distance < 0 ? distance > previousDistance : distance < previousDistance;
+      if (visible && approaching) resume();
+      else if (visible || (previousDistance >= 0 && previousDistance <= end)) leave();
+    }
     const previous = lastSlot.current;
     lastSlot.current = slot;
     if (slot === previous || !rows.length) return;
