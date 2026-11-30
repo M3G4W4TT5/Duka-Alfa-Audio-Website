@@ -281,7 +281,8 @@
   transition: transform var(--close-duration) var(--close-ease) calc((var(--last-order) - var(--order)) * var(--reveal-stagger));
 }
 .menu-note {
-  --note-delay: calc(var(--reveal-duration) + var(--last-order) * var(--reveal-stagger));
+  /* Let the note enter while the last visible link settles. */
+  --note-delay: calc(var(--last-order) * var(--reveal-stagger) + 300ms);
   align-self: end;
   justify-self: end;
   color: var(--color-muted);
