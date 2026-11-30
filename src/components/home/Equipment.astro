@@ -3,6 +3,7 @@ import { ChevronRight, ImageOff } from "lucide-react";
 import { equipmentGroups } from "../../lib/content";
 import Photo from "../media/Photo.astro";
 import "./equipment.css";
+import "./white-sweep.css";
 ---
 
 <section
@@ -17,9 +18,9 @@ import "./equipment.css";
     {
       equipmentGroups.map((group) => (
         <details class="equipment-group">
-          <summary>
+          <summary class="white-sweep-control">
             {[false, true].map((fill) => (
-              <span class:list={["equipment-summary-content", { "equipment-summary-fill": fill }]} aria-hidden={fill || undefined}>
+              <span class:list={["equipment-summary-content", { "white-sweep-fill": fill }]} aria-hidden={fill || undefined}>
                 <span class="equipment-summary-title">{group.title}</span>
                 <span class="equipment-summary">{group.summary}</span>
                 <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />

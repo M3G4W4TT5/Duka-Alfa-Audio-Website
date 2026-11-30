@@ -1,27 +1,50 @@
 ---
+import { ArrowUpRight, X } from "lucide-react";
 import { partners } from "../../lib/content";
+import "./white-sweep.css";
 import "./partners.css";
 ---
 
-<section
-  class="partners section wrap"
-  id="partners"
-  aria-labelledby="partners-title"
->
+<section class="partners section wrap" id="partners" aria-labelledby="partners-title">
   <h2 id="partners-title" data-home-reveal="title">Our Partners</h2>
   <div class="partners-grid">
-    {
-      partners.map((partner) => (
-        <div class="partner-tile" data-home-reveal="photo">
-          <img
-            src={partner.logo}
-            alt={partner.name}
-            width="240"
-            height="140"
-            loading="lazy"
-          />
+    {partners.map((partner, index) => {
+      const id = `partner-detail-${index}`;
+      return (
+        <div class="partner">
+          <button type="button" class="partner-tile white-sweep-control" data-home-reveal="photo"
+            aria-label={`View partnership with ${partner.name}`} aria-haspopup="dialog" aria-controls={id}>
+            <img src={partner.logo} alt="" width="800" height="512" loading="lazy" />
+            <span class="partner-fill white-sweep-fill" aria-hidden="true">
+              <img class:list={[{ "partner-dark-logo": !partner.lightBackgroundLogo }]}
+                src={partner.lightBackgroundLogo ?? partner.logo} alt="" width="800" height="512" loading="lazy" />
+            </span>
+          </button>
+          <dialog id={id} class="partner-dialog" aria-labelledby={`${id}-name`}>
+            <div class="partner-panel">
+              <div class="partner-paper" aria-hidden="true"></div>
+              <img class:list={["partner-detail-logo", { "partner-dark-logo": !partner.lightBackgroundLogo }]}
+                src={partner.lightBackgroundLogo ?? partner.logo} alt="" width="800" height="512" loading="lazy" />
+              <div class="partner-copy">
+                <h3 id={`${id}-name`}>{partner.name}</h3>
+                <p>{partner.relationship}</p>
+                {partner.detail && <p>{partner.detail}</p>}
+                <a class="menu__link hover-underline" href={partner.website}>
+                  Visit {partner.name}<ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              </div>
+              <button type="button" class="partner-close" aria-label="Close partner details">
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+          </dialog>
         </div>
-      ))
-    }
+      );
+    })}
   </div>
 </section>
+
+<script>
+  import { mountPartner } from "./partner-dialog";
+  document.querySelectorAll<HTMLElement>(".partner").forEach(mountPartner);
+</script>

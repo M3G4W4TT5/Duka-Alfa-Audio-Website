@@ -1,0 +1,31 @@
+.white-sweep-fill {
+  position: absolute;
+  inset: 0;
+  color: #000;
+  background: var(--color-ink);
+  pointer-events: none;
+  /* The soft edge travels beyond each side so the resting states are solid. */
+  mask-image: linear-gradient(to right, #000 48%, transparent 52%);
+  mask-size: 220% 100%;
+  mask-repeat: no-repeat;
+  mask-position: right center;
+  transition: mask-position 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.white-sweep-control:focus-visible .white-sweep-fill {
+  mask-position: left center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .white-sweep-control:hover .white-sweep-fill {
+    mask-position: left center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .white-sweep-fill {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .white-sweep-fill {
+    display: none;
+  }
+}

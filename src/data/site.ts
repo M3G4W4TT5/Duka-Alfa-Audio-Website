@@ -223,14 +223,58 @@ export const stories: Story[] = [
 ];
 
 export const partners: Partner[] = [
-  { name: "TT+ Audio", logo: "/partners/tt-audio.png" },
-  { name: "RCF", logo: "/partners/rcf.png" },
-  { name: "Electro-Voice", logo: "/partners/electro-voice.png" },
-  { name: "Dynacord", logo: "/partners/dynacord.png" },
-  { name: "AUDAC", logo: "/partners/audac.png" },
-  { name: "HK Audio", logo: "/partners/hk-audio.png" },
-  { name: "WORK PRO", logo: "/partners/work-pro.png" },
-  { name: "AlphaTheta", logo: "/partners/alphatheta.png" },
+  {
+    name: "TT+ Audio",
+    logo: "/partners/tt-audio.png",
+    website: "https://www.ttaudio.com/en/",
+    relationship: "Duka Alfa Audio is an official distributor of TT+ Audio in Kosovo.",
+    detail: "We first put TT+ Audio line arrays to work in 2024. In 2025, our GTX system covered the main stage for Sven Väth at RAVE 15 Years.",
+  },
+  {
+    name: "RCF",
+    logo: "/partners/rcf.png",
+    website: "https://www.rcf.it/en/",
+    relationship: "Duka Alfa Audio is an official distributor of RCF in Kosovo.",
+    detail: "Our permanent installation at Grape Club includes RCF loudspeakers and subwoofers. We also installed RCF systems in other areas of the Garden Hotel.",
+  },
+  {
+    name: "Electro-Voice",
+    logo: "/partners/electro-voice.png",
+    website: "https://www.electrovoice.com/",
+    relationship: "Duka Alfa Audio is an official distributor of Electro-Voice in Kosovo.",
+  },
+  {
+    name: "Dynacord",
+    logo: "/partners/dynacord.png",
+    website: "https://www.dynacord.com/",
+    relationship: "Duka Alfa Audio is an official distributor of Dynacord in Kosovo.",
+  },
+  {
+    name: "AUDAC",
+    logo: "/partners/audac.png",
+    website: "https://audac.eu/",
+    relationship: "Duka Alfa Audio is an official distributor of AUDAC in Kosovo.",
+  },
+  {
+    name: "HK Audio",
+    logo: "/partners/hk-audio.png",
+    website: "https://hkaudio.com/",
+    relationship: "Duka Alfa Audio is an official distributor of HK Audio in Kosovo.",
+  },
+  {
+    name: "WORK PRO",
+    logo: "/partners/work-pro.png",
+    lightBackgroundLogo: "/partners/work-pro-on-white.png",
+    website: "https://workpro.es/",
+    relationship: "Duka Alfa Audio is an official distributor of WORK PRO in Kosovo.",
+  },
+  {
+    name: "AlphaTheta",
+    logo: "/partners/alphatheta.png",
+    website: "https://alphatheta.com/",
+    relationship: "Duka Alfa Audio is a service partner for AlphaTheta in Kosovo.",
+    detail: "We own and use AlphaTheta and Pioneer DJ equipment, including CDJs and mixers for DJ booths.",
+  },
 ];
 
 export const equipmentGroups: EquipmentGroup[] = [

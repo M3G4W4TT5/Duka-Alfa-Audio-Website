@@ -85,7 +85,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 Highlight TT+ Audio. Order expandable equipment groups as Sound → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions, revealing or clipping the cards at the moving panel edge. On hover or keyboard focus, sweep white across the heading from left to right in either state, revealing black text as it passes. Reverse the sweep when hover or focus ends. Apply the disclosure and highlight immediately for reduced motion. Use the same compact cards in every group, with a prepared equipment thumbnail or a muted image placeholder and a short label. Summarize the equipment types in each group and show quantities where they are confirmed and useful.
 
-When an expanded group is taller than the viewport below the header, scroll its summary to the top inset as it opens. Align it immediately for reduced motion. Center the TT+ Audio logo and supporting line beneath the equipment list. Display partner logos in a spaced, noninteractive grid.
+When an expanded group is taller than the viewport below the header, scroll its summary to the top inset as it opens. Align it immediately for reduced motion. Center the TT+ Audio logo and supporting line beneath the equipment list. Partner tiles use the equipment white sweep, with black lettering behind its edge and the WORK PRO symbol in blue. Selecting a tile expands its surface and logo into a centered partnership dialog. The close button, backdrop and Escape return it to the same tile. Reduced motion opens and closes it immediately.
 
 ### Supporting pages
 

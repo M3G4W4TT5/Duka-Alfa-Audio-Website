@@ -36,6 +36,10 @@ export interface Story {
 export interface Partner {
   name: string;
   logo: string;
+  lightBackgroundLogo?: string;
+  website: string;
+  relationship: string;
+  detail?: string;
 }
 interface EquipmentItem {
   name: string;

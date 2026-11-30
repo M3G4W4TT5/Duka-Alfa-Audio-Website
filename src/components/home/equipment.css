@@ -40,39 +40,8 @@
   font-size: 0.95rem;
   color: var(--color-muted);
 }
-.equipment-summary-fill {
-  position: absolute;
-  inset: 0;
-  color: #000;
-  background: var(--color-ink);
-  pointer-events: none;
-  /* The soft edge travels beyond each side so the resting states are solid. */
-  mask-image: linear-gradient(to right, #000 48%, transparent 52%);
-  mask-size: 220% 100%;
-  mask-repeat: no-repeat;
-  mask-position: right center;
-  transition: mask-position 420ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-.equipment-summary-fill .equipment-summary {
+.white-sweep-fill .equipment-summary {
   color: inherit;
-}
-.equipment-group > summary:focus-visible .equipment-summary-fill {
-  mask-position: left center;
-}
-@media (hover: hover) and (pointer: fine) {
-  .equipment-group > summary:hover .equipment-summary-fill {
-    mask-position: left center;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .equipment-summary-fill {
-    transition: none;
-  }
-}
-@media (forced-colors: active) {
-  .equipment-summary-fill {
-    display: none;
-  }
 }
 .equipment-group[open] .equipment-chevron {
   transform: rotate(90deg);
