@@ -384,7 +384,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
       <div className="work-map__frame" ref={frame}>
         {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : request?.kind === 'preview' && pending ? request.study : undefined}
           onHoverChange={mapHover} onSelectionChange={mapSelection} onUnavailable={mapUnavailable} /></Suspense>}
-        {article && <CaseArticle key={article.slug} study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}
+        {article && <CaseArticle study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}
       </div>
     </section>
     </div>

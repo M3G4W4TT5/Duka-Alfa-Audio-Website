@@ -19,6 +19,8 @@ export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) =
   }
 
   const readScroll = useEffectEvent(() => {
+    // Browser history and modal focus restoration may move the page behind the reader.
+    if (track.current?.querySelector('.case-reader:modal')) return;
     const distance = progress();
     const slot = Math.ceil(distance / scrollPerProject) - 1;
     const previousDistance = lastDistance.current;

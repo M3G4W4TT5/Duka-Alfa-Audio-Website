@@ -5,6 +5,7 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
   const photos = study.photos ?? [];
   const [active, setActive] = useState(0);
   const thumbnails = useRef<HTMLDivElement>(null);
+  const gallery = useRef<HTMLElement>(null);
   const photo = photos[active];
   const canBrowse = photos.length > 1;
 
@@ -24,12 +25,21 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
     row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
   }, [active]);
 
-  if (!photo) return null;
-  return <figure className="case-gallery" aria-label="Project photos" onKeyDown={(event) => {
-    if (!canBrowse || !(event.target instanceof HTMLButtonElement) || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+  const browseWithArrows = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    step(event.key === 'ArrowLeft' ? -1 : 1, event.target.classList.contains('case-gallery__thumb'));
-  }}>
+    step(event.key === 'ArrowLeft' ? -1 : 1, event.target instanceof Element && event.target.matches('.case-gallery__thumb'));
+  });
+  useLayoutEffect(() => {
+    const dialog = gallery.current?.closest('dialog');
+    if (!dialog || !canBrowse) return;
+    dialog.addEventListener('keydown', browseWithArrows);
+    return () => dialog.removeEventListener('keydown', browseWithArrows);
+  }, [canBrowse]);
+
+  if (!photo) return null;
+  return <figure ref={gallery} className="case-gallery" aria-label="Project photos">
     <div className="case-gallery__stage">
       <img src={photo.src} alt={photo.alt} />
       {canBrowse && <>
@@ -47,57 +57,69 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
         <img src={src} alt="" loading="lazy" decoding="async" />
       </button>)}
     </div>}
-    <figcaption className="case-gallery__caption credit">
-      <span>Photo source / {study.photoCredit
-        ? <a href={study.photoCredit.url}>{study.photoCredit.name}</a> : 'Duka Alfa Audio client archive'}</span>
-      {canBrowse && <span role="status" aria-label="Photo position">{active + 1} / {photos.length}</span>}
-    </figcaption>
   </figure>;
 }
 
 export default function CaseArticle({ study, editions, packing, onPacked }: { study: CaseStudy; editions?: readonly CaseStudy[]; packing: boolean; onPacked: () => void }) {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDialogElement>(null);
+  const scrollport = useRef<HTMLDivElement>(null);
   const packed = useEffectEvent(onPacked);
-  useLayoutEffect(() => {
-    const reader = root.current;
-    const map = reader?.parentElement?.querySelector('.case-map');
-    const pin = map?.querySelector(`[data-case="${CSS.escape(study.slug)}"]`)?.closest('.case-pin');
-    if (!reader || !map || !pin) return;
-    const dot = pin.getBoundingClientRect();
-    const bounds = map.getBoundingClientRect();
-    if (bounds.width && bounds.height) {
-      reader.style.transformOrigin = `${100 * (dot.left - bounds.left) / bounds.width}% ${100 * (dot.top - bounds.top) / bounds.height}%`;
-    }
-  }, [study, packing]);
 
   useLayoutEffect(() => {
-    if (!packing || !root.current) return;
-    let current = true;
-    const transitions = root.current.getAnimations().map((transition) => transition.finished);
-    void Promise.allSettled(transitions).then(() => { if (current) packed(); });
-    return () => { current = false; };
+    const dialog = root.current;
+    if (!dialog) return;
+    const returnY = window.scrollY;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      window.scrollTo({ top: returnY, behavior: 'instant' });
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (scrollport.current) scrollport.current.scrollTop = 0;
+  }, [study.slug]);
+
+  useLayoutEffect(() => {
+    const dialog = root.current;
+    const map = dialog?.parentElement;
+    if (!dialog || !map) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (packing) packed();
+      return;
+    }
+    // Reveal the article from the actual map rectangle, including on phones and after resize.
+    const source = map.getBoundingClientRect();
+    const panel = dialog.getBoundingClientRect();
+    const fromMap = `inset(${Math.max(0, source.top - panel.top)}px ${Math.max(0, panel.right - source.right)}px ${Math.max(0, panel.bottom - source.bottom)}px ${Math.max(0, source.left - panel.left)}px)`;
+    const mapFrame = { clipPath: fromMap, opacity: 0.12 };
+    const fullFrame = { clipPath: 'inset(0px)', opacity: 1 };
+    const frames = packing ? [fullFrame, mapFrame] : [mapFrame, fullFrame];
+    const animation = dialog.animate(frames, { duration: packing ? 260 : 480, easing: 'cubic-bezier(.22,.72,.24,1)', fill: 'both' });
+    if (packing) animation.onfinish = () => packed();
+    return () => animation.cancel();
   }, [packing]);
 
-  return <article className="case-article" aria-labelledby="case-article-title" ref={root} data-packing={packing || undefined} inert={packing}
-    onKeyDown={(event) => {
-      if (event.key === 'Escape') { event.preventDefault(); history.back(); }
-    }}>
-    <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Workmap" onClick={(event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      event.preventDefault();
-      history.back();
-    }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="m4 4 20 20m0-20L4 24" /></svg></a>
-    <div className="case-article__scroll"><div className="case-article__content">
-      <header>
-        <h2 id="case-article-title">{study.title}</h2>
-        {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
-          {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
-            aria-current={item.slug === study.slug ? 'page' : undefined}>{item.edition?.label ?? item.edition?.year}</a>)}
-        </nav>}
-        <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-      </header>
-      <ArticleGallery study={study} />
-      <p className="summary">{study.summary}</p>
-    </div></div>
-  </article>;
+  return <dialog className="case-reader" ref={root} aria-labelledby="case-article-title" data-packing={packing || undefined}
+    onCancel={(event) => { event.preventDefault(); if (!packing) history.back(); }}>
+    <article className="case-article" aria-labelledby="case-article-title" inert={packing}>
+      <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Workmap" onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        history.back();
+      }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="m4 4 20 20m0-20L4 24" /></svg></a>
+      <div className="case-article__scroll" ref={scrollport}><div className="case-article__content">
+        <header>
+          <h2 id="case-article-title">{study.title}</h2>
+          {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
+            {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
+              aria-current={item.slug === study.slug ? 'page' : undefined}>{item.edition?.label ?? item.edition?.year}</a>)}
+          </nav>}
+          <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+        </header>
+        <ArticleGallery key={study.slug} study={study} />
+        <p className="summary">{study.summary}</p>
+      </div></div>
+    </article>
+  </dialog>;
 }
