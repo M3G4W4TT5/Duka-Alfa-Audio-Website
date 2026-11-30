@@ -1,3 +1,41 @@
+.site-footer {
+  position: relative;
+  isolation: isolate;
+}
+.footer-artwork {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-bg);
+}
+.footer-artwork picture,
+.footer-artwork img,
+.footer-artwork::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.footer-artwork img {
+  object-fit: cover;
+}
+.footer-artwork .chladni-player {
+  background: transparent;
+}
+.footer-artwork:has(.chladni-player[data-presentation="ready"]) picture,
+.footer-artwork .plate-error {
+  visibility: hidden;
+}
+.footer-artwork::after {
+  content: "";
+  background: linear-gradient(90deg, #080808b3, #08080850 55%, #08080875),
+    linear-gradient(0deg, #080808d9, transparent 25%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-artwork { display: none; }
+}
 .footer-details {
   width: 100%;
   padding-block: 1.75rem 1.25rem;

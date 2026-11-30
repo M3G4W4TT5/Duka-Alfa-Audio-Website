@@ -1,6 +1,7 @@
 ---
 import { site } from "../../lib/content";
 import Contact from "../home/Contact.astro";
+import FooterChladni from "./FooterChladni";
 import { socialPaths } from "./social-paths";
 import "./footer.css";
 
@@ -12,6 +13,7 @@ const { landing = false } = Astro.props;
 ---
 
 <footer class:list={["site-footer", { "landing-footer": landing }]}>
+  <FooterChladni client:visible />
   {landing && <Contact />}
   <div class="footer-details wrap">
     <div class="footer-top">

@@ -69,7 +69,7 @@ Service cards are whole-card links to their detail pages. Retain the subtle imag
 
 ### Homepage
 
-Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title. Footer content stays static during its scroll reveal.
+Order the landing page as hero, About us, four primary service cards, selected stories, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service and selected-stories subtitles. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title. Footer text and controls stay static during the scroll reveal. Behind them, use the navigation menu's pointer-lit Chladni simulation and a dark overlay for legibility. Pause it when covered or offscreen and use a solid dark background for reduced motion.
 
 ### Hero
 

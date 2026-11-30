@@ -1,5 +1,6 @@
 import { lazy, useEffect, useState } from "react";
-import NavigationChladni, { DeferredChladni } from "./NavigationChladni";
+import { DeferredChladni } from "./DeferredChladni";
+import NavigationChladni from "./NavigationChladni";
 import type { NavigationChladniProps } from "./NavigationChladni";
 
 const NavigationChladniTest = lazy(() => import("./NavigationChladniTest"));
