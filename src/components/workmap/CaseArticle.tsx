@@ -82,17 +82,13 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
     onKeyDown={(event) => {
       if (event.key === 'Escape') { event.preventDefault(); history.back(); }
     }}>
-    <a className="case-article__back" href="/#workmap" onClick={(event) => {
+    <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Workmap" onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       history.back();
-    }}><svg aria-hidden="true" width="14" height="12" viewBox="0 0 14 12"><path d="M13 6H1m5-5L1 6l5 5" /></svg> Back to the map</a>
+    }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="m4 4 20 20m0-20L4 24" /></svg></a>
     <div className="case-article__scroll"><div className="case-article__content">
       <header>
-        <div className="case-article__meta">
-          <span className="city">{study.city}</span>
-          <span className="category">{study.workType}</span>
-        </div>
         <h2 id="case-article-title">{study.title}</h2>
         {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
           {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
@@ -100,8 +96,8 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
         </nav>}
         <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
       </header>
-      <p className="summary">{study.summary}</p>
       <ArticleGallery study={study} />
+      <p className="summary">{study.summary}</p>
     </div></div>
   </article>;
 }
