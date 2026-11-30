@@ -74,25 +74,48 @@
 .wordmark {
   --brand-height: clamp(17px, 2.1vw, 23px);
   --lettering-width: calc(var(--brand-height) * 267 / 46);
-  --visible-width: 0px;
+  --art-offset: calc(var(--lettering-width) / 2);
   --lettering-offset: -100%;
   --brand-motion: 650ms cubic-bezier(.625,.05,0,1);
-  display: inline-flex;
+  position: relative;
+  display: grid;
   align-items: center;
   justify-content: center;
   justify-self: center;
   min-width: 44px;
   min-height: 44px;
+  pointer-events: none;
+}
+/* Keep the pointer target centred and independent of the moving artwork. */
+.wordmark::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  justify-self: center;
+  width: var(--hit-width, 44px);
+  pointer-events: auto;
 }
 .wordmark[data-expanded="true"], .wordmark:focus-visible {
-  --visible-width: var(--lettering-width);
+  --hit-width: 100%;
+  --art-offset: 0px;
   --lettering-offset: 0%;
 }
 @media (hover: hover) and (pointer: fine) {
   .wordmark:hover {
-    --visible-width: var(--lettering-width);
+    --hit-width: 100%;
+    --art-offset: 0px;
     --lettering-offset: 0%;
   }
+}
+.brand-art {
+  display: flex;
+  transform: translateX(var(--art-offset));
+  /* Land on a whole pixel so the five wave bands stay sharp at rest. */
+  transform: translateX(round(nearest, var(--art-offset), 1px));
+}
+.brand-art, .brand-lettering {
+  will-change: transform;
+  transition: transform var(--brand-motion);
 }
 .wordmark picture, .brand-mark, .brand-lettering {
   display: block;
@@ -104,16 +127,14 @@
 .brand-mark {
   width: calc(var(--brand-height) * 100.7 / 92.5);
 }
-/* The two crops fit their visible artwork. The narrowing window moves with the mark. */
+/* The clip travels with the mark as the lettering slides through it. */
 .brand-wipe {
-  width: var(--visible-width);
+  width: var(--lettering-width);
   overflow: hidden;
-  transition: width var(--brand-motion);
 }
 .brand-lettering {
   width: var(--lettering-width);
   transform: translateX(var(--lettering-offset));
-  transition: transform var(--brand-motion);
 }
 .header-contact-links {
   position: relative;

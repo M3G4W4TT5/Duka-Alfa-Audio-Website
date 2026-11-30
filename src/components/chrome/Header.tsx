@@ -194,9 +194,11 @@ export default function Header({ home = false, pinned = false }: Props) {
           </span>
         </button>
         <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro || open}>
-          <NavbarLogoArt part="mark" />
-          <span className="brand-wipe" aria-hidden="true">
-            <NavbarLogoArt part="lettering" />
+          <span className="brand-art" aria-hidden="true">
+            <NavbarLogoArt part="mark" />
+            <span className="brand-wipe">
+              <NavbarLogoArt part="lettering" />
+            </span>
           </span>
         </a>
         <div className="header-contact-links">
