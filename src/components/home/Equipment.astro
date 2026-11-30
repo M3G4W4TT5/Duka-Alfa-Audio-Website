@@ -60,3 +60,31 @@ import "./equipment.css";
     <p class="muted">TT+ Audio is at the core of our live sound systems.</p>
   </div>
 </section>
+
+<script>
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.getElementById("equipment")?.addEventListener("toggle", ({ target }) => {
+    if (!(target instanceof HTMLDetailsElement) || !target.open) return;
+
+    const heading = target.querySelector("summary");
+    const products = target.querySelector(".equipment-products");
+    if (!heading || !products) return;
+
+    requestAnimationFrame(() => {
+      if (!target.open) return;
+
+      const page = document.documentElement;
+      const viewportHeight = window.visualViewport?.height ?? page.clientHeight;
+      const topInset = Number.parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
+      // The card list retains its full height while the panel clips it during opening.
+      const groupHeight = heading.getBoundingClientRect().height + products.getBoundingClientRect().height;
+      if (groupHeight <= viewportHeight - topInset) return;
+
+      heading.scrollIntoView({
+        block: "start",
+        behavior: reducedMotion.matches ? "instant" : "smooth",
+      });
+    });
+  }, true);
+</script>
