@@ -1,0 +1,60 @@
+.landing-intro { display: none; }
+html[data-landing-intro] { overflow: clip; }
+html[data-landing-intro] .landing-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+}
+.landing-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(30 29 28 / 56%);
+  backdrop-filter: blur(22px) saturate(.55);
+  transition: opacity 360ms ease-out;
+}
+.intro-mark { position: relative; width: clamp(76px, 8vw, 124px); height: auto; }
+[data-landing-intro="loading"] .intro-mark path[id^="wave-"] {
+  animation: duka-transmit 1s ease-in-out infinite;
+  animation-delay: var(--wave-delay, -1s);
+}
+.intro-mark #wave-2 { --wave-delay: -.9s; }
+.intro-mark #wave-3 { --wave-delay: -.8s; }
+.intro-mark #wave-4 { --wave-delay: -.7s; }
+.intro-mark #wave-5 { --wave-delay: -.6s; }
+@keyframes duka-transmit { 0%, 100% { opacity: .24; } 45% { opacity: 1; } }
+[data-landing-intro] .brand-mark { visibility: hidden; }
+[data-landing-intro] :is(.site-header, main, footer, .skip) { interactivity: inert; }
+[data-landing-intro="docking"] .landing-intro::before { opacity: 0; }
+
+.menu-transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-menu-transition] { scroll-behavior: auto; }
+[data-menu-transition] .menu-transition-veil {
+  visibility: visible;
+  background-color: var(--color-bg);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+[data-menu-transition="departing"] .menu-transition-veil { background-color: rgb(8 8 8 / 64%); }
+[data-menu-transition="covered"] .menu-transition-veil {
+  z-index: 80;
+  transition: background-color 150ms ease-out;
+}
+[data-menu-transition="arriving"] .menu-transition-veil,
+[data-menu-transition="revealing"] .menu-transition-veil { z-index: 80; }
+[data-menu-transition="revealing"] .menu-transition-veil {
+  opacity: 0;
+  background-color: rgb(8 8 8 / 18%);
+  transition: opacity 320ms ease-out, background-color 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-mark path, .menu-transition-veil, .landing-intro::before { animation: none; transition: none; }
+}

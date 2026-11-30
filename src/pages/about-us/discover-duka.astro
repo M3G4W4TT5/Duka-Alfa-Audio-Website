@@ -13,7 +13,7 @@ import "../../styles/about-page.css";
   description="From a few used speakers in 2008 to eighteen years of live sound. Discover the people, places and nights in Duka Alfa Audio’s history."
 >
   <h1 class="sr-only">About Duka Alfa Audio</h1>
-  <div class="history" role="region" aria-label="Company history, 2008 to 2026" data-history>
+  <div class="history" role="region" aria-label="Company history" data-history>
     <div class="history-track">
       {history.map((chapter, index) => (
         <section class="history-chapter" aria-labelledby={`year-${chapter.year}`}>
@@ -49,6 +49,9 @@ import "../../styles/about-page.css";
                 />
               </div>
             </div>
+            {index === history.length - 1 && (
+              <a class="history-return menu__link" href="/">Return to home</a>
+            )}
           </figure>
         </section>
       ))}

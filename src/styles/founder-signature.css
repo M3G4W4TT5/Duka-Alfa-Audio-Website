@@ -1,0 +1,29 @@
+.history-signature {
+  display: block;
+  flex: none;
+  width: min(9rem, 100%);
+  height: auto;
+  margin-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .history[data-motion] .history-signature-ink {
+    mask: url("#founder-signature-mask");
+  }
+
+  .history[data-motion] .history-signature-stroke {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.05;
+  }
+
+  .history[data-motion] .history-signature[data-shown] .history-signature-stroke {
+    --signature-delay: max(0ms, var(--reveal-body-duration) + var(--reveal-body-stagger) * var(--signature-line-order) + 80ms - var(--signature-elapsed));
+    animation: sign-founder-name var(--stroke-duration) linear calc(var(--signature-delay) + var(--stroke-delay)) forwards;
+  }
+}
+
+@keyframes sign-founder-name {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -8,12 +8,30 @@ export function mountHistory(viewport: HTMLElement) {
   const passages = Array.from(viewport.querySelectorAll<HTMLElement>(".history-title, .history-body"),
     (element) => ({ element, text: element.textContent!.trim() }));
   const textGroups = viewport.querySelectorAll<HTMLElement>(".history-year, .history-copy, .history-note");
+  const signature = viewport.querySelector<SVGSVGElement>(".history-signature");
+  const signedNote = signature?.closest(".history-note");
+  let signedNoteShownAt: number | undefined;
+  let signatureReached = false;
   const textObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.setAttribute("data-shown", "");
-      entry.target.querySelectorAll("[data-reveal]").forEach((text) => text.setAttribute("data-shown", ""));
       textObserver.unobserve(entry.target);
+      if (entry.target === signature) {
+        signatureReached = true;
+        continue;
+      }
+      if (signature && entry.target === signedNote) {
+        const lineCount = entry.target.querySelectorAll(".reveal-body-line").length;
+        signature.style.setProperty("--signature-line-order", String(Math.max(0, lineCount - 1)));
+        signedNoteShownAt = performance.now();
+      }
+      entry.target.setAttribute("data-shown", "");
+      entry.target.querySelectorAll("[data-reveal]:not(.history-signature)")
+        .forEach((text) => text.setAttribute("data-shown", ""));
+    }
+    if (signature && signatureReached && signedNoteShownAt !== undefined && !signature.hasAttribute("data-shown")) {
+      signature.style.setProperty("--signature-elapsed", `${performance.now() - signedNoteShownAt}ms`);
+      signature.setAttribute("data-shown", "");
     }
   });
 
@@ -204,6 +222,7 @@ export function mountHistory(viewport: HTMLElement) {
       for (const group of textGroups) {
         if (!group.hasAttribute("data-shown")) textObserver.observe(group);
       }
+      if (signature && !signatureReached) textObserver.observe(signature);
       observePhotos();
     }
     if (initialized && previous !== horizontal && inHistory && !atStart && chapter) {

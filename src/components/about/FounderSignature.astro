@@ -1,0 +1,56 @@
+---
+import signature from "../../assets/founder-signature.png";
+import "../../styles/founder-signature.css";
+
+// The mask follows the sign-off in Duka - Company Overview, slide 6.
+// The rendered crop retains the slide's original lettering and rotation.
+const strokes = [
+  { delay: 0, duration: 255, d: "M100 22 C73 13 32 34 25 51 C17 74 50 83 72 92 C90 99 103 106 101 114 C96 127 68 134 53 130 L52 125" },
+  { delay: 240, duration: 120, d: "M175 58 Q140 54 122 65 C119 72 117 90 115 104 Q113 125 125 126 Q143 126 155 105" },
+  { delay: 347, duration: 54, d: "M118 85 Q136 84 158 82" },
+  { delay: 400, duration: 120, d: "M185 59 Q185 73 181 90 Q174 111 188 114 Q209 111 224 103" },
+  { delay: 512, duration: 126, d: "M227 59 C236 77 233 101 241 124 C253 119 264 92 277 49" },
+  { delay: 626, duration: 117, d: "M342 66 Q308 62 288 72 C283 78 285 101 283 111 Q280 131 293 134 Q310 131 322 113" },
+  { delay: 716, duration: 58, d: "M285 95 Q306 94 324 90" },
+  { delay: 768, duration: 163, d: "M360 70 C354 85 350 113 361 133 M339 80 C371 66 411 63 418 71 C423 84 390 99 382 114 C373 130 408 122 463 119" },
+  { delay: 958, duration: 96, d: "M504 44 C502 75 487 121 489 144 Q489 158 502 152" },
+  { delay: 1019, duration: 91, d: "M553 37 C551 70 531 119 543 154 Q546 165 553 168" },
+  { delay: 1071, duration: 92, d: "M483 114 Q528 104 572 106" },
+  { delay: 1150, duration: 116, d: "M566 141 C582 122 602 94 611 69 C622 89 620 137 644 138" },
+  { delay: 1256, duration: 50, d: "M581 126 Q606 125 636 126" },
+  { delay: 1300, duration: 149, d: "M683 79 C667 87 644 104 650 114 C655 125 694 118 696 134 Q693 149 663 149" },
+  { delay: 1432, duration: 106, d: "M699 148 C716 130 740 95 745 75 C755 97 753 141 776 143" },
+  { delay: 1519, duration: 46, d: "M714 134 Q744 130 764 132" },
+  { delay: 1566, duration: 150, d: "M787 160 C777 153 787 118 794 88 C796 119 809 139 827 153 C846 169 845 112 840 86" },
+  { delay: 1722, duration: 73, d: "M870 94 C874 112 862 127 874 141" },
+];
+---
+
+<svg
+  class="history-signature"
+  data-reveal="signature"
+  viewBox="0 0 900 195"
+  role="img"
+  aria-label="Selver Hasani"
+  width="900"
+  height="195"
+>
+  <defs>
+    <mask id="founder-signature-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="195">
+      {strokes.map(({ delay, duration, d }) => (
+        <path
+          class="history-signature-stroke"
+          fill="none"
+          stroke="white"
+          stroke-width="23"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          pathLength="1"
+          style={`--stroke-delay: ${delay}ms; --stroke-duration: ${duration}ms`}
+          d={d}
+        />
+      ))}
+    </mask>
+  </defs>
+  <image class="history-signature-ink" href={signature.src} width="900" height="195" />
+</svg>

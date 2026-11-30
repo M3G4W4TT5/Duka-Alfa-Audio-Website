@@ -117,6 +117,20 @@
   aspect-ratio: 4 / 3;
 }
 
+.history-return {
+  position: absolute;
+  inset-inline-end: clamp(.5rem, 4%, 3rem);
+  inset-block-end: clamp(.5rem, 4%, 3rem);
+  min-height: 44px;
+  padding-inline: .5rem;
+  font-weight: 500;
+  text-shadow: 0 1px 2px var(--color-bg), 0 1px 5px var(--color-bg), 0 1px 10px var(--color-bg);
+}
+
+.history-return:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
 .history-photo-mask,
 .history-photo-pan {
   position: absolute;

@@ -8,7 +8,7 @@ interface HistoryCopy {
 
 interface HistoryChapter extends HistoryCopy {
   year: number;
-  note?: HistoryCopy;
+  note?: HistoryCopy & { signedByFounder?: boolean };
   photo: Photo;
   layout: "portrait" | "inset" | "full";
 }
@@ -22,6 +22,7 @@ export const history: HistoryChapter[] = [
     text: "In 2008, Selver Hasani started Duka Alfa Audio with a few used speakers. Since then, we’ve supplied sound and lighting to more than a thousand bars and to clubs across Kosovo. We’ve taken systems to DokuFest in Prizren and to festival stages on the Albanian coast. In a bar, two friends should be able to hear each other across a table. At an outdoor concert, the last row should catch the first words of a song.",
     note: {
       title: "A note from our founder",
+      signedByFounder: true,
       text: "“Designing the sound, setting up the stage and seeing a space ready for people to enjoy is the work I love. Whether it is a concert, a club night or the atmosphere in a restaurant, I want us to create the best experience that space can offer, with systems that last and work we’re proud to put our name to. Every project asks something different of us. The equipment, the acoustics of the space and the client’s wishes all shape the result. Understanding those details and taking the time to get them right is what I enjoy. I’m proud to share that work with my family, friends and trusted partners. For us, good sound and good relationships deserve the same care.”",
     },
     photo: {

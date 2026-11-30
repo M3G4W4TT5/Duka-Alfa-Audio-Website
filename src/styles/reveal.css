@@ -1,4 +1,9 @@
 /* Each mask holds one actual line of type, including after a font or size change. */
+:root {
+  --reveal-body-duration: .8s;
+  --reveal-body-stagger: 50ms;
+}
+
 .reveal-visual,
 .reveal-line-mask,
 .reveal-line {
@@ -35,6 +40,6 @@
   }
 
   [data-shown] > .reveal-visual .reveal-body-line {
-    transition: opacity .8s var(--reveal-ease) calc(var(--order) * 50ms);
+    transition: opacity var(--reveal-body-duration) var(--reveal-ease) calc(var(--order) * var(--reveal-body-stagger));
   }
 }

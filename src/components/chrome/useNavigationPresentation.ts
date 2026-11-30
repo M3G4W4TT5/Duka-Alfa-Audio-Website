@@ -49,6 +49,15 @@ export function useNavigationPresentation() {
     if (expected && image.currentSrc === new URL(expected, window.location.href).href) return image.currentSrc;
   }, []);
 
+  const notifyIntroPrepared = useCallback(() => {
+    const root = document.documentElement;
+    if (root.dataset.landingIntro !== "loading" || root.hasAttribute("data-navigation-prepared")) return;
+    // The player can already open on its verified first frame while the GPU warms up.
+    if (frame.current.status === "preparing" && !(frame.current.present && readyStill())) return;
+    root.dataset.navigationPrepared = "";
+    document.dispatchEvent(new Event("duka:navigation-prepared"));
+  }, [readyStill]);
+
   const cancelPending = useCallback(() => {
     if (!pending.current) return;
     window.clearTimeout(pending.current.timer);
@@ -108,17 +117,20 @@ export function useNavigationPresentation() {
     void image.decode().then(() => {
       if (image.currentSrc !== source) return;
       decodedStill.current = source;
+      notifyIntroPrepared();
     }).catch(() => {
       // A broken or changed image will never be selected for the opening.
     });
-  }, []);
+  }, [notifyIntroPrepared]);
 
   const selectCheckedInLook = useCallback((selected: boolean) => {
     checkedInLook.current = selected;
-  }, []);
+    notifyIntroPrepared();
+  }, [notifyIntroPrepared]);
 
   const reportArtwork = useCallback<ReportArtwork>((status, present) => {
     frame.current = { status, present };
+    notifyIntroPrepared();
     if (status === "unavailable") {
       setMenu(current => current.open && current.showArtwork ? { ...current, showArtwork: false } : current);
     }
@@ -128,7 +140,7 @@ export function useNavigationPresentation() {
     } else if (status === "ready") {
       handOverStill();
     }
-  }, [handOverStill, reveal]);
+  }, [handOverStill, notifyIntroPrepared, reveal]);
 
   const close = useCallback(() => {
     cancelPending();
@@ -164,10 +176,13 @@ export function useNavigationPresentation() {
       const bytes = new TextEncoder().encode(presetSource.replaceAll("\r\n", "\n"));
       void window.crypto.subtle.digest("SHA-256", bytes).then((digest) => {
         const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        if (hex === captured.presetSha256) verifiedPreset.current = presetSource;
+        if (hex === captured.presetSha256) {
+          verifiedPreset.current = presetSource;
+          notifyIntroPrepared();
+        }
       }).catch(() => {});
     }
-  }, []);
+  }, [notifyIntroPrepared]);
 
   useEffect(() => {
     decodeStill();

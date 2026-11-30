@@ -1,0 +1,47 @@
+---
+import Mark from "../../../public/identity/mark.svg";
+---
+<div class="landing-intro" role="status" aria-label="Loading Duka Alfa Audio">
+  <Mark class="intro-mark" viewBox="54 58 163 150" width="163" height="150" aria-hidden="true" />
+</div>
+
+<script>
+  async function playIntro() {
+    const root = document.documentElement;
+    if (!root.dataset.landingIntro) return;
+    const mark = document.querySelector<SVGSVGElement>(".intro-mark");
+    const target = document.querySelector<HTMLImageElement>(".brand-mark");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const listeners = new AbortController();
+    let deadline = 0;
+    try {
+      const artwork = new Promise<void>((resolve) => {
+        if (reduced.matches || root.hasAttribute("data-navigation-prepared")) resolve();
+        else document.addEventListener("duka:navigation-prepared", () => resolve(), { once: true, signal: listeners.signal });
+      });
+      const images = document.querySelectorAll<HTMLImageElement>(".hero-photo.is-active, .brand-art img");
+      await Promise.race([
+        Promise.allSettled([artwork, document.fonts.ready, ...Array.from(images, image => image.decode())]),
+        new Promise<void>(resolve => { deadline = window.setTimeout(resolve, 4500); }),
+      ]);
+      if (!mark || !target || !root.dataset.landingIntro) return;
+      const start = mark.getBoundingClientRect();
+      const end = target.getBoundingClientRect();
+      root.dataset.landingIntro = "docking";
+      if (!reduced.matches && start.width && end.width) {
+        const x = end.x + end.width / 2 - (start.x + start.width / 2);
+        const y = end.y + end.height / 2 - (start.y + start.height / 2);
+        await mark.animate([{ transform: "none" }, {
+          transform: `translate(${x}px, ${y}px) scale(${end.width / start.width}, ${end.height / start.height})`,
+        }], { duration: 520, easing: "cubic-bezier(.4,0,.15,1)", fill: "forwards" }).finished;
+      }
+    } finally {
+      clearTimeout(deadline);
+      listeners.abort();
+      delete root.dataset.landingIntro;
+      delete root.dataset.navigationPrepared;
+      document.dispatchEvent(new Event("duka:intro-complete"));
+    }
+  }
+  void playIntro();
+</script>

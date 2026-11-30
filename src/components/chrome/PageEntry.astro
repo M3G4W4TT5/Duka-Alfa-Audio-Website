@@ -1,0 +1,28 @@
+---
+import "./page-entry.css";
+---
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const key = "duka-menu-destination";
+    try {
+      const next = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (next === location.href) root.dataset.menuTransition = "arriving";
+    } catch { /* Storage is optional for normal navigation. */ }
+    if (!root.dataset.menuTransition && location.pathname === "/" && !location.hash &&
+        performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      root.dataset.landingIntro = "loading";
+    }
+    // Always expose the document if a client bundle fails to initialise.
+    if (root.dataset.landingIntro || root.dataset.menuTransition) {
+      setTimeout(() => {
+        if (root.dataset.menuTransition === "arriving") delete root.dataset.menuTransition;
+        if (root.dataset.landingIntro) {
+          delete root.dataset.landingIntro;
+          document.dispatchEvent(new Event("duka:intro-complete"));
+        }
+      }, 7000);
+    }
+  })();
+</script>

@@ -1,6 +1,8 @@
 ---
 import Header from "../components/chrome/Header";
 import Footer from "../components/chrome/Footer.astro";
+import PageEntry from "../components/chrome/PageEntry.astro";
+import LandingIntro from "../components/chrome/LandingIntro.astro";
 import "../styles/global.css";
 interface Props {
   title?: string;
@@ -28,8 +30,11 @@ const {
     <meta name="theme-color" content="#080808" />
     <link rel="icon" type="image/svg+xml" href="/identity/mark.svg" />
     <title>{title} — Duka Alfa Audio design review</title>
+    <PageEntry />
   </head>
   <body>
+    <div class="menu-transition-veil" aria-hidden="true"></div>
+    {Astro.url.pathname === "/" && <LandingIntro />}
     <a href="#main" class="skip">Skip to content</a>
     <Header home={home} pinned={pinHeader} client:load />
     <main id="main" class:list={{ "main-over-footer": home }} tabindex="-1">
@@ -39,3 +44,9 @@ const {
     {showFooter && <Footer landing={home} />}
   </body>
 </html>
+
+<script>
+  import { cancelMenuTransition, revealMenuDestination } from "../components/chrome/menu-transition";
+  if (document.documentElement.dataset.menuTransition === "arriving") revealMenuDestination();
+  window.addEventListener("pageshow", (event) => { if (event.persisted) cancelMenuTransition(); });
+</script>

@@ -137,56 +137,56 @@
   transform: translateX(var(--lettering-offset));
 }
 .header-contact-links {
+  --contact-target-height: min(44px, calc(var(--header-height) / 2));
+  --contact-motion: var(--reveal-duration) var(--reveal-ease);
+  --contact-expanded: 0;
   position: relative;
   justify-self: end;
+}
+.header-contact-links:is(:hover, :focus-within) {
+  --contact-expanded: 1;
+  --whatsapp-pointer-events: auto;
 }
 .header-contact,
 .header-whatsapp {
   display: grid;
   place-items: center;
   width: 44px;
-  height: 44px;
+  height: var(--contact-target-height);
+  outline-offset: -2px;
 }
 .header-contact {
-  transition: color var(--motion-fast);
+  position: relative;
+  z-index: 1;
+  transform: translateY(calc(-50% * var(--contact-expanded)));
+  transition: transform var(--contact-motion), color var(--motion-fast);
 }
 .header-contact:hover {
   color: var(--color-muted);
 }
 .header-whatsapp {
-  --whatsapp-offset: -100%;
   position: absolute;
-  inset: 100% 0 auto;
+  inset: 50% 0 auto;
   color: var(--color-ink);
-  pointer-events: none;
+  pointer-events: var(--whatsapp-pointer-events, none);
 }
 .header-whatsapp-mask {
-  overflow: clip;
+  /* Start the wipe at the resting phone centre. */
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  clip-path: inset(0 0 calc(100% * (1 - var(--contact-expanded))));
+  transition: clip-path var(--contact-motion);
 }
 .header-whatsapp svg {
   display: block;
-  transform: translateY(var(--whatsapp-offset));
-  transition: transform var(--reveal-duration) var(--reveal-ease);
-}
-.header-contact-links:focus-within .header-whatsapp {
-  --whatsapp-offset: 0%;
-  pointer-events: auto;
-}
-@media (hover: hover) and (pointer: fine) {
-  .header-contact-links:hover .header-whatsapp {
-    --whatsapp-offset: 0%;
-    pointer-events: auto;
-  }
+  transform: translateY(calc(var(--contact-target-height) / 2 * (var(--contact-expanded) - 1)));
+  transition: transform var(--contact-motion);
 }
 @media (hover: none), (pointer: coarse) {
-  .header-contact,
-  .header-whatsapp {
-    height: min(44px, calc(var(--header-height) / 2));
-  }
-  .header-whatsapp {
-    --whatsapp-offset: 0%;
-    position: static;
-    pointer-events: auto;
+  .header-contact-links {
+    --contact-expanded: 1;
+    --whatsapp-pointer-events: auto;
   }
 }
 .navigation-overlay {

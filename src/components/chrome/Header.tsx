@@ -7,6 +7,7 @@ import { whatsApp } from "../../data/site";
 import NavigationChladni from "#navigation-chladni";
 import { socialPaths } from "./social-paths";
 import NavbarLogoArt from "./NavbarLogoArt";
+import { cancelMenuTransition, coverMenuDestination, visitMenuDestination } from "./menu-transition";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
 
@@ -35,8 +36,14 @@ export default function Header({ home = false, pinned = false }: Props) {
     // Allow the SSR logo to hold from first paint even when hydration arrives late.
     const paint = performance.getEntriesByName("first-contentful-paint")[0];
     const elapsed = paint ? performance.now() - paint.startTime : 0;
-    const timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 900 - elapsed));
-    return () => window.clearTimeout(timer);
+    let timer: number;
+    const afterDocking = () => { timer = window.setTimeout(() => setLogoIntro(false), 280); };
+    if (document.documentElement.dataset.landingIntro) document.addEventListener("duka:intro-complete", afterDocking);
+    else timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 900 - elapsed));
+    return () => {
+      document.removeEventListener("duka:intro-complete", afterDocking);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -62,12 +69,17 @@ export default function Header({ home = false, pinned = false }: Props) {
 
   const beginClose = useCallback((href: string | null = null) => {
     destination.current = href;
+    if (href) document.documentElement.dataset.menuTransition = "departing";
+    else cancelMenuTransition();
     toggle.current?.focus({ preventScroll: true });
     setClosing(true);
   }, []);
 
   useEffect(() => {
-    const clearDestination = () => { destination.current = null; };
+    const clearDestination = () => {
+      if (destination.current) cancelMenuTransition();
+      destination.current = null;
+    };
     window.addEventListener("pagehide", clearDestination);
     window.addEventListener("popstate", clearDestination);
     window.addEventListener("hashchange", clearDestination);
@@ -83,7 +95,9 @@ export default function Header({ home = false, pinned = false }: Props) {
     let active = true;
     // The overlay fades after the reverse stagger. Its own transition includes both.
     const fade = overlay.current.getAnimations();
-    void Promise.allSettled(fade.map((animation) => animation.finished)).then(() => {
+    void Promise.allSettled(fade.map((animation) => animation.finished)).then(async () => {
+      if (!active) return;
+      if (destination.current) await coverMenuDestination();
       if (!active) return;
       const href = destination.current;
       destination.current = null;
@@ -92,7 +106,7 @@ export default function Header({ home = false, pinned = false }: Props) {
         close();
         setClosing(false);
       });
-      if (href) window.location.assign(href);
+      if (href) visitMenuDestination(href);
     });
     return () => { active = false; };
   }, [close, closing]);
@@ -164,6 +178,7 @@ export default function Header({ home = false, pinned = false }: Props) {
     toggle.current?.focus({ preventScroll: true });
     if (closing) {
       destination.current = null;
+      cancelMenuTransition();
       setClosing(false);
     } else {
       toggleMenu();

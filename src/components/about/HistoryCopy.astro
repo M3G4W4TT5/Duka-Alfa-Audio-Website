@@ -1,10 +1,14 @@
 ---
+import FounderSignature from "./FounderSignature.astro";
+
 interface Props {
   title: string;
   text: string;
+  signedByFounder?: boolean;
 }
-const { title, text } = Astro.props;
+const { title, text, signedByFounder } = Astro.props;
 ---
 
 <h3 class="history-title" data-reveal="title">{title}</h3>
 <p class="history-body" data-reveal="body">{text}</p>
+{signedByFounder && <FounderSignature />}
