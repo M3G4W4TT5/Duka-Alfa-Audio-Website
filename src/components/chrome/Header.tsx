@@ -6,6 +6,7 @@ import { navigation } from "../../data/navigation";
 import { whatsApp } from "../../data/site";
 import NavigationChladni from "#navigation-chladni";
 import { socialPaths } from "./social-paths";
+import NavbarLogoArt from "./NavbarLogoArt";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
 
@@ -193,13 +194,9 @@ export default function Header({ home = false, pinned = false }: Props) {
           </span>
         </button>
         <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro || open}>
-          <svg className="brand-mark" viewBox="21.5 12.25 100.7 92.5" aria-hidden="true">
-            <use href="/identity/full-logo.svg#full-logo" />
-          </svg>
+          <NavbarLogoArt part="mark" />
           <span className="brand-wipe" aria-hidden="true">
-            <svg className="brand-lettering" viewBox="128 36 267 46">
-              <use href="/identity/full-logo.svg#full-logo" />
-            </svg>
+            <NavbarLogoArt part="lettering" />
           </span>
         </a>
         <div className="header-contact-links">

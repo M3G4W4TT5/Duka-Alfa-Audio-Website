@@ -94,10 +94,12 @@
     --lettering-offset: 0%;
   }
 }
-.brand-mark, .brand-lettering {
+.wordmark picture, .brand-mark, .brand-lettering {
   display: block;
+}
+.brand-mark, .brand-lettering {
   height: var(--brand-height);
-  overflow: hidden;
+  max-width: none;
 }
 .brand-mark {
   width: calc(var(--brand-height) * 100.7 / 92.5);
