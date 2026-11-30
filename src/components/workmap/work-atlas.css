@@ -195,8 +195,8 @@ html:has(.case-reader:modal) { overflow: hidden; scroll-behavior: auto; }
 .case-article .summary {
   max-width: 38ch;
   margin: .8em 0 0;
-  font: 500 clamp(21px, 2.85cqi, 32px)/1.2 var(--map-sans);
-  letter-spacing: -.035em;
+  font: 500 clamp(16px, 1.8cqi, 18px)/1.45 var(--map-sans);
+  letter-spacing: -.01em;
 }
 .case-article__details h3 {
   margin: 1.75rem 0 0;
