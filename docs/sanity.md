@@ -43,7 +43,9 @@ Open **About timeline** and add a chapter. Enter the year, headline, text and ph
 
 The Studio and website use project `udcr08ja`, dataset `production`. The site reads one published snapshot per build. Local overrides are in the example environment files. No API token is needed to read the public site. Drafts never appear in the build. Content changes are picked up on the next build, so wait for the Pages deployment to finish.
 
-The Sanity webhook for review targets only the Cloudflare Pages branch `review/sanity-studio`. Keep the deploy hook URL in provider settings. Check the latest webhook attempt and the matching Cloudflare deployment if a change is delayed. Retry the branch deployment in Pages if needed. Switching to production requires separate approval and a hook targeting the approved branch.
+Publishing a website document in Sanity triggers two Cloudflare Pages builds. The `main` branch serves the [public preview](https://duka-alfa-audio.pages.dev/). The `review/sanity-studio` branch serves the protected review site. Both read the same published content. Saving a draft or uploading a file alone does not trigger a build.
+
+Keep deployment URLs in provider settings. If a change is delayed, check the latest Sanity webhook attempt and the matching deployment in Pages. Retry the branch deployment in Pages if needed. Before connecting a new public domain, review where published edits and draft previews should appear.
 
 Use `npm run studio:dev` for local Studio work and `npm run studio:build` to build it. Run `npx sanity schemas validate` and `npx sanity documents validate` inside `studio/` with the Duka project account. Deploy changes from there with `npx sanity deploy --schema-required`. The CLI config points to the registered Duka app. Use a project-scoped deploy credential in an authorised environment only.
 
