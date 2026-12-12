@@ -65,6 +65,7 @@ export default function CaseArticle({ study, editions, packing, onPacked, featur
   featured?: boolean;
 }) {
   const root = useRef<HTMLDialogElement>(null);
+  const backdropPress = useRef(false);
   const scrollport = useRef<HTMLDivElement>(null);
   const returnY = useRef(0);
   const packed = useEffectEvent(onPacked);
@@ -120,6 +121,15 @@ export default function CaseArticle({ study, editions, packing, onPacked, featur
   }, [packing, featured]);
 
   return <dialog className="case-reader" ref={root} aria-labelledby="case-article-title" data-packing={packing || undefined}
+    onPointerDown={(event) => {
+      backdropPress.current = featured && event.target === event.currentTarget;
+    }}
+    onClick={(event) => {
+      if (!backdropPress.current || packing || event.target !== event.currentTarget) return;
+      const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom)
+        history.back();
+    }}
     onCancel={(event) => { event.preventDefault(); if (!packing) history.back(); }}>
     <article className="case-article" aria-labelledby="case-article-title" inert={packing}>
       <a className="case-article__back" href={featured ? "/#featured" : "/#workmap"}

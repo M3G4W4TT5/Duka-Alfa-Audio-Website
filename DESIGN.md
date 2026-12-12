@@ -79,7 +79,7 @@ Order the landing page as particle intro and hero, About us, five full-screen pr
 
 When the About link enters view, let it fade in, draw its usual hover underline, hold it for one second and retract it. Keep the underline visible while the link has pointer hover or keyboard focus. Skip the automatic cue for reduced motion.
 
-Open a featured project's article over its banner. Keep the selected slide and scroll position when the visitor closes it with the X, Escape or browser Back, including after browsing photos or editions. Return focus to the banner's Read more link. Opening a standalone case URL still starts the reader in Work.
+Open a featured project's article over its banner when the visitor clicks or taps anywhere on the image, including Read more. Keep drags, swipes and arrow controls for changing slides. Keep the selected slide and scroll position when the visitor closes the article by clicking outside it, using the X, pressing Escape or going Back, including after browsing photos or editions. Return focus to the banner's Read more link. Opening a standalone case URL still starts the reader in Work.
 
 ### Hero
 

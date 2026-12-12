@@ -15,11 +15,15 @@
 }
 .stories-track.is-dragging {
   scroll-snap-type: none;
+}
+.stories-track.is-dragging a {
   cursor: grabbing;
-  user-select: none;
 }
 .story-slide {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  user-select: none;
   flex: 0 0 100%;
   min-width: 0;
   height: 100svh;
@@ -44,10 +48,14 @@
   background: linear-gradient(0deg, #000e, #0005 46%, transparent 76%);
 }
 .story-copy {
+  min-width: 0;
+  margin: 0 calc(var(--banner-inset) + 10rem) var(--banner-bottom) var(--banner-inset);
+}
+/* Keep one keyboard stop and stretch its hit area to the positioned slide. */
+.story-copy a::after {
+  content: "";
   position: absolute;
-  left: var(--banner-inset);
-  right: calc(var(--banner-inset) + 10rem);
-  bottom: var(--banner-bottom);
+  inset: 0;
 }
 .story-copy h2 {
   font-size: clamp(2.3rem, min(6.7vw, 11svh), 6.5rem);
@@ -81,6 +89,6 @@
 }
 .story-controls button:hover { background: #ffffff24; }
 @media (max-width: 600px) {
-  .story-copy { right: var(--banner-inset); }
+  .story-copy { margin-right: var(--banner-inset); }
   .story-controls { gap: .2rem; }
 }

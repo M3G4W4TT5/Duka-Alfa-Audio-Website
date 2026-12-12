@@ -19,7 +19,8 @@ interface Props {
 export default function StoriesCarousel({ stories }: Props) {
   const { article, frame: shell, packing, finishPacking, openArticle } = useArticleView({ view: "featured" });
   const track = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; left: number; pointer: number } | null>(null);
+  const moved = useRef(false);
   const [active, setActive] = useState(0);
   const [dragging, setDragging] = useState(false);
   const activeRef = useRef(active);
@@ -88,44 +89,56 @@ export default function StoriesCarousel({ stories }: Props) {
               ),
             );
         }}
+        onClickCapture={(event) => {
+          // A mouse drag still generates a click on the captured link.
+          if (moved.current && event.detail !== 0) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
         onPointerDown={(event) => {
-          drag.current = null;
-          if (
-            event.pointerType === "touch" ||
-            event.button !== 0 ||
-            (event.target as HTMLElement).closest("a, button")
-          )
-            return;
+          if (!event.isPrimary || event.button !== 0) return;
+          moved.current = false;
+          if (event.pointerType === "touch") return;
           drag.current = {
             x: event.clientX,
+            y: event.clientY,
             left: event.currentTarget.scrollLeft,
+            pointer: event.pointerId,
           };
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setDragging(true);
+          const link = (event.target as Element).closest("a");
+          (link ?? event.currentTarget).setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
-          if (drag.current)
-            event.currentTarget.scrollLeft =
-              drag.current.left - (event.clientX - drag.current.x);
+          const start = drag.current;
+          if (!start || start.pointer !== event.pointerId) return;
+          const distance = event.clientX - start.x;
+          if (!moved.current) {
+            if (Math.hypot(distance, event.clientY - start.y) < 6) return;
+            moved.current = true;
+            setDragging(true);
+          }
+          event.currentTarget.scrollLeft = start.left - distance;
         }}
         onPointerUp={(event) => {
-          if (!drag.current) return;
+          const origin = drag.current;
+          if (!origin || origin.pointer !== event.pointerId) return;
+          drag.current = null;
+          if (!moved.current) return;
           const element = event.currentTarget;
-          const distance = event.clientX - drag.current.x;
-          const start = Math.round(drag.current.left / element.clientWidth);
+          const distance = event.clientX - origin.x;
+          const start = Math.round(origin.left / element.clientWidth);
           const next =
             Math.abs(distance) > Math.min(element.clientWidth * 0.15, 100)
               ? start + (distance < 0 ? 1 : -1)
               : start;
-          drag.current = null;
           setDragging(false);
-          if (element.hasPointerCapture(event.pointerId))
-            element.releasePointerCapture(event.pointerId);
           requestAnimationFrame(() =>
             go(Math.max(0, Math.min(stories.length - 1, next))),
           );
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(event) => {
+          if (drag.current?.pointer !== event.pointerId) return;
           drag.current = null;
           setDragging(false);
         }}
@@ -155,14 +168,16 @@ export default function StoriesCarousel({ stories }: Props) {
               <p className="eyebrow">{story.city}</p>
               <h2 data-home-reveal="title">{story.title}</h2>
               <a
-                className="menu__link hover-underline"
+                className="menu__link"
+                draggable={false}
                 href={`/cases/${story.slug}/`}
                 data-read-more={story.slug}
                 aria-haspopup="dialog"
                 tabIndex={active === index ? 0 : -1}
                 data-home-reveal="fade"
               >
-                {copy.featuredButton}<span className="sr-only"> about {story.title}</span>
+                <span className="hover-underline">{copy.featuredButton}</span>
+                <span className="sr-only"> about {story.title}</span>
               </a>
             </div>
           </article>
