@@ -37,22 +37,6 @@
 .hero-photo.is-active {
   opacity: 1;
 }
-.hero-playback {
-  position: absolute;
-  bottom: clamp(1.25rem, 4svh, 2.7rem);
-  right: var(--page-gutter);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgb(255 255 255 / 55%);
-  border-radius: 50%;
-  background: rgb(0 0 0 / 30%);
-}
-.hero-playback:is(:hover, :focus-visible) {
-  color: var(--color-bg);
-  background: var(--color-ink);
-}
 .hero-shade {
   z-index: -1;
   background: var(--color-overlay);

@@ -95,7 +95,7 @@ The footer automatically sweeps through seven Chladni patterns from 1,535 to 2,6
 
 Centre the headline and message over the full-screen reel with line heights of 0.969 and 1.275. Reveal the opening still as the particle mark docks. Once the handoff finishes, play the active film muted and inline, then crossfade into the next slide when the film ends. Photos advance every three seconds by default, with optional per-slide timing. Use the poster if playback is blocked or data saving is enabled. Keep the hero still for reduced motion.
 
-Provide a pause and play control in the lower right. Pause the reel when the hero leaves the viewport, the tab is hidden or the scroll cue receives keyboard focus. The SCROLL cue fades out on the first downward page movement.
+Keep the hero free of playback controls. Pause the reel when the hero leaves the viewport, the tab is hidden or the scroll cue receives keyboard focus. The SCROLL cue fades out on the first downward page movement.
 
 ### Work
 

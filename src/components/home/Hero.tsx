@@ -1,5 +1,5 @@
 import { copy } from "../../lib/content";
-import { ChevronDown, Pause, Play } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BrowserPhoto, Slide } from "../../data/types";
 import IntroPlate from "./IntroPlate";
@@ -20,7 +20,6 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
   const section = useRef<HTMLElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [saveData, setSaveData] = useState(false);
   const [scrollDismissed, setScrollDismissed] = useState(false);
   useEffect(() => {
@@ -56,7 +55,7 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
     };
   }, []);
   const allowVideo = !intro && !reduced && !saveData;
-  const running = !intro && !reduced && !paused && !focused && visible;
+  const running = !intro && !reduced && !focused && visible;
   useEffect(() => {
     if (!running || !slides.length) return;
     const video = player.current;
@@ -149,16 +148,6 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
         <h1>{title}</h1>
         <p>{message}</p>
       </div>
-      {!intro && !reduced && slides.length > 1 && (
-        <button
-          type="button"
-          className="hero-playback"
-          aria-label={paused ? "Play reel" : "Pause reel"}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
-        </button>
-      )}
       <a
         onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
         onBlur={() => setFocused(false)}
