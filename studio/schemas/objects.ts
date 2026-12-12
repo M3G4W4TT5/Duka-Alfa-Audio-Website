@@ -118,8 +118,16 @@ export const objects = [
       list('items', 'Equipment', 'product', 'Drag products to change their order.'),
     ],
     preview: {
-      select: { title: 'title', items: 'items', media: 'items.0.photo' },
-      prepare: ({ title, items, media }) => ({ title, subtitle: (items?.length ?? 0) + ' items', media }),
+      // Selecting a nested photo separately makes Sanity project items as a keyed object.
+      select: { title: 'title', items: 'items' },
+      prepare: ({ title, items }) => {
+        const count = items?.length ?? 0;
+        return {
+          title,
+          subtitle: count === 1 ? '1 item' : count + ' items',
+          media: items?.[0]?.photo,
+        };
+      },
     },
   }),
   defineType({
