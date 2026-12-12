@@ -4,13 +4,20 @@ Open [Duka in the Sanity portal](https://www.sanity.io/@opprqcjph/studio/l08qf3a
 
 ## Update the homepage
 
-- **Home & introduction** contains the hero, slide timing and the short About section. Drag photos to change order. Use the crop and hotspot controls to keep the subject visible on different screens.
+- **Home & introduction** contains the hero, slide timing and the short About section. Drag slides in **Hero reel** to change their order. Use the crop and hotspot controls to keep the subject visible on different screens.
 - **Featured projects** selects existing Work projects. Publish the project first, then add a banner and drag it into position. Leaving the banner image, title and location blank uses the first project photo, project name and city. You can override any of them independently.
 - **Services** stores each tile, popup photo, extra text blocks and contact destination. Enable the product fit for transparent cutouts.
 - **Equipment** contains reorderable categories with individual products. **Partners** contains the website, description and logo on dark and white backgrounds. If the second logo is blank the site makes a black copy.
 - **Navigation & site settings** manages the menu, phone button, search description, title and optional brand artwork. Leave artwork empty to keep the original assets. The animated intro uses the original Duka stencil. Choose a matching transparent D for header overrides.
 - **Contact, socials & footer** manages the form labels, footer art, credit and social URLs. WhatsApp also updates the header. The form remains disabled for this review. Service providers, inbox addresses and credentials belong outside the CMS.
 - **Privacy, legal & 404** and **Story archive** edit the supporting pages. The archive preserves the original standalone story links under `/stories/`.
+
+## Add a film to the hero reel
+
+1. In **Home & introduction → Hero carousel → Hero reel**, add a still of the first frame and describe the scene. The still appears during the intro handoff and stays visible for visitors who prefer reduced motion.
+2. Open that slide and upload a short, web-optimised H.264 MP4 under **Video**. The film plays silently once per rotation and advances on its last frame. The timing field controls how long a still is shown if playback is unavailable.
+3. Optionally upload a matching 4:5 MP4 under **Portrait version** for narrow screens. Replace both files together or clear the portrait version when changing films.
+4. Drag the slide to the top to open with it, then publish. Clear both video fields to turn the slide back into a photo.
 
 ## Select a photo
 

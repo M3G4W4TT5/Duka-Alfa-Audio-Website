@@ -70,6 +70,18 @@ export const picture = (name: string, title: string, optional = false) =>
     fields: photoFields,
     validation: (r) => (optional ? r : r.required().assetRequired()),
   });
+const film = (name: 'video' | 'portraitVideo', title: string, description: string) =>
+  defineField({
+    name,
+    title,
+    description,
+    type: 'file',
+    options: { accept: 'video/mp4' },
+    validation: (rule) =>
+      rule.custom((file) =>
+        !file?.asset || /^file-[a-z0-9]+-mp4$/i.test(file.asset._ref) || 'Upload an MP4 video.',
+      ),
+  });
 export const imageItem = (slide = false) =>
   defineArrayMember({
     type: 'image',
@@ -77,16 +89,28 @@ export const imageItem = (slide = false) =>
     fields: slide
       ? [
           ...photoFields,
+          film(
+            'video',
+            'Video (optional)',
+            'Use a short H.264 MP4. It plays muted, then the reel advances. The photo stays in place for reduced motion.',
+          ),
+          film(
+            'portraitVideo',
+            'Portrait version (optional)',
+            'For narrow screens, add a matching 4:5 cut. Without it, the main video fills every screen.',
+          ),
           defineField({
             name: 'durationMs',
-            title: 'Override display time (ms)',
+            title: 'Photo or fallback duration (ms)',
             type: 'number',
             validation: (r) => r.integer().min(1000).max(60000),
           }),
         ]
       : photoFields,
     validation: (r) => r.required().assetRequired(),
-    preview: { select: { title: 'alt', media: 'asset' } },
+    preview: {
+      select: { title: 'alt', media: 'asset', ...(slide && { subtitle: 'video.asset.originalFilename' }) },
+    },
   });
 export const list = (
   name: string,

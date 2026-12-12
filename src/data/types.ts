@@ -6,6 +6,8 @@ export interface Photo {
   position?: string;
 }
 export interface Slide extends Photo {
+  videoSrc?: string;
+  portraitVideoSrc?: string;
   id: string;
   durationMs?: number;
 }

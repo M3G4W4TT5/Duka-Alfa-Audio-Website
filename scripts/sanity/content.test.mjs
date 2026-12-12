@@ -46,6 +46,29 @@ function fixture() {
 }
 const render = (docs) => projectContent(Object.values(docs), 'test', 'production');
 
+test('hero videos keep their poster, position and place in the reel', () => {
+  const docs = fixture();
+  const slide = {
+    ...image('stage'),
+    _key: 'opening',
+    hotspot: { x: 0.4, y: 0.5 },
+    video: { asset: { _ref: 'file-film123-mp4' } },
+    portraitVideo: { asset: { _ref: 'file-phone123-mp4' } },
+  };
+  docs.home.slides.unshift(slide);
+  const [film, photo] = render(docs).heroSlides;
+  assert.equal(film.id, 'opening');
+  assert.match(film.image.src, /stage-1200x800\.jpg$/);
+  assert.equal(film.position, '40% 50%');
+  assert.equal(film.videoSrc, 'https://cdn.sanity.io/files/test/production/film123.mp4');
+  assert.equal(film.portraitVideoSrc, 'https://cdn.sanity.io/files/test/production/phone123.mp4');
+  assert.equal(photo.videoSrc, undefined);
+  slide.video.asset._ref = 'file-film123-mov';
+  assert.throws(() => render(docs), /MP4/);
+  delete slide.video;
+  assert.equal(render(docs).heroSlides[0].portraitVideoSrc, undefined);
+});
+
 test('new chapters move the final full frame and preserve chosen layouts', () => {
   const docs = fixture();
   assert.equal(render(docs).history[0].layout, 'full');

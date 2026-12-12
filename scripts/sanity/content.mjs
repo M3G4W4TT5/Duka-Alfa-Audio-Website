@@ -99,10 +99,18 @@ export function projectContent(docs, projectId, dataset) {
     about: array(home.about, 'About').map((p) => p.text),
     social,
   };
+  function clip(file) {
+    if (!file?.asset) return undefined;
+    const match = /^file-([a-z0-9]+)-mp4$/i.exec(file.asset._ref);
+    if (!match) invalid('Choose an MP4 file for the hero reel');
+    return `https://cdn.sanity.io/files/${projectId}/${dataset}/${match[1]}.mp4`;
+  }
   const heroSlides = array(home.slides, 'hero').map((s) => ({
     ...photo(s),
     id: s._key,
     durationMs: s.durationMs,
+    videoSrc: clip(s.video),
+    portraitVideoSrc: s.video?.asset ? clip(s.portraitVideo) : undefined,
   }));
   const navigation = array(doc('settings').navigation, 'navigation').map(({ label, href }) => ({
     label,

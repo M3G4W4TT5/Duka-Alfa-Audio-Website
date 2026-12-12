@@ -93,7 +93,9 @@ For the footer, show 25% more of the Chladni plate along each axis than the save
 
 The footer automatically sweeps through seven Chladni patterns from 1,535 to 2,680 Hz and back. Allow 1.1s per interval, or 13.2s for the round trip. Keep the lights responsive to the pointer. Pause the sweep while the footer is hidden or inactive and resume at its last frequency.
 
-Centre the headline and message over the full-screen photographs with line heights of 0.969 and 1.275. Advance every three seconds by default, with optional per-slide timing. Preserve keyboard-focus and document-visibility pauses and honour reduced motion. The SCROLL cue fades out on the first downward page movement.
+Centre the headline and message over the full-screen reel with line heights of 0.969 and 1.275. Reveal the opening still as the particle mark docks. Once the handoff finishes, play the active film muted and inline, then crossfade into the next slide when the film ends. Photos advance every three seconds by default, with optional per-slide timing. Use the poster if playback is blocked or data saving is enabled. Keep the hero still for reduced motion.
+
+Provide a pause and play control in the lower right. Pause the reel when the hero leaves the viewport, the tab is hidden or the scroll cue receives keyboard focus. The SCROLL cue fades out on the first downward page movement.
 
 ### Work
 

@@ -17,6 +17,8 @@ const slides = await Promise.all(
     ...(await browserPhoto(slide)),
     id: slide.id,
     durationMs: slide.durationMs,
+    videoSrc: slide.videoSrc,
+    portraitVideoSrc: slide.portraitVideoSrc,
   })),
 );
 const banners = await Promise.all(featuredProjects.map(async ({ slug, slide, position, headline, caption, banner }) => {

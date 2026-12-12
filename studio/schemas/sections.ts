@@ -95,7 +95,7 @@ export const documents = [
       body('heroMessage', 'Subtitle', 3, 'hero'),
       defineField({
         name: 'heroIntervalMs',
-        title: 'Slide duration in milliseconds',
+        title: 'Photo duration in milliseconds',
         type: 'number',
         group: 'hero',
         initialValue: 3000,
@@ -103,11 +103,11 @@ export const documents = [
       }),
       defineField({
         name: 'slides',
-        title: 'Hero photos',
+        title: 'Hero reel',
         type: 'array',
         group: 'hero',
         of: [imageItem(true)],
-        description: 'Drag to reorder. Open a photo to edit its focal point, description or timing.',
+        description: 'Drag to reorder. Add a photo for each slide. For a film, use its opening frame and attach an MP4 inside the slide.',
         validation: (r) => r.required().min(1),
       }),
       ...ui('home').map((f) => ({ ...f, group: f.name === 'scroll' ? 'hero' : 'about' })),

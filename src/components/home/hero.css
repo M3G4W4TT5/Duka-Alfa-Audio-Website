@@ -9,6 +9,8 @@
 }
 .hero-photos,
 .hero-photo,
+.hero-photo > img,
+.hero-photo > video,
 .hero-shade {
   position: absolute;
   inset: 0;
@@ -19,12 +21,37 @@
   z-index: -2;
 }
 .hero-photo {
-  object-fit: cover;
   opacity: 0;
   transition: opacity var(--motion-fade);
 }
+.hero-photo > :is(img, video) {
+  object-fit: cover;
+  object-position: inherit;
+}
+.hero-photo video {
+  pointer-events: none;
+}
+.hero-photo video:not([data-ready]) {
+  opacity: 0;
+}
 .hero-photo.is-active {
   opacity: 1;
+}
+.hero-playback {
+  position: absolute;
+  bottom: clamp(1.25rem, 4svh, 2.7rem);
+  right: var(--page-gutter);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 30%);
+}
+.hero-playback:is(:hover, :focus-visible) {
+  color: var(--color-bg);
+  background: var(--color-ink);
 }
 .hero-shade {
   z-index: -1;
