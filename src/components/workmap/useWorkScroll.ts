@@ -14,14 +14,15 @@ export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) =
 
   function progress() {
     const node = track.current;
-    if (!node?.firstElementChild) return 0;
-    return Math.round(parseFloat(getComputedStyle(node.firstElementChild).top) - node.getBoundingClientRect().top);
+    if (!node?.firstElementChild) return { distance: 0, inset: 0 };
+    const inset = parseFloat(getComputedStyle(node.firstElementChild).top);
+    return { distance: Math.round(inset - node.getBoundingClientRect().top), inset };
   }
 
   const readScroll = useEffectEvent(() => {
     // Browser history and modal focus restoration may move the page behind the reader.
-    if (track.current?.querySelector('.case-reader:modal')) return;
-    const distance = progress();
+    if (document.querySelector('.case-reader:modal')) return;
+    const { distance } = progress();
     const slot = Math.ceil(distance / scrollPerProject) - 1;
     const previousDistance = lastDistance.current;
     const end = rows.length * scrollPerProject;
@@ -57,8 +58,10 @@ export function useWorkScroll(rows: readonly Row[], browse: (study: CaseStudy) =
   // A click or pin selection within the pinned section moves the scroll sequence to that row.
   const alignToRow = useCallback((slug?: string) => {
     const items = visibleRows.current;
-    const distance = progress();
-    if (distance < -1 || distance > items.length * scrollPerProject) return;
+    const { distance, inset } = progress();
+    // A visitor can choose a row with the whole map visible just before it
+    // sticks. Include this margin so the next wheel delta follows that choice.
+    if (distance < -inset || distance > items.length * scrollPerProject + inset) return;
     const index = items.findIndex(({ study }) => study.slug === slug);
     if (index < 0 || index === Math.ceil(distance / scrollPerProject) - 1) return;
     lastSlot.current = index;

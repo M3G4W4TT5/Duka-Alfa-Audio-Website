@@ -1,0 +1,30 @@
+---
+import { X } from "lucide-react";
+import "./tile-dialog.css";
+
+interface Props {
+  id: string;
+  kind: "partner" | "service";
+  title: string;
+}
+const { id, kind, title } = Astro.props;
+---
+
+<dialog id={id} class={`tile-dialog ${kind}-dialog`} aria-labelledby={`${id}-name`}>
+  <div class={`tile-panel ${kind}-panel`}>
+    <div class="tile-paper" aria-hidden="true"></div>
+    <slot name="artwork" />
+    <div class={`tile-copy ${kind}-copy`}>
+      <h3 id={`${id}-name`}>{title}</h3>
+      <slot />
+    </div>
+    <button type="button" class={`tile-close ${kind}-close`} aria-label={`Close ${kind} details`}>
+      <X size={22} aria-hidden="true" />
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { mountTileDialog } from "./tile-dialog";
+  document.querySelectorAll<HTMLDialogElement>(".tile-dialog").forEach(mountTileDialog);
+</script>

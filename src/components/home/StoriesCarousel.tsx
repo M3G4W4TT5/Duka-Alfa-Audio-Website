@@ -1,19 +1,22 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { BrowserPhoto } from "../../data/types";
 import { mountHomeReveals } from "./home-reveals";
+import CaseArticle from "../workmap/CaseArticle";
+import { articleTarget, useArticleView } from "../workmap/useArticleView";
+import { workProjects } from "../../data/workmap/work-projects";
 import "./stories.css";
 
 interface CarouselStory {
   slug: string;
   title: string;
-  tags: string[];
-  photo: BrowserPhoto;
+  city: string;
+  photo: { src: string; srcSet?: string; alt: string; position?: string };
 }
 interface Props {
   stories: CarouselStory[];
 }
 export default function StoriesCarousel({ stories }: Props) {
-  const shell = useRef<HTMLDivElement>(null);
+  const { article, frame: shell, packing, finishPacking, openArticle } = useArticleView({ view: "featured" });
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number } | null>(null);
   const [active, setActive] = useState(0);
@@ -22,7 +25,7 @@ export default function StoriesCarousel({ stories }: Props) {
   activeRef.current = active;
   useEffect(() => {
     if (shell.current) return mountHomeReveals(shell.current);
-  }, []);
+  }, [shell]);
   useEffect(() => {
     const element = track.current;
     if (!element) return;
@@ -36,10 +39,11 @@ export default function StoriesCarousel({ stories }: Props) {
     return () => observer.disconnect();
   }, []);
   if (!stories.length) return null;
-  const go = (index: number) => {
+  const go = (index: number, focusLink = false) => {
     const element = track.current;
     if (!element) return;
     const target = (index + stories.length) % stories.length;
+    if (focusLink) element.querySelectorAll<HTMLAnchorElement>(".story-copy a")[target].focus({ preventScroll: true });
     element.scrollTo({
       left: target * element.clientWidth,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -50,11 +54,22 @@ export default function StoriesCarousel({ stories }: Props) {
   return (
     <div
       ref={shell}
+      id="featured"
       className="stories-shell"
       role="region"
-      aria-label="Selected project stories"
+      aria-label="Featured projects"
       aria-roledescription="carousel"
       data-home-reveals
+      onClick={(event) => {
+        const target = articleTarget(event);
+        if (target) openArticle(target.study, target.link);
+      }}
+      onKeyDown={(event) => {
+        if (article || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        go(active + (event.key === "ArrowRight" ? 1 : -1), event.target instanceof HTMLAnchorElement);
+      }}
     >
       <div
         ref={track}
@@ -128,9 +143,7 @@ export default function StoriesCarousel({ stories }: Props) {
               className="story-photo"
               src={story.photo.src}
               srcSet={story.photo.srcSet}
-              sizes={`(max-width: 600px) ${Math.ceil((620 * story.photo.width) / story.photo.height)}px, 100vw`}
-              width={story.photo.width}
-              height={story.photo.height}
+              sizes={story.photo.srcSet ? "max(100vw, 150svh)" : undefined}
               alt={story.photo.alt}
               style={{ objectPosition: story.photo.position ?? "center" }}
               loading="lazy"
@@ -138,45 +151,40 @@ export default function StoriesCarousel({ stories }: Props) {
             />
             <div className="story-shade" />
             <div className="story-copy">
-              <h3 data-home-reveal="title">{story.title}</h3>
-              {story.tags.length > 0 && (
-                <ul className="story-tags" data-home-reveal="fade">
-                  {story.tags.slice(0, 4).map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-              )}
+              <p className="eyebrow">{story.city}</p>
+              <h2 data-home-reveal="title">{story.title}</h2>
               <a
                 className="menu__link hover-underline"
-                href={`/stories/${story.slug}/`}
+                href={`/cases/${story.slug}/`}
+                data-read-more={story.slug}
+                aria-haspopup="dialog"
                 tabIndex={active === index ? 0 : -1}
                 data-home-reveal="fade"
               >
-                Learn More<span className="sr-only"> about {story.title}</span>
+                Read more<span className="sr-only"> about {story.title}</span>
               </a>
             </div>
           </article>
         ))}
       </div>
       {stories.length > 1 && (
-        <>
-          <div className="story-dots" aria-label="Choose a story">
-            {stories.map((story, index) => (
-              <button
-                key={story.slug}
-                aria-label={`Show ${story.title}, story ${index + 1} of ${stories.length}`}
-                aria-current={active === index ? "true" : undefined}
-                onClick={() => go(index)}
-              >
-                <span className={active === index ? "is-active" : ""} />
-              </button>
-            ))}
-          </div>
-        </>
+        <div className="story-controls">
+          <button type="button" aria-label="Previous featured project" onClick={() => go(active - 1)}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <span>{String(active + 1).padStart(2, "0")} / {String(stories.length).padStart(2, "0")}</span>
+          <button type="button" aria-label="Next featured project" onClick={() => go(active + 1)}>
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
       )}
       <span className="sr-only" role="status" aria-live="polite">
         {stories[active]?.title}
       </span>
+      {article && (
+        <CaseArticle featured study={article} packing={packing} onPacked={finishPacking}
+          editions={workProjects.find(project => project.editions.includes(article))?.editions} />
+      )}
     </div>
   );
 }

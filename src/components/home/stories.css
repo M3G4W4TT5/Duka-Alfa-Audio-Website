@@ -1,5 +1,7 @@
 .stories-shell {
   position: relative;
+  --banner-inset: max(var(--page-gutter), (100% - var(--content-width)) / 2);
+  --banner-bottom: clamp(2rem, 9svh, 6.5rem);
 }
 .stories-track {
   display: flex;
@@ -20,7 +22,9 @@
   position: relative;
   flex: 0 0 100%;
   min-width: 0;
-  height: clamp(520px, 70vw, 800px);
+  height: 100svh;
+  min-height: 26rem;
+  overflow: clip;
   scroll-snap-align: start;
   isolation: isolate;
 }
@@ -37,70 +41,46 @@
 }
 .story-shade {
   z-index: -1;
-  background: var(--color-bg);
-  opacity: var(--image-shade);
+  background: linear-gradient(0deg, #000e, #0005 46%, transparent 76%);
 }
 .story-copy {
   position: absolute;
-  left: var(--page-gutter);
-  right: var(--page-gutter);
-  top: 50%;
-  transform: translateY(-50%);
+  left: var(--banner-inset);
+  right: calc(var(--banner-inset) + 10rem);
+  bottom: var(--banner-bottom);
 }
-.story-copy h3 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  max-width: 700px;
+.story-copy h2 {
+  font-size: clamp(2.3rem, min(6.7vw, 11svh), 6.5rem);
+  letter-spacing: -.05em;
+  line-height: .98;
+  max-width: 15em;
+  text-wrap: balance;
+  margin-bottom: 1.5rem;
   overflow-wrap: anywhere;
 }
-.story-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-  font-size: 0.85rem;
-}
-.story-tags li {
-  border-bottom: 1px solid var(--color-ink);
-  padding-bottom: 0.3rem;
-}
-.story-dots {
+.story-controls {
   position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  right: var(--banner-inset);
+  bottom: calc(var(--banner-bottom) - 9px);
   display: flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
 }
-.story-dots button {
-  width: 36px;
+.story-controls button {
+  width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
   border: 0;
   padding: 0;
   background: transparent;
+  transition: background var(--motion-fast);
 }
-.story-dots span {
-  width: 9px;
-  height: 9px;
-  border: 1px solid var(--color-ink);
-  border-radius: 50%;
-  background: transparent;
-}
-.story-dots .is-active {
-  background: var(--color-ink);
-}
+.story-controls button:hover { background: #ffffff24; }
 @media (max-width: 600px) {
-  .story-slide {
-    height: 620px;
-  }
-  .story-copy {
-    top: auto;
-    bottom: 6rem;
-    transform: none;
-  }
-  .story-dots button {
-    width: 28px;
-  }
+  .story-copy { right: var(--banner-inset); }
+  .story-controls { gap: .2rem; }
 }

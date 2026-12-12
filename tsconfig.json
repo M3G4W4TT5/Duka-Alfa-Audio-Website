@@ -6,6 +6,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
+      "#chladni-plate/*": ["./node_modules/@duka/chladni/src/plate/*"],
       "#navigation-chladni": ["./src/components/chrome/NavigationChladni.tsx"]
     }
   }

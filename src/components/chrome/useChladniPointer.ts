@@ -1,27 +1,43 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { ChladniPlayerHandle } from "@duka/chladni/player";
 
-export function useChladniPointer(active: boolean, container: RefObject<HTMLElement | null>, pointer: RefObject<ChladniPlayerHandle | null>) {
+export function useChladniPointer(active: boolean, container: RefObject<HTMLElement | null>,
+  pointer: RefObject<ChladniPlayerHandle | null>, area: "container" | "viewport" = "container") {
+  const last = useRef<{ clientX: number; clientY: number } | null>(null);
   useEffect(() => {
-    if (!active || !container.current) return;
-    const element = container.current;
+    const viewport = area === "viewport";
+    if ((!active && !viewport) || !container.current) return;
+    // Remember the opening click on the header, then listen across the page
+    // so the uncovered half keeps tuning the menu while the background is inert.
+    const element = viewport && active ? document.documentElement : container.current;
+    const leave = () => {
+      last.current = null;
+      if (active) pointer.current?.leavePointer();
+    };
+    const replay = () => {
+      if (last.current) pointer.current?.movePointer(last.current);
+    };
     const move = (event: PointerEvent) => {
       if (
-        event.pointerType === "touch" ||
+        !event.isPrimary || event.buttons || event.pointerType === "touch" ||
         (event.target instanceof Element && event.target.closest("[data-plate-controls]"))
-      ) {
-        pointer.current?.leavePointer();
-        return;
-      }
-      pointer.current?.movePointer(event);
+      ) return leave();
+      if (viewport) last.current = { clientX: event.clientX, clientY: event.clientY };
+      if (active) pointer.current?.movePointer(event);
     };
-    const leave = () => pointer.current?.leavePointer();
-    element.addEventListener("pointermove", move, { passive: true });
+    if (viewport && active) {
+      replay();
+      window.addEventListener("resize", replay);
+    }
+    if (viewport) element.addEventListener("pointerup", move, { passive: true });
+    element.addEventListener("pointermove", move, { passive: true, capture: true });
     element.addEventListener("pointerleave", leave, { passive: true });
     return () => {
-      leave();
-      element.removeEventListener("pointermove", move);
+      if (active) pointer.current?.leavePointer();
+      window.removeEventListener("resize", replay);
+      element.removeEventListener("pointerup", move);
+      element.removeEventListener("pointermove", move, true);
       element.removeEventListener("pointerleave", leave);
     };
-  }, [active, container, pointer]);
+  }, [active, area, container, pointer]);
 }

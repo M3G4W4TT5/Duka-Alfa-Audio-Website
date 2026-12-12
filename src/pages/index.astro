@@ -2,11 +2,12 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Hero from "../components/home/Hero";
 import AboutIntro from "../components/home/AboutIntro.astro";
+import StoriesCarousel from "../components/home/StoriesCarousel";
 import ServiceCard from "../components/ui/ServiceCard.astro";
 import WorkAtlas from "../components/workmap/WorkAtlas";
 import Equipment from "../components/home/Equipment.astro";
 import Partners from "../components/home/Partners.astro";
-import { heroSlides, services, site } from "../lib/content";
+import { caseStudies, featuredProjects, heroSlides, services, site } from "../lib/content";
 import { browserPhoto } from "../lib/images";
 import "../styles/home.css";
 import "../styles/reveal.css";
@@ -18,6 +19,12 @@ const slides = await Promise.all(
     durationMs: slide.durationMs,
   })),
 );
+const banners = featuredProjects.map(({ slug, slide, position }) => {
+  const project = caseStudies.find((study) => study.slug === slug);
+  const photo = slide ? slides.find((item) => item.id === slide) : project?.photos?.[0];
+  if (!project || !photo) throw new Error(`Missing featured project or photograph for ${slug}`);
+  return { slug, title: project.title, city: project.city, photo: position ? { ...photo, position } : photo };
+});
 const { initialArticleSlug, title } = Astro.props;
 ---
 
@@ -30,6 +37,7 @@ const { initialArticleSlug, title } = Astro.props;
     client:load
   />
   <AboutIntro />
+  <StoriesCarousel stories={banners} client:visible={{ rootMargin: "400px" }} />
   <section class="section wrap" id="services" aria-labelledby="services-title">
     <div class="section-heading">
       <h2 id="services-title" data-home-reveal="title">Our Services</h2>
@@ -38,7 +46,9 @@ const { initialArticleSlug, title } = Astro.props;
       {
         services
           .filter((service) => !service.parent)
-          .map((service) => <ServiceCard service={service} reveal />)
+          .map((service) => (
+            <ServiceCard service={service} subservices={services.filter((item) => item.parent === service.slug)} />
+          ))
       }
     </div>
   </section>

@@ -5,6 +5,8 @@ export function mountHistory(viewport: HTMLElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const chapters = Array.from(viewport.querySelectorAll<HTMLElement>(".history-chapter"));
   const photos = Array.from(viewport.querySelectorAll<HTMLElement>(".history-photo"));
+  const columns = Array.from(viewport.querySelectorAll<HTMLElement>(".history-lead, .history-note"));
+  const layers = [...photos, ...columns];
   const passages = Array.from(viewport.querySelectorAll<HTMLElement>(".history-title, .history-body"),
     (element) => ({ element, text: element.textContent!.trim() }));
   const textGroups = viewport.querySelectorAll<HTMLElement>(".history-year, .history-copy, .history-note");
@@ -45,22 +47,28 @@ export function mountHistory(viewport: HTMLElement) {
   let destination = 0;
   let lastTime = 0;
 
-  function updatePhotos() {
+  function updateParallax() {
     panFrame = 0;
     if (reduced.matches) return;
     const size = horizontal ? viewport.clientWidth : window.innerHeight;
-    for (const photo of photos) {
-      const rect = photo.getBoundingClientRect();
+    // Measure the stationary frames. Translating their children avoids feedback on the next scroll.
+    for (const frame of layers) {
+      const rect = frame.getBoundingClientRect();
       const start = horizontal ? rect.left : rect.top;
       const length = horizontal ? rect.width : rect.height;
       if (start > size || start + length < 0) continue;
-      const progress = (size - start) / (size + length);
-      photo.style.setProperty("--pan", `${(progress * 20 - 10).toFixed(3)}%`);
+      const offset = (size - 2 * start - length) / (size + length);
+      if (frame.classList.contains("history-photo")) {
+        frame.style.setProperty("--pan", `${(offset * 10).toFixed(3)}%`);
+      } else {
+        const distance = horizontal ? Math.min(size * .035, 56) : Math.min(size * .03, 24);
+        frame.style.setProperty("--drift", `${(offset * distance).toFixed(2)}px`);
+      }
     }
   }
 
-  function queuePhotos() {
-    if (!panFrame && !reduced.matches) panFrame = requestAnimationFrame(updatePhotos);
+  function queueParallax() {
+    if (!panFrame && !reduced.matches) panFrame = requestAnimationFrame(updateParallax);
   }
 
   function stopWheel() {
@@ -192,8 +200,7 @@ export function mountHistory(viewport: HTMLElement) {
     horizontal = wide.matches;
     viewport.toggleAttribute("data-horizontal", horizontal);
     // Very short windows and enlarged text must still expose every line.
-    if (horizontal && Array.from(viewport.querySelectorAll<HTMLElement>(".history-lead, .history-note"))
-      .some((column) => column.scrollHeight > column.clientHeight + 1)) {
+    if (horizontal && columns.some((column) => column.scrollHeight > column.clientHeight + 1)) {
       horizontal = false;
       viewport.removeAttribute("data-horizontal");
     }
@@ -235,7 +242,7 @@ export function mountHistory(viewport: HTMLElement) {
       }
     }
     initialized = fontsReady || reduced.matches;
-    queuePhotos();
+    queueParallax();
   }
 
   let layoutFrame = 0;
@@ -264,6 +271,6 @@ export function mountHistory(viewport: HTMLElement) {
   window.addEventListener("resize", checkSize);
   wide.addEventListener("change", queueLayout);
   reduced.addEventListener("change", queueLayout);
-  window.addEventListener("scroll", queuePhotos, { passive: true });
-  viewport.addEventListener("scroll", queuePhotos, { passive: true });
+  window.addEventListener("scroll", queueParallax, { passive: true });
+  viewport.addEventListener("scroll", queueParallax, { passive: true });
 }

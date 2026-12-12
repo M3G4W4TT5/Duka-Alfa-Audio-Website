@@ -1,10 +1,11 @@
 #workmap {
-  --work-pin-inset: min(12dvh, max(8.5dvh, var(--header-height)));
+  --work-pin-inset: max(8.5dvh, var(--header-height));
   position: relative;
 }
 
-/* Align fragment navigation and native scroll-through to the same resting position. */
-#workmap, #stories {
+/* Match the pinned offset for fragments and focus. The document's larger
+   scroll padding would otherwise pull the page up when a map button gets focus. */
+#workmap, #stories, #workmap .work-hero button {
   scroll-margin-top: calc(var(--work-pin-inset) - var(--header-height) - 1rem);
 }
 

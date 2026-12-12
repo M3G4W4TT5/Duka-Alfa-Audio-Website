@@ -15,3 +15,6 @@ national-borders.geojson derives national boundary linework from the same
 archive at zoom 14 within its detailed coverage and zoom 10 elsewhere. The
 Kosovo perimeter is joined into a polygon. The data is distributed under
 the Open Database License.
+
+europe.svg uses a simplified crop of Natural Earth Admin 0 countries at
+1:50m, in the public domain. https://www.naturalearthdata.com/

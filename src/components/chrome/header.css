@@ -73,6 +73,7 @@
 }
 .wordmark {
   --brand-height: clamp(17px, 2.1vw, 23px);
+  --mark-width: calc(var(--brand-height) * 100.7 / 92.5);
   --lettering-width: calc(var(--brand-height) * 267 / 46);
   --art-offset: calc(var(--lettering-width) / 2);
   --lettering-offset: -100%;
@@ -125,8 +126,20 @@
   max-width: none;
 }
 .brand-mark {
-  width: calc(var(--brand-height) * 100.7 / 92.5);
+  width: var(--mark-width);
 }
+/* Keep the true destination measurable, with no second logo or hidden link. */
+[data-landing-intro] .wordmark {
+  visibility: hidden;
+  --art-offset: calc(var(--lettering-width) / 2);
+  --lettering-offset: -100%;
+  --brand-motion: 0s;
+}
+[data-landing-intro="handoff"] .wordmark {
+  visibility: visible;
+  animation: receive-mark 200ms ease-out both;
+}
+@keyframes receive-mark { from { opacity: 0; } to { opacity: 1; } }
 /* The clip travels with the mark as the lettering slides through it. */
 .brand-wipe {
   width: var(--lettering-width);
@@ -135,6 +148,41 @@
 .brand-lettering {
   width: var(--lettering-width);
   transform: translateX(var(--lettering-offset));
+}
+/* Keep the mark's resting box measurable throughout the return. Move only
+   the lettering into the centre, independently of the usual hover fold. */
+.site-header.has-open-navigation .wordmark {
+  --hit-width: 100%;
+  --art-offset: calc(var(--lettering-width) / 2);
+  --lettering-offset: -100%;
+  --brand-motion: 0s;
+  animation: none;
+  visibility: visible;
+}
+.has-open-navigation .brand-mark {
+  opacity: var(--menu-mark, 0);
+  translate: var(--menu-origin-x, 0px);
+}
+.has-open-navigation .brand-art::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: calc(var(--mark-width) / 2);
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(1.85 * var(--lettering-width));
+  height: calc(3.6 * var(--brand-height));
+  background: radial-gradient(ellipse closest-side, #080808cc 46%, transparent);
+  opacity: var(--menu-shade, 0);
+}
+[data-landing-intro] .has-open-navigation .brand-mark { opacity: 0; }
+.has-open-navigation .brand-wipe {
+  translate: calc(-50% - var(--mark-width) / 2 + var(--menu-type-offset, 0px));
+  clip-path: inset(0 var(--menu-type-cut, 0%));
+}
+.has-open-navigation .brand-lettering {
+  translate: 100%;
+  filter: drop-shadow(0 1px 3px #080808);
 }
 .header-contact-links {
   --contact-target-height: min(44px, calc(var(--header-height) / 2));
@@ -189,35 +237,45 @@
     --whatsapp-pointer-events: auto;
   }
 }
-.navigation-overlay {
-  --reveal-stagger: 50ms;
-  --close-duration: 500ms;
-  --close-ease: cubic-bezier(1, 0, .375, .95);
+.menu-dismiss {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100dvh;
+  background: rgb(0 0 0 / 18%);
+}
+.navigation-overlay {
+  --reveal-duration: 500ms;
+  --reveal-stagger: 32ms;
+  --close-duration: 220ms;
+  --close-ease: cubic-bezier(1, 0, .375, .95);
+  position: fixed;
+  inset: 0 0 auto;
+  height: 52dvh;
+  overflow: hidden;
+  border-bottom: 1px solid #ffffff36;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding-top: var(--header-height);
   background: var(--color-bg);
-  opacity: 0;
   visibility: hidden;
-  transition: opacity var(--motion-fade);
   isolation: isolate;
 }
 .navigation-overlay.is-open {
-  opacity: 1;
   visibility: visible;
 }
-.navigation-overlay.is-closing {
+.menu-mark-mask { display: none; }
+.menu-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   opacity: 0;
-  transition-delay: calc(var(--close-duration) + var(--last-order) * var(--reveal-stagger));
 }
 .navigation-artwork {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: var(--menu-field, 1);
 }
 .navigation-artwork[data-show-artwork="false"] {
   opacity: 0;
@@ -226,12 +284,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.navigation-starting-frame {
-  transition: opacity 180ms ease-out;
-}
-.navigation-starting-frame.is-fading {
-  opacity: 0;
 }
 .navigation-artwork .chladni-player {
   background: transparent;
@@ -255,23 +307,29 @@
 }
 .overlay-content {
   min-height: 100%;
-  padding: 3rem var(--page-gutter);
+  padding: 1dvh var(--page-gutter) 4dvh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+  grid-template-columns: 3fr 2fr;
+  gap: 2rem;
+  align-items: center;
 }
 .menu-links {
   --reveal-offset: -100%;
   display: grid;
-  align-content: start;
-  gap: 1.2rem;
+  grid-template-rows: repeat(4, minmax(44px, auto));
+  grid-auto-flow: column;
+  align-items: center;
+  gap: clamp(0px, 1.4dvh, 18px) 1.25rem;
 }
 .menu-links,
 .menu-note {
   text-shadow: 0 1px 5px #080808, 0 1px 14px #080808;
 }
 .menu-links > a {
-  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(1.15rem, min(2.2vw, 4dvh), 2rem);
   text-decoration: none;
   line-height: 1.2;
   width: fit-content;
@@ -302,12 +360,13 @@
 }
 .menu-note {
   /* Let the note enter while the last visible link settles. */
-  --note-delay: calc(var(--last-order) * var(--reveal-stagger) + 300ms);
+  --note-delay: calc(var(--last-order) * var(--reveal-stagger) + 180ms);
   align-self: end;
   justify-self: end;
   color: var(--color-muted);
-  font-size: 1.4rem;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
 }
+.menu-note p:last-child { margin-bottom: 0; }
 .menu-note-line {
   --line-order: 1;
   opacity: 0;
@@ -330,11 +389,8 @@
   transition: opacity var(--close-duration) var(--close-ease);
 }
 @media (prefers-reduced-motion: reduce) {
-  .navigation-artwork {
+  .navigation-artwork, .menu-particles {
     display: none;
-  }
-  .navigation-overlay {
-    transition: none;
   }
   .menu-wipe-label {
     transform: none;
@@ -343,10 +399,10 @@
     opacity: 1;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 750px), (max-height: 600px) {
   .overlay-content {
     grid-template-columns: 1fr;
-    padding-top: 2rem;
+    padding-block: 0 2dvh;
   }
   .navigation-artwork::after {
     background:
@@ -354,8 +410,19 @@
       linear-gradient(0deg, #080808bd 0%, #08080800 47%);
   }
   .menu-note {
-    justify-self: start;
+    display: none;
   }
+}
+@media (max-width: 750px) and (min-height: 481px), (max-width: 599px) {
+  /* Keep a clear path between both columns for the falling D. */
+  .menu-links { grid-template-columns: 1fr max-content; }
+}
+@media (max-height: 600px) {
+  .navigation-overlay { height: min(60dvh, 19rem); }
+  .menu-links { gap: 0 1rem; }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .menu-links { grid-template-rows: repeat(2, 44px); }
 }
 @media (max-width: 380px) {
   .header-bar {

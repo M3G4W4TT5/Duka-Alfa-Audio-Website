@@ -146,7 +146,7 @@ p.eyebrow.muted {
   transform-origin: right;
   transition: transform 350ms cubic-bezier(.215, .61, .355, 1);
 }
-a:is(:hover, :focus-visible).hover-underline::before,
+a:is(:hover, :focus-visible, [data-highlight]).hover-underline::before,
 a:is(:hover, :focus-visible) .hover-underline::before {
   transform: scaleX(1);
   transform-origin: left;

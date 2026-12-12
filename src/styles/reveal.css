@@ -36,7 +36,7 @@
   }
 
   [data-shown] > .reveal-visual .reveal-title-line {
-    transition: transform .8s var(--reveal-ease) calc(var(--order) * 50ms);
+    transition: transform var(--reveal-title-duration, .8s) var(--reveal-ease) calc(var(--order) * var(--reveal-title-stagger, 50ms));
   }
 
   [data-shown] > .reveal-visual .reveal-body-line {

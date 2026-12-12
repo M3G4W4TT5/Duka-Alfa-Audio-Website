@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const site = new URL('../', import.meta.url);
-const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4340/');
+const args = process.argv.slice(2);
+const surface = args.includes('--footer') ? 'footer' : 'navigation';
+const origin = new URL(args.find(arg => arg !== '--footer') ?? 'http://127.0.0.1:4340/');
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname), 'Use a local site preview');
 const chromePath = process.env.CHROME_PATH ?? (process.platform === 'win32'
   ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome');
@@ -69,6 +71,13 @@ try {
   await send('Page.enable');
   await send('Emulation.setScrollbarsHidden', { hidden: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    // Capture the complete reference crop even when the dropdown or
+    // contact form happens to be shorter or taller than the viewport.
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '.${surface}-artwork { width: 100vw !important; height: 100vh !important; }';
+      document.head.append(style);
+    });
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, attributes) {
       return getContext.call(this, type, type === 'webgl2' && this.closest('.chladni-player')
@@ -86,13 +95,14 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     const page = new URL(origin);
     page.search = '?capture=' + name;
+    page.hash = surface === 'footer' ? 'contact' : 'main';
     const navigation = await send('Page.navigate', { url: page.href });
     assert.equal(navigation.errorText, undefined);
     await waitFor(name + ' page', () => evaluate('location.href === ' + JSON.stringify(page.href)));
     assert.deepEqual(await evaluate('import("/src/data/navigation.chladni.json?raw").then(m => JSON.parse(m.default))'),
       preset, 'The local dev server must serve this checkout’s preset');
     const result = await waitFor(name + ' settled frame', () => evaluate(`(() => {
-      const stage = document.querySelector('.chladni-player[data-presentation="ready"] .plate-stage');
+      const stage = document.querySelector('.${surface}-artwork .chladni-player[data-presentation="ready"] .plate-stage');
       if (stage?.dataset.profile !== ${JSON.stringify(name)}) return null;
       const canvas = stage.querySelector('canvas');
       return { width: canvas.width, height: canvas.height, frame: canvas.toDataURL('image/webp', 0.84) };
@@ -117,7 +127,7 @@ try {
     simulatorIntegrity: release.integrity,
   };
   for (const name of ['desktop', 'mobile']) {
-    const asset = new URL(`src/assets/navigation-${name}.webp`, site);
+    const asset = new URL(`src/assets/${surface}-${name}.webp`, site);
     const still = stills.find(still => still.name === name);
     if (!still) {
       await rm(asset, { force: true });
@@ -127,7 +137,7 @@ try {
     manifest[`${name}Sha256`] = createHash('sha256').update(still.image).digest('hex');
     console.log(`${name}: ${still.image.byteLength} bytes`);
   }
-  await writeFile(new URL('src/data/navigation-stills.json', site), JSON.stringify(manifest, null, 2) + '\n');
+  await writeFile(new URL(`src/data/${surface}-stills.json`, site), JSON.stringify(manifest, null, 2) + '\n');
 } finally {
   socket?.close();
   chrome.kill();

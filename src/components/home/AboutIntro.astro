@@ -19,3 +19,26 @@ import "./about.css";
     />
   </div>
 </section>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>("#about .hover-underline");
+  if (link && "IntersectionObserver" in window) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    const reset = () => {
+      clearTimeout(timer);
+      link.removeAttribute("data-highlight");
+    };
+    reduced.addEventListener("change", reset);
+    const observer = new IntersectionObserver(([entry]) => {
+      reset();
+      if (!entry.isIntersecting || reduced.matches) return;
+      // Let the link fade in, then hold the normal hover underline for one second.
+      timer = window.setTimeout(() => {
+        link.setAttribute("data-highlight", "");
+        timer = window.setTimeout(() => link.removeAttribute("data-highlight"), 1300);
+      }, 650);
+    }, { rootMargin: "0px 0px -56px 0px" });
+    observer.observe(link);
+  }
+</script>

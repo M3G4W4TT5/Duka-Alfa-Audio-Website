@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { parseConfiguration, type Configuration } from "@duka/chladni/player";
 import type { ChladniEditorHandle } from "@duka/chladni/editor";
 import navigationPreset from "../../data/navigation.chladni.json";
-import { DeferredChladni, LazyChladniPlayer } from "./DeferredChladni";
+import { DeferredChladni, LazyChladniPlayer, LazySweepingPlate } from "./DeferredChladni";
 import {
   useNavigationArtwork,
   type NavigationChladniProps,
@@ -152,8 +152,11 @@ export default function NavigationChladniTest(props: NavigationChladniProps) {
                 controlsOutlet={outlet}
                 ref={attachEditor}
               />
+            ) : locked ? (
+              <LazyChladniPlayer configuration={locked} active={active} prepare={available}
+                onStatusChange={onStatusChange} ref={pointer} />
             ) : (
-              <LazyChladniPlayer configuration={locked ?? navigationPreset} active={active} prepare={available}
+              <LazySweepingPlate control="viewport" active={active} prepare={available}
                 onStatusChange={onStatusChange} ref={pointer} />
             )}
           </DeferredChladni>

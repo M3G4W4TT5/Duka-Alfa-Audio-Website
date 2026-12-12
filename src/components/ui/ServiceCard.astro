@@ -1,37 +1,51 @@
 ---
+import { ArrowUpRight } from "lucide-react";
 import type { Service } from "../../data/types";
 import Photo from "../media/Photo.astro";
+import TileDialog from "./TileDialog.astro";
+import "../home/white-sweep.css";
 import "./service-card.css";
-import "./card-edge.css";
+
 interface Props {
   service: Service;
-  reveal?: boolean;
+  subservices: Service[];
 }
-const { service, reveal = false } = Astro.props;
+const { service, subservices } = Astro.props;
+const id = `service-${service.slug}`;
+// Reuse the loaded photo for the first frame of the expanding dialog.
+const sizes = "(min-width: 1120px) 560px, (min-width: 760px) 50vw, 100vw";
 ---
-
-<article
-  class:list={[
-    "service-card",
-    { "product-card": service.slug === "sales-distribution" },
-  ]}
->
-  <a href={`/services/${service.slug}/`} class="service-card-link card-edge" data-home-reveal-focus={reveal || undefined}>
-    {
-      service.photo && (
-        <div class="service-card-photo" data-home-reveal={reveal ? "photo" : undefined}>
-          <div class="service-card-photo-mask">
-            <Photo
-              photo={service.photo}
-              sizes="(min-width: 1100px) 25vw, (min-width: 600px) 50vw, 100vw"
-            />
-          </div>
-        </div>
-      )
-    }
-    <div class="service-card-copy">
-      <h3 data-home-reveal={reveal ? "title" : undefined}>{service.title}</h3>
-      <p data-home-reveal={reveal ? "body" : undefined}>{service.summary}</p>
-    </div>
-  </a>
+<article class:list={["service-card", { "product-card": service.slug === "sales-distribution" }]}>
+  <button type="button" class="service-tile white-sweep-control" data-home-reveal-focus
+    aria-haspopup="dialog" aria-controls={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-summary`}>
+    <span class="white-sweep-fill" aria-hidden="true"></span>
+    {service.photo && (
+      <span class="service-card-photo" data-home-reveal="photo" data-tile-artwork>
+        <span class="service-card-photo-mask">
+          <Photo photo={service.photo} sizes={sizes} />
+        </span>
+      </span>
+    )}
+    <span class="service-card-copy">
+      <span id={`${id}-title`} class="service-card-title" data-home-reveal="title">{service.title}</span>
+      <span id={`${id}-summary`} class="service-card-summary" data-home-reveal="body">{service.summary}</span>
+    </span>
+  </button>
+  <TileDialog id={id} kind="service" title={service.title}>
+    {service.photo && (
+      <div slot="artwork" class="service-detail-photo">
+        <Photo photo={service.photo} sizes={sizes} class="photo tile-artwork" />
+      </div>
+    )}
+    <p>{service.summary}</p>
+    {subservices.map((item) => (
+      <>
+        <h4>{item.title}</h4>
+        <p>{item.summary}</p>
+      </>
+    ))}
+    <a class="menu__link hover-underline" href="#contact">
+      Discuss your project<ArrowUpRight size={18} aria-hidden="true" />
+    </a>
+  </TileDialog>
 </article>

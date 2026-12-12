@@ -1,33 +1,4 @@
-.landing-intro { display: none; }
-html[data-landing-intro] { overflow: clip; }
-html[data-landing-intro] .landing-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-}
-.landing-intro::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(30 29 28 / 56%);
-  backdrop-filter: blur(22px) saturate(.55);
-  transition: opacity 360ms ease-out;
-}
-.intro-mark { position: relative; width: clamp(76px, 8vw, 124px); height: auto; }
-[data-landing-intro="loading"] .intro-mark path[id^="wave-"] {
-  animation: duka-transmit 1s ease-in-out infinite;
-  animation-delay: var(--wave-delay, -1s);
-}
-.intro-mark #wave-2 { --wave-delay: -.9s; }
-.intro-mark #wave-3 { --wave-delay: -.8s; }
-.intro-mark #wave-4 { --wave-delay: -.7s; }
-.intro-mark #wave-5 { --wave-delay: -.6s; }
-@keyframes duka-transmit { 0%, 100% { opacity: .24; } 45% { opacity: 1; } }
-[data-landing-intro] .brand-mark { visibility: hidden; }
-[data-landing-intro] :is(.site-header, main, footer, .skip) { interactivity: inert; }
-[data-landing-intro="docking"] .landing-intro::before { opacity: 0; }
+html[data-landing-intro] { overflow: hidden; overscroll-behavior: none; }
 
 .menu-transition-veil {
   position: fixed;
@@ -56,5 +27,5 @@ html[data-menu-transition] { scroll-behavior: auto; }
   transition: opacity 320ms ease-out, background-color 240ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-mark path, .menu-transition-veil, .landing-intro::before { animation: none; transition: none; }
+  .menu-transition-veil { transition: none; }
 }

@@ -2,7 +2,6 @@
 import Header from "../components/chrome/Header";
 import Footer from "../components/chrome/Footer.astro";
 import PageEntry from "../components/chrome/PageEntry.astro";
-import LandingIntro from "../components/chrome/LandingIntro.astro";
 import "../styles/global.css";
 interface Props {
   title?: string;
@@ -34,7 +33,6 @@ const {
   </head>
   <body>
     <div class="menu-transition-veil" aria-hidden="true"></div>
-    {Astro.url.pathname === "/" && <LandingIntro />}
     <a href="#main" class="skip">Skip to content</a>
     <Header home={home} pinned={pinHeader} client:load />
     <main id="main" class:list={{ "main-over-footer": home }} tabindex="-1">

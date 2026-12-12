@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { BrowserPhoto } from "../../data/types";
-import { mountHomeReveals } from "./home-reveals";
+import IntroPlate from "./IntroPlate";
 import "./hero.css";
 
 interface Props {
@@ -11,27 +11,13 @@ interface Props {
   intervalMs: number;
 }
 export default function Hero({ slides, title, message, intervalMs }: Props) {
-  const copy = useRef<HTMLDivElement>(null);
+  const [intro, setIntro] = useState(true);
+  const completeIntro = useCallback(() => setIntro(false), []);
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [visible, setVisible] = useState(true);
   const [scrollDismissed, setScrollDismissed] = useState(false);
-  useEffect(() => {
-    const element = copy.current;
-    if (!element) return;
-    if (!document.documentElement.hasAttribute("data-landing-intro")) {
-      return mountHomeReveals(element);
-    }
-
-    let unmountReveals: ReturnType<typeof mountHomeReveals>;
-    const startReveals = () => { unmountReveals = mountHomeReveals(element); };
-    document.addEventListener("duka:intro-complete", startReveals, { once: true });
-    return () => {
-      document.removeEventListener("duka:intro-complete", startReveals);
-      unmountReveals?.();
-    };
-  }, []);
   useEffect(() => {
     const dismiss = () => {
       if (window.scrollY > 0) {
@@ -59,6 +45,7 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
   useEffect(() => {
     if (
       slides.length < 2 ||
+      intro ||
       focused ||
       reduced ||
       !visible
@@ -69,7 +56,7 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
       slides[active].durationMs ?? intervalMs,
     );
     return () => window.clearTimeout(timer);
-  }, [active, slides, intervalMs, focused, reduced, visible]);
+  }, [active, slides, intervalMs, focused, reduced, visible, intro]);
   if (!slides.length) return null;
   return (
     <section
@@ -106,9 +93,10 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
         )}
       </div>
       <div className="hero-shade" />
-      <div ref={copy} className="hero-copy" data-home-reveals>
-        <h1 data-home-reveal="title">{title}</h1>
-        <p data-home-reveal="body">{message}</p>
+      <div className="hero-copy">
+        {intro && <IntroPlate onComplete={completeIntro} />}
+        <h1>{title}</h1>
+        <p>{message}</p>
       </div>
       <a
         className={`hero-scroll${scrollDismissed ? " is-dismissed" : ""}`}

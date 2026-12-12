@@ -1,10 +1,10 @@
 .hero {
   position: relative;
   height: 100svh;
-  min-height: 580px;
   display: grid;
   place-items: center;
   isolation: isolate;
+  overflow: clip;
   background: var(--color-overlay);
 }
 .hero-photos,
@@ -32,17 +32,19 @@
   opacity: var(--image-shade);
 }
 .hero-copy {
+  position: relative;
   text-align: center;
   width: min(100% - 2 * var(--page-gutter), 920px);
-  padding-block: calc(var(--header-height) + 2rem) 8rem;
+  text-wrap: balance;
 }
 .hero-copy h1 {
   font-size: clamp(2.3rem, 4.2vw, 4.1rem);
+  line-height: .969;
   margin-bottom: 1.3rem;
 }
 .hero-copy p {
   font-size: clamp(1.1rem, 1.8vw, 1.65rem);
-  line-height: 1.5;
+  line-height: 1.275;
   max-width: 740px;
   margin: 0 auto;
 }
@@ -69,19 +71,111 @@
   pointer-events: none;
   transition: opacity var(--motion-fade), visibility 0s var(--motion-fade);
 }
-[data-landing-intro] :is(.hero-copy, .hero-scroll) {
-  visibility: hidden;
+.intro-plate { display: none; }
+.hero > .intro-arrival {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+[data-landing-intro] .hero {
+  --mark-height: min(34svh, 54vw);
+  --mark-gap: clamp(22px, 5svh, 60px);
+  background: var(--color-bg);
+}
+/* Match the light on the empty plate while the GPU prepares the first frame. */
+[data-landing-intro="loading"] .hero {
+  background: radial-gradient(circle calc(1.75 * var(--mark-height)) at calc(50% - .84 * var(--mark-height)) 26%,
+    #24182f, #17121e 50%, #101011);
+}
+[data-landing-intro] .hero-copy :is(h1, p) {
+  translate: 0 calc((var(--mark-height) + var(--mark-gap)) / 2);
+}
+[data-landing-intro] .hero-photos { opacity: 0; }
+[data-landing-intro] .intro-plate {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: calc(-.5 * var(--mark-gap));
+  translate: -50% -50%;
+  z-index: -1;
+  height: var(--mark-height);
+  aspect-ratio: 100.7 / 92.5;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+/* The dropdown can open before the hero has handed the D to the header. */
+[data-landing-intro] .menu-open .intro-plate { opacity: 0; }
+.menu-open .intro-arrival { visibility: hidden; }
+.intro-surface {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: calc(2.5 * var(--mark-height));
+  aspect-ratio: 1;
+  --plate-mask: radial-gradient(closest-side, #000 50%, transparent 98%),
+    linear-gradient(#000 67%, transparent min(75%, 70% + var(--mark-gap) - 9px));
+  mask-image: var(--plate-mask);
+  mask-composite: intersect;
+  transition: opacity 140ms linear;
+}
+:is([data-landing-intro="loading"], [data-landing-intro="assembling"]) .intro-surface:not([data-live]) { opacity: 0; }
+.intro-surface[data-live] { transition: none; }
+.intro-surface:has(.intro-arrival) { mask-image: none; }
+.intro-surface .intro-arrival {
+  position: absolute;
+  --outer: rgb(0 0 0 / var(--arrival-edge, 1));
+  mask-image: linear-gradient(var(--outer), var(--outer)), var(--plate-mask);
+  mask-size: 100% 100%, var(--square-size) var(--square-size), var(--square-size) var(--square-size);
+  mask-position: 0 0, var(--square-offset), var(--square-offset);
+  mask-repeat: no-repeat;
+  mask-composite: add, intersect, add;
+}
+.intro-surface:not([data-live])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/intro-plate.webp") center / cover no-repeat;
+}
+.intro-surface .plate-stage, .intro-surface canvas { display: block; width: 100%; height: 100%; }
+.intro-surface:not([data-live]) .plate-stage { visibility: hidden; }
+[data-landing-intro] .hero-copy h1 { animation: intro-type 850ms 320ms cubic-bezier(.22,.72,.24,1) both; }
+[data-landing-intro] .hero-copy p { animation: intro-type 850ms 500ms cubic-bezier(.22,.72,.24,1) both; }
+[data-landing-intro="loading"] .hero-copy :is(h1, p) { animation-play-state: paused; }
+:is([data-landing-intro="docking"], [data-landing-intro="handoff"]) .hero-photos {
+  opacity: 1;
+  transition: opacity 650ms 120ms ease-out;
+}
+:is([data-landing-intro="docking"], [data-landing-intro="handoff"]) .hero-copy :is(h1, p) {
+  translate: none;
+  transition: translate 640ms cubic-bezier(.58,0,.18,1);
+}
+[data-landing-intro="handoff"] .intro-plate {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+@keyframes intro-type {
+  from { opacity: 0; transform: translateY(.65em); clip-path: inset(0 0 100%); }
+  to { opacity: 1; transform: none; clip-path: inset(-8%); }
 }
 @media (max-width: 600px) {
-  .hero {
-    min-height: 620px;
-  }
-  .hero-copy {
-    padding-bottom: 9rem;
-  }
   .hero-scroll {
     bottom: 1.5rem;
   }
+}
+@media (max-height: 660px) {
+  [data-landing-intro] .hero { --mark-height: 27svh; --mark-gap: max(22px, 3svh); }
+  .hero-scroll { bottom: 1rem; }
+}
+@media (max-height: 490px) {
+  [data-landing-intro] .hero { --mark-height: 24svh; }
+  .hero-copy h1 { font-size: 1.75rem; margin-bottom: .65rem; }
+  .hero-copy p { font-size: 1rem; max-width: 32rem; }
+  .hero-scroll { bottom: .4rem; }
+  .hero-scroll-box { display: none; }
 }
 
 /* Scroll animation adapted from ArturCodeCraft:

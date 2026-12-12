@@ -1,19 +1,32 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
 
-type AtlasLocation = { view: 'map' | 'article'; slug: string };
+type AtlasLocation = { view: 'map' | 'article' | 'featured'; slug: string };
+type Reader = { view: 'featured' } | {
+  view: 'article';
+  initial?: CaseStudy;
+  restoreProject: (study: CaseStudy) => void;
+};
 
 function rememberMap(slug: string, path?: string) {
   history.replaceState({ ...history.state, dukaAtlas: { view: 'map', slug } }, '', path);
 }
 
-function pushArticle(slug: string, path: string) {
-  history.pushState({ dukaAtlas: { view: 'article', slug } }, '', path);
+// Let modified clicks and links without JavaScript keep their standalone case URL.
+export function articleTarget(event: MouseEvent) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-read-more]') : null;
+  if (!link) return;
+  const study = caseStudies.find(item => item.slug === link.dataset.readMore);
+  if (!study) return;
+  event.preventDefault();
+  return { link, study };
 }
 
 const homeTitle = "Duka Alfa Audio — Duka Alfa Audio design review";
 
-export function useArticleView(initial: CaseStudy | undefined, restoreProject: (study: CaseStudy) => void) {
+export function useArticleView(reader: Reader) {
+  const initial = reader.view === 'article' ? reader.initial : undefined;
   const [article, setArticle] = useState(initial);
   const [packing, setPacking] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
@@ -22,7 +35,7 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
   const wasReading = useRef(false);
   const afterPack = useRef<(() => void) | undefined>(undefined);
 
-  function returnToMap(next?: () => void) {
+  function closeArticle(next?: () => void) {
     if (!visibleArticle.current) { next?.(); return; }
     afterPack.current = next;
     setPacking(true);
@@ -40,14 +53,15 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
   const readLocation = useEffectEvent(() => {
     const location: AtlasLocation | undefined = history.state?.dukaAtlas;
     const study = caseStudies.find((item) => item.slug === location?.slug);
-    if (location?.view === 'article' && study) {
+    if (location?.view === reader.view && study) {
       afterPack.current = undefined;
       visibleArticle.current = study;
       setPacking(false);
-      restoreProject(study);
+      if (reader.view === 'article') reader.restoreProject(study);
       setArticle(study);
     } else {
-      returnToMap(study ? () => restoreProject(study) : undefined);
+      closeArticle(reader.view === 'article' && location?.view === 'map' && study
+        ? () => reader.restoreProject(study) : undefined);
     }
   });
 
@@ -56,7 +70,7 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
     if (initial && (history.state?.dukaAtlas?.view !== 'article' || history.state.dukaAtlas.slug !== initial.slug)) {
       const address = window.location.href;
       rememberMap(initial.slug, '/#workmap');
-      pushArticle(initial.slug, address);
+      history.pushState({ dukaAtlas: { view: 'article', slug: initial.slug } }, '', address);
     }
     // A fresh map always opens at the overview. Restore a remembered pin on
     // history navigation, when returning from an article within this session.
@@ -65,13 +79,14 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
   }, [initial]);
 
   useLayoutEffect(() => {
-    document.title = article ? `${article.title} — Duka Alfa Audio` : homeTitle;
     if (article) {
+      document.title = `${article.title} — Duka Alfa Audio`;
       wasReading.current = true;
       frame.current?.querySelector<HTMLElement>('.case-article__back')?.focus({ preventScroll: true });
     } else if (wasReading.current) {
+      document.title = homeTitle;
       wasReading.current = false;
-      const fallback = frame.current?.querySelector<HTMLElement>('.case-intel[data-open] .case-intel__read-more a')
+      const fallback = frame.current?.querySelector<HTMLElement>('.story-copy a[tabindex="0"], .case-intel[data-open] .case-intel__read-more a')
         ?? frame.current?.querySelector<HTMLElement>('canvas[tabindex]');
       const link = opener.current?.matches('.entry-read-more')
         ? frame.current?.closest('.work-atlas')?.querySelector<HTMLElement>('.entry-read-more') : opener.current;
@@ -87,16 +102,18 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
       requestAnimationFrame(() => frame.current?.querySelector<HTMLElement>('.case-article__back')?.focus({ preventScroll: true }));
       return;
     }
-    restoreProject(study);
-    opener.current = link;
+    if (reader.view === 'article') reader.restoreProject(study);
     visibleArticle.current = study;
     afterPack.current = undefined;
     setPacking(false);
+    const dukaAtlas = { view: reader.view, slug: study.slug };
     if (article) {
-      history.replaceState({ ...history.state, dukaAtlas: { view: 'article', slug: study.slug } }, '', link.href);
+      // Changing edition keeps the original banner or map link as the return point.
+      history.replaceState({ ...history.state, dukaAtlas }, '', link.href);
     } else {
-      rememberMap(study.slug);
-      pushArticle(study.slug, link.href);
+      opener.current = link;
+      if (reader.view === 'article') rememberMap(study.slug);
+      history.pushState({ dukaAtlas }, '', link.href);
     }
     setArticle(study);
   }
@@ -106,12 +123,12 @@ export function useArticleView(initial: CaseStudy | undefined, restoreProject: (
       rememberMap(study.slug, '/#workmap');
       opener.current = null;
     }
-    returnToMap(selectPin);
+    closeArticle(selectPin);
   }
 
   function clearOnExit() {
     const state = history.state;
-    if (state?.dukaAtlas) {
+    if (state?.dukaAtlas && state.dukaAtlas.view !== 'featured') {
       const { dukaAtlas, ...rest } = state;
       const path = dukaAtlas.view === 'article' ? '/' + window.location.hash : undefined;
       history.replaceState(rest, '', path);

@@ -7,6 +7,7 @@ import { whatsApp } from "../../data/site";
 import NavigationChladni from "#navigation-chladni";
 import { socialPaths } from "./social-paths";
 import NavbarLogoArt from "./NavbarLogoArt";
+import { menuFlight } from "./menu-particles";
 import { cancelMenuTransition, coverMenuDestination, visitMenuDestination } from "./menu-transition";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
@@ -20,11 +21,13 @@ const blankImage = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
 
 export default function Header({ home = false, pinned = false }: Props) {
   const { open, showArtwork, still, close, toggleMenu, reportArtwork,
-    stillImage, decodeStill, selectCheckedInLook, replaceArtwork, finishReveal } = useNavigationPresentation();
+    stillImage, decodeStill, selectCheckedInLook, replaceArtwork, captureArtwork } = useNavigationPresentation();
   const [hidden, setHidden] = useState(false);
   const [logoIntro, setLogoIntro] = useState(true);
   const [backing, setBacking] = useState<"transparent" | "menu" | "solid">(home ? "transparent" : "solid");
   const [closing, setClosing] = useState(false);
+  const departure = useRef<DOMRect>(null);
+  const flight = useRef<ReturnType<typeof menuFlight>>(null);
   const destination = useRef<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -33,17 +36,15 @@ export default function Header({ home = false, pinned = false }: Props) {
   const solid = backing === "solid" || (open && backing === "menu");
 
   useEffect(() => {
+    if (document.documentElement.dataset.landingIntro) {
+      setLogoIntro(false);
+      return;
+    }
     // Allow the SSR logo to hold from first paint even when hydration arrives late.
     const paint = performance.getEntriesByName("first-contentful-paint")[0];
     const elapsed = paint ? performance.now() - paint.startTime : 0;
-    let timer: number;
-    const afterDocking = () => { timer = window.setTimeout(() => setLogoIntro(false), 280); };
-    if (document.documentElement.dataset.landingIntro) document.addEventListener("duka:intro-complete", afterDocking);
-    else timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 900 - elapsed));
-    return () => {
-      document.removeEventListener("duka:intro-complete", afterDocking);
-      window.clearTimeout(timer);
-    };
+    const timer = window.setTimeout(() => setLogoIntro(false), Math.max(0, 900 - elapsed));
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -91,16 +92,23 @@ export default function Header({ home = false, pinned = false }: Props) {
   }, []);
 
   useLayoutEffect(() => {
-    if (!closing || !overlay.current) return;
-    let active = true;
-    // The overlay fades after the reverse stagger. Its own transition includes both.
-    const fade = overlay.current.getAnimations();
-    void Promise.allSettled(fade.map((animation) => animation.finished)).then(async () => {
-      if (!active) return;
-      if (destination.current) await coverMenuDestination();
-      if (!active) return;
+    const panel = overlay.current;
+    const header = root.current;
+    if (!open || !panel || !header) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    flight.current ??= menuFlight(header, panel, departure.current, () => captureArtwork(panel), closing);
+    departure.current = null;
+    void flight.current.play(!closing, signal).then(async () => {
+      if (signal.aborted) return;
+      if (closing && destination.current) await coverMenuDestination();
+      if (signal.aborted) return;
+      flight.current?.dispose();
+      flight.current = null;
+      if (!closing) return;
       const href = destination.current;
       destination.current = null;
+      if (href) document.dispatchEvent(new Event("duka:skip-intro"));
       // Unlock scrolling and remove inert before the browser follows a fragment.
       flushSync(() => {
         close();
@@ -108,8 +116,8 @@ export default function Header({ home = false, pinned = false }: Props) {
       });
       if (href) visitMenuDestination(href);
     });
-    return () => { active = false; };
-  }, [close, closing]);
+    return () => controller.abort();
+  }, [captureArtwork, close, closing, open]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -181,6 +189,7 @@ export default function Header({ home = false, pinned = false }: Props) {
       cancelMenuTransition();
       setClosing(false);
     } else {
+      departure.current = root.current?.querySelector(".brand-mark")?.getBoundingClientRect() ?? null;
       toggleMenu();
     }
   }
@@ -208,9 +217,13 @@ export default function Header({ home = false, pinned = false }: Props) {
             <span className="menu-stroke" />
           </span>
         </button>
-        <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro || open}>
+        <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro}>
           <span className="brand-art" aria-hidden="true">
-            <NavbarLogoArt part="mark" />
+            {home ? (
+              <svg className="brand-mark" viewBox="54 58 163 150" aria-hidden="true">
+                <use href="/identity/mark.svg#logo-mark" />
+              </svg>
+            ) : <NavbarLogoArt part="mark" />}
             <span className="brand-wipe">
               <NavbarLogoArt part="lettering" />
             </span>
@@ -230,6 +243,7 @@ export default function Header({ home = false, pinned = false }: Props) {
           </a>
         </div>
       </div>
+      {open && <div className="menu-dismiss" aria-hidden="true" onClick={() => beginClose()} />}
       <div
         id="site-navigation"
         ref={overlay}
@@ -237,9 +251,6 @@ export default function Header({ home = false, pinned = false }: Props) {
         style={{ "--last-order": navigation.length - 1 } as CSSProperties}
         inert={!expanded}
         aria-hidden={!expanded}
-        onTransitionEnd={(event) => {
-          if (expanded && event.target === event.currentTarget && event.propertyName === "opacity") finishReveal();
-        }}
       >
         <NavigationChladni open={open} showArtwork={showArtwork} dialog={root} reportArtwork={reportArtwork}
           selectCheckedInLook={selectCheckedInLook} replaceArtwork={replaceArtwork} />
@@ -250,11 +261,13 @@ export default function Header({ home = false, pinned = false }: Props) {
             <img ref={stillImage} onLoad={decodeStill} src={navigationStills.desktop ?? blankImage} alt="" />
           </picture>
         )}
-        {still && (
-          <div className={`navigation-artwork navigation-starting-frame ${showArtwork ? "is-fading" : ""}`} aria-hidden="true">
+        {still && !showArtwork && (
+          <div className="navigation-artwork navigation-starting-frame" aria-hidden="true">
             <img src={still} alt="" />
           </div>
         )}
+        <img className="menu-mark-mask" src="/identity/navbar/mark-92.png" alt="" hidden />
+        <canvas className="menu-particles" width="0" height="0" aria-hidden="true" />
         <nav className="navigation-scroll" aria-label="Main navigation">
           <div className="overlay-content">
             <div className="menu-links">

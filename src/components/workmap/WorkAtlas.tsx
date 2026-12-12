@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { ArrowRight, Globe2, List, Map as MapIcon, Minus, Plus } from 'lucide-react';
 import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
 import { workProjects, type WorkProject } from '../../data/workmap/work-projects';
 import { useWorkScroll, scrollPerProject } from './useWorkScroll';
 import type { MapRequest } from './CaseMap';
 import CaseArticle from './CaseArticle';
-import { useArticleView } from './useArticleView';
+import { articleTarget, useArticleView } from './useArticleView';
 import './work-atlas.css';
 
 const CaseMap = lazy(() => import('./CaseMap'));
@@ -61,6 +62,9 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const initial = studiesBySlug.get(initialArticleSlug ?? '');
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
   const [drawer, setDrawer] = useState(false);
+  const [locator, setLocator] = useState<boolean | undefined>(initial ? false : undefined);
+  const [roomForLocator, setRoomForLocator] = useState(false);
+  const showLocator = locator ?? roomForLocator;
   const [current, setCurrent] = useState(initial?.slug);
   const [pointed, setPointed] = useState<string>();
   const [pinPreview, setPinPreview] = useState<{ slugs: readonly string[]; reveal?: string }>();
@@ -71,6 +75,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const [mounted, setMounted] = useState(false);
   const scrollport = useRef<HTMLElement>(null);
   const drawerButton = useRef<HTMLButtonElement>(null);
+  const locatorButton = useRef<HTMLButtonElement>(null);
   const currentSlug = useRef(initial?.slug);
   const selectedSlug = useRef<string>(undefined);
   const intent = useRef(initial?.slug);
@@ -134,6 +139,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }, [expandEntry]);
 
   const mapSelection = useCallback((slug?: string) => {
+    if (slug) setLocator(false);
     selectedSlug.current = slug;
     if (slug) inspectedDuringVisit.current = true;
     if (intent.current && intent.current !== slug) return;
@@ -143,7 +149,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     if (slug) expandEntry(slug);
   }, [alignToRow, expandEntry, moveCursor]);
 
-  const { article, frame, packing, finishPacking, openArticle, revealMapForSelection, clearOnExit } = useArticleView(initial, (study) => {
+  function restoreProject(study: CaseStudy) {
     if (intent.current === study.slug && timer.current === undefined) return;
     if (!intent.current && selectedSlug.current === study.slug) return;
     cancelBrowse();
@@ -151,7 +157,34 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     moveCursor(study.slug);
     expandEntry(study.slug);
     setRequest({ kind: 'inspect', study });
-  });
+  }
+  const { article, frame, packing, finishPacking, openArticle, revealMapForSelection, clearOnExit } =
+    useArticleView({ view: 'article', initial, restoreProject });
+
+  // Keep the overview optional on short and intermediate frames where the
+  // inset could cover regional pins. Manual choices last until leaving Work.
+  useLayoutEffect(() => {
+    if (!frame.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const wide = height >= 380 && width >= Math.max(580, height * 1.35);
+      const tall = height >= Math.max(520, width * 1.5);
+      setRoomForLocator(wide || tall);
+    });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [frame]);
+
+  // A bookmark opens before the visitor has scrolled the index.
+  // Wait for native history restoration, including instant modal exits.
+  const reading = useRef(!!initial);
+  useLayoutEffect(() => {
+    const resume = reading.current && !article;
+    reading.current = !!article;
+    if (!resume) return;
+    const id = requestAnimationFrame(() => alignToRow(rowSlug(currentSlug.current)));
+    return () => cancelAnimationFrame(id);
+  }, [article, alignToRow]);
 
   function leaveWorkmap() {
     if (leaving.current) return;
@@ -184,17 +217,16 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     setPinPreview(undefined);
     setPointed(undefined);
     setDrawer(false);
+    setLocator(undefined);
     clearOnExit();
     scrollport.current?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     setRequest({ kind: 'overview' });
   }
 
   function readMore(event: MouseEvent<HTMLDivElement>) {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-read-more]') : null;
-    const study = studiesBySlug.get(link?.dataset.readMore ?? '');
-    if (!link || !study) return;
-    event.preventDefault();
+    const target = articleTarget(event);
+    if (!target) return;
+    const { link, study } = target;
     if (!article) alignToRow(rowSlug(study.slug));
     if (drawer) {
       setDrawer(false);
@@ -204,6 +236,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }
 
   function select(study: CaseStudy, delayed: boolean) {
+    setLocator(false);
     resumeWorkmap();
     window.clearTimeout(timer.current);
     intent.current = study.slug;
@@ -235,6 +268,21 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     alignToRow(study.slug);
     if (focus) scrollport.current?.querySelector<HTMLElement>(`[data-entry="${study.slug}"]`)?.focus({ preventScroll: true });
     if (study.slug !== currentSlug.current) select(study, true);
+  }
+
+  function nextProject() {
+    const order = bySlug.get(currentSlug.current ?? '')?.order ?? -1;
+    const next = visible.find((entry) => entry.order > order) ?? visible[0];
+    if (!next) return;
+    setDrawer(false);
+    alignToRow(next.study.slug);
+    select(next.study, false);
+  }
+
+  function zoom(delta: number) {
+    setDrawer(false);
+    mapInput();
+    setRequest({ kind: 'zoom', delta });
   }
 
   useLayoutEffect(() => {
@@ -319,6 +367,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }
 
   function mapInput() {
+    setLocator(false);
     resumeWorkmap();
     if (intent.current) {
       cancelBrowse();
@@ -331,15 +380,39 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
 
   return <div className="work-track" ref={track}>
     <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}
+      onKeyDown={(event) => {
+        if (showLocator && event.key === 'Escape') {
+          event.stopPropagation();
+          setLocator(false);
+          locatorButton.current?.focus({ preventScroll: true });
+        }
+      }}
       onPointerDownCapture={resumeWorkmap} onKeyDownCapture={resumeWorkmap}>
     <div className="section-heading work-hero">
-      <h2 id="work-index-title">Work</h2>
-      <button type="button" ref={drawerButton} className="hero-toggle" aria-labelledby="work-index-title"
-        aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
-          if (drawer && event.key === 'Escape') { cancelBrowse(); moveCursor(selectedSlug.current); closeDrawer(); }
-        }} onClick={() => { if (drawer) closeDrawer(); else setDrawer(true); }}>
-        <span className="branch-switch" aria-hidden="true" />
-      </button>
+      <div className="work-heading">
+        <h2 id="work-index-title">Work</h2>
+        <button type="button" ref={drawerButton} className="hero-toggle" aria-label={drawer ? 'Show project map' : 'Show project list'}
+          aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
+            if (drawer && event.key === 'Escape') { cancelBrowse(); moveCursor(selectedSlug.current); closeDrawer(); }
+          }} onClick={() => { setLocator(false); if (drawer) closeDrawer(); else setDrawer(true); }}>
+          {drawer ? <MapIcon size={20} aria-hidden /> : <List size={20} aria-hidden />}
+        </button>
+      </div>
+      <div className="work-controls" role="group" aria-label="Project map controls">
+        <button type="button" ref={locatorButton} aria-label="Europe overview" aria-expanded={showLocator}
+          aria-controls="work-europe" onClick={() => { setDrawer(false); setLocator(!showLocator); }}>
+          <Globe2 size={18} aria-hidden /><span>Europe</span>
+        </button>
+        <button type="button" aria-label="Zoom out" disabled={unavailable} onClick={() => zoom(-1)}>
+          <Minus size={20} aria-hidden />
+        </button>
+        <button type="button" aria-label="Zoom in" disabled={unavailable} onClick={() => zoom(1)}>
+          <Plus size={20} aria-hidden />
+        </button>
+        <button type="button" aria-label="Next project" disabled={!visible.length || unavailable} onClick={nextProject}>
+          <span>Next project</span><ArrowRight size={20} aria-hidden />
+        </button>
+      </div>
     </div>
 
     <aside id="work-index" className="work-index" data-hover-paused={!listHoverEnabled || undefined}
@@ -378,13 +451,22 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
       </nav>
     </aside>
 
-    <section className="work-map" aria-label={article ? 'Project article' : 'Project map'} onPointerDownCapture={article ? undefined : mapInput}
+    <section className="work-map" aria-label={article ? 'Project article' : 'Project map'} onPointerDownCapture={article ? undefined : (event) => {
+      if ((event.target as Element).closest('#work-europe')) return;
+      mapInput();
+    }}
       onWheelCapture={article ? undefined : (event) => {
         if (event.ctrlKey || event.metaKey) mapInput();
       }} onKeyDownCapture={article ? undefined : mapInput}>
       <div className="work-map__frame" ref={frame}>
         {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : request?.kind === 'preview' && pending ? request.study : undefined}
           onHoverChange={mapHover} onSelectionChange={mapSelection} onUnavailable={mapUnavailable} /></Suspense>}
+        <figure id="work-europe" className="work-locator" hidden={!showLocator}>
+          <img src="/workmap/geo/europe.svg" width="360" height="240" alt="Berlin and Switzerland, northwest of the Balkan project area." />
+          <figcaption aria-hidden="true">
+            <span>Berlin</span><span>Switzerland</span><span>Balkans</span>
+          </figcaption>
+        </figure>
         {article && <CaseArticle study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}
       </div>
     </section>

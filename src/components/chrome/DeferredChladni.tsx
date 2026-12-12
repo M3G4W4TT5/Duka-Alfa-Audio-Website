@@ -1,5 +1,7 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 
+export const LazySweepingPlate = lazy(() => import("./SweepingPlate"));
+
 export const LazyChladniPlayer = lazy(async () => {
   const { ChladniPlayer } = await import("@duka/chladni/player");
   return { default: ChladniPlayer };

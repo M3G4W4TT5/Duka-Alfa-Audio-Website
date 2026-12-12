@@ -9,8 +9,10 @@ const packageLock = resolve(siteRoot, 'package-lock.json');
 
 function chladniNavigation() {
   let workingSource;
+  let renderer;
   return {
     name: 'duka-chladni-navigation',
+    enforce: 'pre',
     config(_config, { command, mode }) {
       const dev = command === 'serve';
       const branch = process.env.CF_PAGES_BRANCH;
@@ -34,6 +36,11 @@ function chladniNavigation() {
         server = { fs: { allow: [siteRoot, source] } };
       }
 
+      // The intro needs live vibration control on the same grains. Resolve the
+      // plate engine alongside the player in both pinned and source modes.
+      alias['#chladni-plate'] = resolve(workingSource || resolve(siteRoot, 'node_modules/@duka/chladni'), 'src/plate');
+      renderer = resolve(alias['#chladni-plate'], 'render.ts').replaceAll('\\', '/');
+
       return {
         define: {
           // The source workspace may contain unreleased renderer changes.
@@ -46,6 +53,18 @@ function chladniNavigation() {
         optimizeDeps: { include: ['react-dom/client'], exclude: ['@duka/chladni'] },
         server,
       };
+    },
+    transform(source, id) {
+      if (id.split('?')[0].replaceAll('\\', '/') !== renderer) return;
+      // The intro and menu customise grain motion before Three compiles
+      // the pinned player's private surface and shadow meshes.
+      const anchor = 'const floor = new THREE.Mesh(this.plateGeometry, this.stageMaterial);';
+      if (!source.includes(anchor) || !source.includes('vec3 grainOrigin() {')) {
+        this.error('Review the grain motion hook for this Chladni renderer.');
+      }
+      return source.replace(anchor, `
+        canvas.dukaGrains?.(this.facets, this.spheres, this.cameraCentre, this.cameraHalf, THREE.InstancedBufferAttribute);
+        ${anchor}`);
     },
     configureServer(server) {
       if (workingSource) server.watcher.add(resolve(workingSource, 'src'));

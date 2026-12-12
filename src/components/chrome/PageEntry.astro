@@ -11,6 +11,7 @@ import "./page-entry.css";
       if (next === location.href) root.dataset.menuTransition = "arriving";
     } catch { /* Storage is optional for normal navigation. */ }
     if (!root.dataset.menuTransition && location.pathname === "/" && !location.hash &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
         performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
       root.dataset.landingIntro = "loading";
     }
@@ -18,10 +19,7 @@ import "./page-entry.css";
     if (root.dataset.landingIntro || root.dataset.menuTransition) {
       setTimeout(() => {
         if (root.dataset.menuTransition === "arriving") delete root.dataset.menuTransition;
-        if (root.dataset.landingIntro) {
-          delete root.dataset.landingIntro;
-          document.dispatchEvent(new Event("duka:intro-complete"));
-        }
+        if (root.dataset.landingIntro === "loading") delete root.dataset.landingIntro;
       }, 7000);
     }
   })();

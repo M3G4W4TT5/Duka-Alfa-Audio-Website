@@ -308,7 +308,8 @@ function CityEdge({ edge, tint, highlighted, onChoose }: {
   );
 }
 
-export type MapRequest = { kind: 'overview' } | { kind: 'resume' } | { kind: 'preview' | 'inspect'; study: CaseStudy };
+export type MapRequest = { kind: 'overview' } | { kind: 'resume' } | { kind: 'zoom'; delta: number }
+  | { kind: 'preview' | 'inspect'; study: CaseStudy };
 
 interface CaseMapProps {
   cases?: readonly CaseStudy[];
@@ -386,10 +387,7 @@ export default function CaseMap({
     setFocus(undefined);
     setCredits(false);
     map?.setMinZoom(MIN_ZOOM);
-    if (map) {
-      enableNavigation(map);
-      if (!map.cooperativeGestures.isEnabled() && !map.dragPan.isActive()) map.cooperativeGestures.enable();
-    }
+    if (map) enableNavigation(map);
     refreshPins.current?.();
   }
 
@@ -532,6 +530,14 @@ export default function CaseMap({
       if (command.kind === 'preview') return;
     }
     if (command.kind === 'resume') return;
+    if (command.kind === 'zoom') {
+      if (journeyRef.current) closeInspection();
+      map.stop();
+      map.zoomTo(clamp(map.getZoom() + command.delta, map.getMinZoom(), map.getMaxZoom()), {
+        duration: reducedMotion() ? 0 : 280,
+      });
+      return;
+    }
     if (command.kind === 'overview') {
       closeInspection();
       map.stop();
@@ -779,10 +785,8 @@ export default function CaseMap({
       if (journey.arrived && !moving && !map.isMoving()) {
         journeyRef.current = undefined;
         map.setMinZoom(minimumZoomAt(map, LngLat.convert(study.coordinates)));
-        // Inspection keeps the wheel and pinch zoom locked. A drag dismisses the details.
-        map.dragPan.enable();
-        map.keyboard.enable();
-        if (map.cooperativeGestures.isEnabled()) map.cooperativeGestures.disable();
+        // Keep cooperative gestures active so one finger can still browse the page.
+        enableNavigation(map);
         if (!isCentered(map, study)) map.jumpTo({ center: study.coordinates });
         schedule();
       }
@@ -812,9 +816,6 @@ export default function CaseMap({
     map.on('drag', (event) => {
       const input = event.originalEvent;
       if (input && (inspection.current || !('touches' in input) || input.touches.length === 1)) pan();
-    });
-    map.on('dragend', () => {
-      if (!inspection.current && !map.cooperativeGestures.isEnabled()) map.cooperativeGestures.enable();
     });
     map.on('move', schedule);
     map.on('render', paintGrid);
@@ -865,17 +866,12 @@ export default function CaseMap({
       if (event.target instanceof Element && event.target.closest('.map-credits, .case-focus-title, .case-intel a')) return;
       closeInspection();
     };
-    // Ordinary wheel input scrolls the page through the index. Over open details it
-    // must move neither the page nor the camera, including modified trackpad wheels.
+    // Keep an entire two-finger scroll on the page, even if a pin opens during
+    // trackpad inertia. Pinch or an explicit modifier still reaches MapLibre.
     const routeWheel = (event: WheelEvent) => {
-      if (inspection.current) {
-        event.preventDefault();
-        event.stopPropagation();
-      } else if (!event.ctrlKey && !event.metaKey) {
-        event.stopPropagation();
-      }
+      if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
     };
-    root.addEventListener('wheel', routeWheel, { capture: true, passive: false });
+    root.addEventListener('wheel', routeWheel, { capture: true, passive: true });
     const surface = map.getCanvasContainer();
     surface.addEventListener('pointerdown', takeOverFlight, true);
     map.on('click', (event) => {

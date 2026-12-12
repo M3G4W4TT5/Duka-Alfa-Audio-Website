@@ -1,4 +1,16 @@
+@font-face {
+  font-family: "History Display";
+  src: local("FK Screamer"), local("Impact"), local("Haettenschweiler");
+  font-weight: 900;
+  font-display: swap;
+}
+
 .history {
+  --display: "History Display", var(--font-body);
+  --reveal-title-duration: 1s;
+  --reveal-body-duration: 1s;
+  --reveal-title-stagger: 62.5ms;
+  --reveal-body-stagger: 62.5ms;
   --inset: clamp(1rem, 4.4vw, 4rem);
   --space: clamp(4rem, 11vw, 9rem);
   --reveal-ease: cubic-bezier(.625, .05, 0, 1);
@@ -39,8 +51,8 @@
   container-type: inline-size;
   position: relative;
   margin: 0;
-  font-family: "FK Grotesk", var(--font-body);
-  font-weight: 700;
+  font-family: var(--display);
+  font-weight: 900;
   letter-spacing: 0;
   order: 1;
 }
@@ -48,21 +60,14 @@
 .history-year-mask {
   display: flex;
   overflow: clip;
-  width: min(100%, 1.44em);
-  font-size: min(61cqw, 24rem);
+  width: max-content;
+  font-size: min(36cqw, 31svh, 18rem);
   font-variant-numeric: lining-nums tabular-nums;
-  line-height: .85;
+  line-height: 1.02;
 }
 
 .history-year-slot {
   display: flex;
-  justify-content: center;
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.history-digit {
-  transform: scaleX(.53);
 }
 
 .history-title,
@@ -70,24 +75,29 @@
   position: relative;
 }
 
-.history-copy,
-.history-note {
-  overflow-x: clip;
+.history[data-motion] :is(.history-copy, .history-note > *) {
+  translate: 0 var(--drift);
+}
+.history[data-motion] .history-year {
+  translate: 0 calc(-1.5 * var(--drift));
+}
+.history[data-horizontal][data-motion] :is(.history-copy, .history-note > *) {
+  translate: var(--drift) 0;
+}
+.history[data-horizontal][data-motion] .history-year {
+  translate: calc(-1.5 * var(--drift)) 0;
 }
 
 .history-title {
-  /* Measure lines at their natural width before condensing the FK capitals. */
-  --title-scale: .62;
-  width: calc(100% / var(--title-scale));
   margin: 0;
-  font-size: 2.875rem;
-  line-height: .94;
-  font-weight: 500;
-  letter-spacing: .075em;
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.25vw, 3.25rem);
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: .012em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   text-transform: uppercase;
-  transform: scaleX(var(--title-scale));
-  transform-origin: left top;
 }
 
 .history-body {
@@ -156,7 +166,7 @@
 }
 
 .history[data-motion] [data-shown] .history-year-slot {
-  transition: transform .8s var(--reveal-ease) calc(var(--order) * 50ms);
+  transition: transform var(--reveal-title-duration) var(--reveal-ease) calc(var(--order) * var(--reveal-title-stagger));
 }
 
 .history[data-motion] .history-photo:not(.history-photo--full) .history-photo-mask {
@@ -297,7 +307,7 @@ body:has(.history[data-horizontal]) .site-header.is-solid:not(.has-open-navigati
     --bottom: clamp(1rem, calc(60svh - 21rem), 6.5rem);
   }
   .history[data-horizontal] .history-year-mask {
-    font-size: min(61cqw, 41svh, 17.5rem);
+    font-size: min(36cqw, 29svh, 14rem);
   }
   .history[data-horizontal] .history-body {
     margin-top: 1.25rem;

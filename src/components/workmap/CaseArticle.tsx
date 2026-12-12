@@ -56,19 +56,30 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
   </figure>;
 }
 
-export default function CaseArticle({ study, editions, packing, onPacked }: { study: CaseStudy; editions?: readonly CaseStudy[]; packing: boolean; onPacked: () => void }) {
+export default function CaseArticle({ study, editions, packing, onPacked, featured = false }: {
+  study: CaseStudy;
+  editions?: readonly CaseStudy[];
+  packing: boolean;
+  onPacked: () => void;
+  featured?: boolean;
+}) {
   const root = useRef<HTMLDialogElement>(null);
   const scrollport = useRef<HTMLDivElement>(null);
+  const returnY = useRef(0);
   const packed = useEffectEvent(onPacked);
+
+  function restoreScroll() {
+    window.scrollTo({ top: returnY.current, behavior: 'instant' });
+  }
 
   useLayoutEffect(() => {
     const dialog = root.current;
     if (!dialog) return;
-    const returnY = window.scrollY;
+    returnY.current = window.scrollY;
     dialog.showModal();
     return () => {
       dialog.close();
-      window.scrollTo({ top: returnY, behavior: 'instant' });
+      restoreScroll();
     };
   }, []);
 
@@ -78,50 +89,61 @@ export default function CaseArticle({ study, editions, packing, onPacked }: { st
 
   useLayoutEffect(() => {
     const dialog = root.current;
-    const map = dialog?.parentElement;
-    if (!dialog || !map) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const host = dialog?.parentElement;
+    if (!dialog || !host) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // History can reapply an earlier hash after popstate. Restore the slide
+    // before the next paint, even if there's no closing animation.
+    const frame = packing && featured ? requestAnimationFrame(() => {
+      restoreScroll();
+      if (reduced) packed();
+    }) : 0;
+    if (reduced) {
+      if (frame) return () => cancelAnimationFrame(frame);
       if (packing) packed();
       return;
     }
-    // Reveal the article from the actual map rectangle, including on phones and after resize.
-    const source = map.getBoundingClientRect();
+    // Clip to the visible part of the opening slide or map, including after resize.
+    const source = host.getBoundingClientRect();
     const panel = dialog.getBoundingClientRect();
-    const fromMap = `inset(${Math.max(0, source.top - panel.top)}px ${Math.max(0, panel.right - source.right)}px ${Math.max(0, panel.bottom - source.bottom)}px ${Math.max(0, source.left - panel.left)}px)`;
-    const mapFrame = { clipPath: fromMap, opacity: 0.12 };
-    const fullFrame = { clipPath: 'inset(0px)', opacity: 1 };
-    const frames = packing ? [fullFrame, mapFrame] : [mapFrame, fullFrame];
+    const clipPath = `inset(${Math.max(0, source.top - panel.top)}px ${Math.max(0, panel.right - source.right)}px ${Math.max(0, panel.bottom - source.bottom)}px ${Math.max(0, source.left - panel.left)}px)`;
+    const start = { clipPath, opacity: 0.12, transform: featured ? 'scale(.94)' : 'none' };
+    const fullFrame = { clipPath: 'inset(0px)', opacity: 1, transform: 'none' };
+    const frames = packing ? [fullFrame, start] : [start, fullFrame];
     const animation = dialog.animate(frames, { duration: packing ? 260 : 480, easing: 'cubic-bezier(.22,.72,.24,1)', fill: 'both' });
     if (packing) animation.onfinish = () => packed();
-    return () => animation.cancel();
-  }, [packing]);
+    return () => {
+      cancelAnimationFrame(frame);
+      animation.cancel();
+    };
+  }, [packing, featured]);
 
   return <dialog className="case-reader" ref={root} aria-labelledby="case-article-title" data-packing={packing || undefined}
     onCancel={(event) => { event.preventDefault(); if (!packing) history.back(); }}>
     <article className="case-article" aria-labelledby="case-article-title" inert={packing}>
-      <a className="case-article__back" href="/#workmap" aria-label="Close article and return to Work" onClick={(event) => {
+      <a className="case-article__back" href={featured ? "/#featured" : "/#workmap"}
+        aria-label={featured ? "Close article and return to featured projects" : "Close article and return to Work"} onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
         history.back();
       }}><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><path d="m4 4 20 20m0-20L4 24" /></svg></a>
       <div className="case-article__scroll" ref={scrollport}><div className="case-article__content">
-        <header>
-          <h2 id="case-article-title">{study.title}</h2>
-          {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
-            {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
-              aria-current={item.slug === study.slug ? 'page' : undefined}>{item.edition?.label ?? item.edition?.year}</a>)}
-          </nav>}
-          <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-        </header>
-        <ArticleGallery key={study.slug} study={study} />
+        <div className="case-article__visual">
+          <header>
+            <h2 id="case-article-title">{study.title}</h2>
+            {editions && editions.length > 1 && <nav className="case-editions" aria-label="Event editions">
+              {editions.map((item) => <a key={item.slug} href={`/cases/${item.slug}/`} data-read-more={item.slug}
+                aria-current={item.slug === study.slug ? 'page' : undefined}>{item.edition?.label ?? item.edition?.year}</a>)}
+            </nav>}
+            <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+          </header>
+          <ArticleGallery key={study.slug} study={study} />
+        </div>
         <div className="case-article__details">
           <p className="summary">{study.summary}</p>
-          <h3>Services</h3>
-          <p>{study.services ?? 'Project service description goes here.'}</p>
-          <h3>Equipment</h3>
-          {study.equipment
-            ? <ul>{study.equipment.map((item) => <li key={item}>{item}</li>)}</ul>
-            : <p>Project equipment list goes here.</p>}
+          {study.services && <><h3>Services</h3><p>{study.services}</p></>}
+          {study.equipment && <><h3>Equipment</h3>
+            <ul>{study.equipment.map((item) => <li key={item}>{item}</li>)}</ul></>}
         </div>
       </div></div>
     </article>

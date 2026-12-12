@@ -16,9 +16,9 @@ Use locally hosted fonts from `public/fonts/`. FK Grotesk Neue is the site’s d
 | --- | --- | --- |
 | H1 | FK Grotesk Neue Black | 900 |
 | H2 | FK Grotesk Neue Bold | 700 |
-| About Us timeline years | FK Grotesk Bold | 700 |
+| About Us timeline years | Local FK Screamer or Impact, with FK Grotesk Neue Black as fallback | 900 |
 | H3 | FK Grotesk Neue Medium | 500 |
-| About Us story titles | FK Grotesk Neue Medium, condensed uppercase with open tracking | 500 |
+| About Us story titles | Same display face as the years, uppercase at its natural width | 900 |
 | Body text and paragraphs | FK Grotesk Neue Regular | 400 |
 | About Us story paragraphs | FK Grotesk Neue Light | 300 |
 | Button text, including links styled as buttons | FK Grotesk Neue Light | 300 |
@@ -40,6 +40,8 @@ Use [Lucide React](https://lucide.dev/guide/react) (`lucide-react`) for interfac
 | Previous/next and equipment disclosures | `ChevronLeft`, `ChevronRight` |
 | Menu toggle | Two animated horizontal strokes |
 | Homepage scroll cue | `ChevronDown` |
+| Featured projects | `ArrowLeft`, `ArrowRight` |
+| Work map | `Globe2`, `Minus`, `Plus`, `ArrowRight`, `List`, `Map` |
 
 Use consistent outline strokes and inherit text colour through `currentColor`, including hover states. The standard size is 20 CSS pixels; adjust only where the control needs it. Do not add an icon to every link or contact detail. Brand logos, wordmarks and the favicon remain identity assets. The explicitly requested footer WhatsApp, Facebook and Instagram marks use Simple Icons brand SVGs; Lucide remains the source for interface icons. Carousel dots remain state indicators.
 
@@ -49,11 +51,13 @@ Use named imports. Render icons statically in Astro presentation components; use
 
 ### Header and navigation
 
-Use a two-stroke menu button on the left and a phone link to the landing contact section on the right. Place a white WhatsApp mark below the phone link, using the same icon and destination as the footer. On hover or keyboard focus, move the phone up and unfold WhatsApp down by the same distance, keeping their midpoint on the original phone centre. Keep both links available on touchscreens. Centre the compact Duka lockup between the controls and match the visible height of the mark to the full lettering and tagline. At navbar size, use density-specific renders from the master vector. Keep all five bands distinct and strengthen the fine lettering for small displays. Hold the full lockup for 900ms on arrival, then move the mark to the centre as the lettering slides under its right edge. Keep the artwork and clipping window at fixed dimensions throughout the fold and animate their positions with transforms. Finish the fold within two seconds. Hover or keyboard focus unfolds the logo. Opening the menu holds it open until the menu closes. On button hover, retract each stroke to the right and redraw it from the left, starting with the top stroke. An open menu uses a close glyph.
+Use a two-stroke menu button on the left and a phone link to the landing contact section on the right. Place a white WhatsApp mark below the phone link, using the same icon and destination as the footer. On hover or keyboard focus, move the phone up and unfold WhatsApp down by the same distance, keeping their midpoint on the original phone centre. Keep both links available on touchscreens. Centre the compact Duka lockup between the controls and match the visible height of the mark to the full lettering and tagline. On the homepage use the Duka mark SVG for the particle handoff. Use density-specific renders from the master vector for the lettering and for the mark on interior pages. Keep all five bands distinct and strengthen the fine lettering for small displays. On arrivals without the particle intro, hold the full lockup for 900ms, then move the mark to the centre as the lettering slides under its right edge. Keep the artwork and clipping window at fixed dimensions throughout the fold and animate their positions with transforms. Finish the fold within two seconds. Hover or keyboard focus unfolds the logo. On button hover, retract each stroke to the right and redraw it from the left, starting with the top stroke. An open menu uses a close glyph.
 
-Use a flat list in the overlay. About opens the history page. Services, Work, Equipment, Partners and Contact open sections of the landing page. Reveal each label down through its mask in reading order. Start the note 300ms into the last link’s entrance, as the list becomes readable, using the history title's upward reveal for the eyebrow and the history paragraph's line fade for the body. Close the menu by wiping the links up through their masks in reverse order, then fading out the overlay. When following a menu link, close onto a blurred backdrop, position the destination under cover and quickly clear the blur. Direct landing-page visits briefly show the Duka mark over the blurred hero while the first photograph, fonts and navigation artwork prepare. Pulse its five bands outwards, then move the mark onto the navbar before the lettering folds. Reveal the hero copy and scroll cue once the mark docks and the blur has cleared. Deep links open directly.
+On menu open, dissolve the navbar D in place. Over one second, move each grain directly from its place in the mark to its moving position on the live Chladni plate. Light the grains and cast their shadows from the start of the flight. Keep the DUKA ALFA AUDIO lettering and tagline centred in the header. Only closing assembles a larger D in the middle of the dropdown, then lifts it back to the navbar over 820ms. Reverse in place on a second toggle. If the homepage intro is still running, conceal its large mark while the menu is open and resume it on dismissal. Reduced motion swaps the mark and lettering immediately.
 
-Show the Chladni sand pattern behind the whole open menu, including the transparent header bar. Compose the desktop pattern to the right of the links and use a dedicated portrait crop for narrow screens. Prepare the first frame while the menu is closed and pause the simulation after preparation. Reveal the menu with the live pattern or a matching still. When the live pattern is ready, draw the same crop behind the still before fading it out. Use solid black for reduced motion and when neither artwork presentation is available. Keep the links and header legible as menu content scrolls. Mouse and pen movement can light the live pattern.
+Drop the menu over the top 52% of the viewport, leaving the page visible beneath it. Use smaller labels in two columns and allow scrolling within the menu in short windows. About opens the history page. Services, Work, Equipment, Partners and Contact open sections of the landing page. Reveal labels in reading order and reverse the stagger on close. Keep the note on larger screens. Escape, the toggle and a click on the visible page close the menu. Following a menu link covers the destination briefly while the page moves into place.
+
+Show the Chladni sand pattern behind the whole open menu, including the transparent header bar. Compose the desktop pattern to the right of the links and use a dedicated portrait crop for narrow screens. Prepare the first frame while the menu is closed. If the player is still starting on the first click, let the panel open while the mark waits briefly for the live grains. Keep mouse and pen lighting responsive throughout opening and closing. Use a matching still when the live plate is unavailable. Use solid black for reduced motion and when neither artwork presentation is available. Keep the links and header legible as menu content scrolls.
 
 Keep the header visible through the homepage hero. At the top of the hero the header stays transparent as the menu opens. The black backing returns when the menu opens after scrolling away from the top or when the page scrolls past 60px. Beyond the hero, downward scrolling hides the entire header and upward scrolling reveals it. On supporting pages, use the same directional scroll behaviour. Visible keyboard focus keeps the header controls accessible.
 
@@ -63,23 +67,41 @@ On the landing page, place the contact section and the footer credits together b
 
 ### Clickable cards
 
-Service cards are whole-card links to their detail pages. Retain the subtle image zoom and keyboard outline. Offset the white 2.5px edge 5px outside the card, with a 0.6-second diagonal gradient reveal on hover or visible keyboard focus.
+Use the whole service card as a button. Keep the full image width, the 24px text inset and the slight photo zoom. Sweep the Partners white fill behind the image and copy on hover or keyboard focus. Invert the text along the moving edge. Reserve the outline for keyboard focus.
+
+Use the same 520ms opening and closing motion as Partners for a larger service dialog. Move the photograph and white surface from their tile positions, then reveal the heading, summary and Discuss your project link. Place the photo on the left on wide screens and above the copy on phones. Include Bespoke Home Audio within Installations. Escape, the backdrop and the close button return focus to the same tile. Discuss your project closes the dialog and moves to Contact. Skip the transition for reduced motion.
 
 ## Page patterns
 
 ### Homepage
 
-Order the landing page as hero, About us, four primary service cards, Work, equipment, partners and the combined contact/footer. Use About us and READ MORE for the company introduction linking to the history. Omit the service subtitle. Installations links onward to Bespoke Home Audio. Apply history-style masked titles, line fades and image reveals as content enters view. Use the site's background colour or transparency behind photos and logos before and during their reveal. Within Equipment, animate only the section title on scroll. Footer text and controls stay static during the scroll reveal. Behind them, use the navigation menu's pointer-lit Chladni simulation and a dark overlay for legibility. Pause it when covered or offscreen and use a solid dark background for reduced motion.
+Order the landing page as particle intro and hero, About us, five full-screen project banners, four primary service cards, Work, equipment, partners and the combined contact/footer. The banners share one viewport. Swipe, drag or use the arrows to browse them. Use About us and READ MORE for the company introduction linking to the history. Omit the service subtitle. Apply masked titles, line fades and image reveals as content enters view. Within Equipment, animate only the section title on scroll. Footer text and controls stay static during the scroll reveal. Behind them, use the navigation menu's pointer-lit Chladni simulation and a dark overlay for legibility. Pause it when covered or offscreen and use a solid dark background for reduced motion.
+
+When the About link enters view, let it fade in, draw its usual hover underline, hold it for one second and retract it. Keep the underline visible while the link has pointer hover or keyboard focus. Skip the automatic cue for reduced motion.
+
+Open a featured project's article over its banner. Keep the selected slide and scroll position when the visitor closes it with the X, Escape or browser Back, including after browsing photos or editions. Return focus to the banner's Read more link. Opening a standalone case URL still starts the reader in Work.
 
 ### Hero
 
-Use a full-screen image carousel with a stationary central heading and message. Advance every three seconds by default, with optional per-slide timing. Omit previous/next controls, playback controls and the image counter. Preserve keyboard-focus and document-visibility pauses and honour reduced motion. Use a centred SCROLL cue with an animated Lucide down icon; it fades out after the first downward scroll and stays hidden until a new page load. Use only selected hero photographs; video behaviour requires a separate agreed specification.
+Open a direct homepage visit with grains flying in from all four edges. Light the grains and cast their shadows from the first frame. Let the pointer move the light throughout the arrival and hold. Assemble the D in about 0.75s as the headline and message appear. Keep the navbar logo hidden and leave the menu and contact controls available. Hold the assembled D for at least 550ms, then give the same grains a short burst of vibration. Vertical pointer position tunes the frequency continuously from 2,074 Hz at the bottom to 2,680 Hz at the top. Pause the settled plate when idle.
+
+A single downward scroll, upward swipe, keyboard advance or click on SCROLL starts the full transition. Ignore further scroll input during the return. Stop the shaker and draw the grains back to their own positions in the D. Once formed, move and shrink the mark to the measured navbar position over 640ms as the photo fades in. Dissolve the particles into the matching white SVG over 200ms. Keep the document at the top until the handoff is complete. An early scroll finishes the assembly and takes the intact mark straight to the navbar. Escape skips the sequence. Deep links, history returns and reduced motion bypass it.
+
+Tune the menu plate directly from the mouse or pen height across the entire viewport, including the visible page below the dropdown. Map the top to 2,680 Hz and the bottom to 1,535 Hz. Use the opening click as the first sample. Hold the frequency when the pointer is still or travels horizontally, while letting the light follow both axes. Pause once the mark returns to the navbar. Leave touch gestures available for navigation and scrolling.
+
+For the footer, show 25% more of the Chladni plate along each axis than the saved menu crop. Shift the pattern left by 2% of the wider frame and keep its vertical position. Apply this framing to the desktop and mobile views.
+
+The footer automatically sweeps through seven Chladni patterns from 1,535 to 2,680 Hz and back. Allow 1.1s per interval, or 13.2s for the round trip. Keep the lights responsive to the pointer. Pause the sweep while the footer is hidden or inactive and resume at its last frequency.
+
+Centre the headline and message over the full-screen photographs with line heights of 0.969 and 1.275. Advance every three seconds by default, with optional per-slide timing. Preserve keyboard-focus and document-visibility pauses and honour reduced motion. The SCROLL cue fades out on the first downward page movement.
 
 ### Work
 
-Pair the experiment’s project index with its interactive map on the shared site background. Align both edges with the other sections and use the site's shared section-heading typography and spacing for the Work title. Keep the desktop index compact. Show the Work title without a project count. Centre the pinned section vertically while page scrolling advances through the visible projects, then release it at the end of the list. Leaving the pinned section starts a one-second grace period, then clears the selection and eases the map back to its overview over 850 ms. Scrolling back cancels the wait or stops the return at the current camera position. Before the first pin opens, scrolling follows each project with a short regional pan. A pin already near the centre takes the highlight while the camera stays still. Holding a row for 500ms starts its detail zoom. While pin details are open, wheel input over the map holds the current view. Dragging pans the map and closes the details. Scrolling over the index continues browsing. Group recurring event editions in one row with their documented year range and link to each edition in its article. The opening view places Prishtina above and right of centre and includes the Adriatic coastal projects. Selecting a project reveals its location and opens its photo article through Read more. On phones the Work heading toggles the project index.
+Pair a compact project index with the interactive map. Keep the Work title aligned with the other sections. The section stays pinned while page scrolling advances through visible projects, then releases at the end. Use the same native wheel or trackpad scroll over the map and index even when details are open. Zoom with the minus and plus buttons, a modified wheel gesture or a pinch. Next project advances through expanded groups and wraps to the first visible project. On phones the Work heading toggles the index.
 
-Expand the Workmap reader from the map frame to the combined width of the work list and map. Keep the red close X in the panel’s top-right corner. On wider screens, place the title, tags and black photo gallery in the left column. Align the medium-weight, body-sized description with the top of the gallery in the right column. Follow it with a short Services paragraph and a scannable Equipment list under small monospace headings. Keep both specific to the selected edition. On narrow screens, stack these details below the thumbnails. Click or tap the left half of the main photo to go back and the right half to advance. The left and right arrow keys also browse throughout the reader.
+Keep the Balkan overview framed on Kosovo and the Adriatic coast. Show Berlin and Switzerland in a separate Europe inset. Offer it through the globe button on compact maps and show it by default where it fits clear of the pins. Close the inset when exploring the regional map. These locations have no associated articles yet. Leaving Work starts a one-second grace period, then clears the selection and eases the map back over 850ms. Before the first pin opens, follow each project with a short regional pan. Keep the camera still for nearby pins. Holding a row for 500ms starts its detail zoom. Dragging pans the map and closes the details. Group recurring editions in one row with their documented year range and link to each edition in its article.
+
+Expand the reader from the map frame to the combined width of the work list and map. Keep the red close X in the panel’s top-right corner. On wider screens, fill the entire left half with the photograph. Overlay the title, editions and tags at the top and the thumbnails at the bottom. Keep the description, available services and equipment on the right. On narrow screens, stack the details below a full-width photograph. Click or tap the left half of the main photo to go back and the right half to advance. The left and right arrow keys also browse throughout the reader.
 
 Story detail pages omit the Project Stories eyebrow. Use a shared case-article template for context, confirmed contribution, gallery, relevant facts and enquiry. Omit unsupported or absent content rather than filling it with invented details.
 
@@ -93,7 +115,7 @@ When switching categories, finish closing the previous group before opening the 
 
 ### Supporting pages
 
-Keep individual service and story pages, the company history, Privacy Notice and Legal Information. Previously published section and partner URLs redirect to the relevant landing section. Service detail pages start with the service title.
+Keep individual story pages, the company history, Privacy Notice and Legal Information. Previously published section, service and partner URLs redirect to the relevant landing section.
 
 On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form. Convey the enquiry form's unavailable state with disabled controls.
 
@@ -103,7 +125,7 @@ The About Us page opens directly on the 2008–2026 company history. Lay it out 
 
 The About header uses the shared phone icon linking to Contact. Overlay a minimal Return to home link on the final photograph of the current timeline. Place the original sign-off beneath the founder’s note and begin its 1.44-second handwriting reveal 120ms before the final line finishes fading. Omit the footer and inline contact links on this page.
 
-Stagger the year digits and headline lines upwards through masks. Fade in the body copy line by line. Reveal inset photographs from the lower edge or corner and let the image travel slightly inside its frame on the reading axis. Keep the timeline in a single expanded view. Reduced motion shows the complete text and images immediately.
+Stagger the year digits and headline lines upwards through masks. Fade in the body copy line by line. Use 1s transitions with a 62.5ms stagger for text. Pan photographs within their frames and move years and copy at different speeds along the reading axis. Keep the timeline in a single expanded view. Reduced motion shows the complete text and images immediately.
 
 Use the shared layout on supporting pages. Keep enquiry actions clear. Forms expose their actual availability and validation state.
 
@@ -113,4 +135,4 @@ Use one responsive layout across narrow, intermediate and wide screens. Check re
 
 Support keyboard navigation, visible focus, labelled controls, logical heading order and touch interaction. Navigation restores focus and prevents interaction with obscured content while open.
 
-Use ordinary scrolling and short fades. Honour reduced motion. Keep the landing loader tied to asset readiness, with a bounded fallback. Avoid autoplay sound, heavy parallax, pinned zoom sequences and motion-dependent access to content.
+Use ordinary scrolling and short fades. Honour reduced motion. Use the captured particle mark for the handoff when the live plate is unavailable. Release the page if the intro fails to initialise. Avoid autoplay sound, heavy parallax and motion-dependent access to content.

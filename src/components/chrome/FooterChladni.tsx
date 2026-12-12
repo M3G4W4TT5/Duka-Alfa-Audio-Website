@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChladniPlayerHandle } from "@duka/chladni/player";
-import preset from "../../data/navigation.chladni.json";
-import { DeferredChladni, LazyChladniPlayer } from "./DeferredChladni";
+import { DeferredChladni, LazySweepingPlate } from "./DeferredChladni";
 import { useChladniPointer } from "./useChladniPointer";
-import { navigationStills } from "./useNavigationPresentation";
+import { footerStills } from "./useNavigationPresentation";
 
 export default function FooterChladni() {
   const background = useRef<HTMLDivElement>(null);
@@ -50,12 +49,12 @@ export default function FooterChladni() {
 
   return (
     <div ref={background} className="footer-artwork" aria-hidden="true">
-      {navigationStills.desktop && <picture>
-        {navigationStills.mobile && <source media={`(max-width: ${navigationStills.breakpoint - 1}px)`} srcSet={navigationStills.mobile} />}
-        <img src={navigationStills.desktop} alt="" loading="lazy" />
+      {footerStills.desktop && <picture>
+        {footerStills.mobile && <source media={`(width < ${footerStills.breakpoint}px)`} srcSet={footerStills.mobile} />}
+        <img src={footerStills.desktop} alt="" loading="lazy" />
       </picture>}
       {started && <DeferredChladni>
-        <LazyChladniPlayer configuration={preset} active={active} ref={player} />
+        <LazySweepingPlate control="sweep" active={active} ref={player} />
       </DeferredChladni>}
     </div>
   );
