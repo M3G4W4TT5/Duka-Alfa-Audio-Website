@@ -122,6 +122,11 @@
   aspect-ratio: 4 / 5;
 }
 
+.history-photo--wide {
+  width: min(calc(100% - 2 * var(--inset)), 52rem);
+  aspect-ratio: 3 / 2;
+}
+
 .history-photo--full {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -285,6 +290,24 @@ body:has(.history[data-horizontal]) .site-header.is-solid:not(.has-open-navigati
   height: min(43svh, 27rem);
   width: auto;
   margin-bottom: var(--bottom);
+}
+
+.history[data-horizontal] .history-photo--wide {
+  align-self: center;
+  height: min(52svh, 35rem);
+  width: auto;
+}
+
+.history[data-horizontal] [data-placement="raised"] .history-lead {
+  justify-content: space-evenly;
+}
+
+.history[data-horizontal] [data-placement="reversed"] .history-year {
+  order: 1;
+}
+
+.history[data-horizontal] [data-placement="reversed"] .history-note .history-title {
+  margin-top: 0;
 }
 
 .history[data-horizontal] .history-photo--full {

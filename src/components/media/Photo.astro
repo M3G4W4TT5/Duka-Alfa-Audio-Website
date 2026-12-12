@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { browserPhoto } from "../../lib/images";
 import type { Photo } from "../../data/types";
 interface Props {
   photo: Photo;
@@ -13,15 +13,16 @@ const {
   eager = false,
   class: className = "photo",
 } = Astro.props;
+const image = await browserPhoto(photo);
 ---
 
-<Image
-  src={photo.image}
-  alt={photo.alt}
-  widths={[480, 960, 1440, 1920].filter((w) => w <= photo.image.width)}
+<img
+  src={image.src}
+  srcset={image.srcSet}
+  width={image.width}
+  height={image.height}
+  alt={image.alt}
   sizes={sizes}
-  format="webp"
-  quality={82}
   loading={eager ? "eager" : "lazy"}
   class={className}
   style={photo.position ? `object-position: ${photo.position}` : undefined}

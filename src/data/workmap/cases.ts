@@ -17,6 +17,9 @@ export interface CaseStudy {
   equipment: readonly string[] | null;
   workType?: WorkType;
   photos?: ProjectPhotos;
+  mapPhotos?: ProjectPhotos;
+  showTags?: boolean;
+  showDescription?: boolean;
   photoCredit?: { name: string; url: string };
 }
 

@@ -1,13 +1,13 @@
 ---
 import { ArrowUpRight } from "lucide-react";
 import TileDialog from "../ui/TileDialog.astro";
-import { partners } from "../../lib/content";
+import { partners, copy } from "../../lib/content";
 import "./white-sweep.css";
 import "./partners.css";
 ---
 
 <section class="partners section wrap" id="partners" aria-labelledby="partners-title">
-  <h2 id="partners-title" data-home-reveal="title">Our Partners</h2>
+  <h2 id="partners-title" data-home-reveal="title">{copy.partnersTitle}</h2>
   <div class="partners-grid">
     {partners.map((partner, index) => {
       const id = `partner-detail-${index}`;
@@ -27,7 +27,7 @@ import "./partners.css";
             <p>{partner.relationship}</p>
             {partner.detail && <p>{partner.detail}</p>}
             <a class="menu__link hover-underline" href={partner.website}>
-              Visit {partner.name}<ArrowUpRight size={18} aria-hidden="true" />
+              {copy.visit} {partner.name}<ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </TileDialog>
         </div>

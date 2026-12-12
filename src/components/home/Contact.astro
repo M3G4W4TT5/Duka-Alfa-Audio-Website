@@ -1,19 +1,20 @@
 ---
+import { copy } from "../../lib/content";
 import "./contact.css";
 ---
 
 <section class="contact wrap" aria-labelledby="contact-title">
   <div class="contact-intro">
     <h2 id="contact-title">
-      Let’s talk about<br />your next project.
+      {copy.contactTitle.split("\n").map((line, i) => <>{i > 0 && <br />}{line}</>)}
     </h2><p class="muted">
-      Tell us about your event, your space or the sound you’re looking for.
+      {copy.contactMessage}
     </p>
   </div>
   <form action="/api/contact" method="post">
     <div class="contact-fields">
       <label
-        >Name<input
+        >{copy.nameLabel}<input
           name="name"
           autocomplete="name"
           required
@@ -22,7 +23,7 @@ import "./contact.css";
           disabled
         /></label
       ><label
-        >Email<input
+        >{copy.emailLabel}<input
           name="email"
           type="email"
           autocomplete="email"
@@ -33,7 +34,7 @@ import "./contact.css";
       >
     </div>
     <label
-      >Message<textarea
+      >{copy.messageLabel}<textarea
         name="message"
         rows="5"
         required
@@ -42,8 +43,8 @@ import "./contact.css";
         disabled></textarea></label
     >
     <p class="contact-privacy">
-      Read our <a href="/privacy/">Privacy Notice</a>.
+      {copy.privacyPrompt} <a href="/privacy/">{copy.privacyLink}</a>.
     </p>
-    <button class="button" type="submit" disabled>Send Message</button>
+    <button class="button" type="submit" disabled>{copy.sendLabel}</button>
   </form>
 </section>

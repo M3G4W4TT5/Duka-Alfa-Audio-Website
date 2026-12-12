@@ -1,5 +1,5 @@
 ---
-import { site } from "../../lib/content";
+import { site, copy } from "../../lib/content";
 import Contact from "../home/Contact.astro";
 import FooterChladni from "./FooterChladni";
 import { socialPaths } from "./social-paths";
@@ -17,10 +17,10 @@ const { landing = false } = Astro.props;
   {landing && <Contact />}
   <div class="footer-details wrap">
     <div class="footer-top">
-      <a class="footer-brand" href="/" aria-label="Duka Alfa Audio home">
+      <a class="footer-brand" href="/" aria-label={`${copy.siteName} home`}>
         <img
-          src="/identity/full-logo.svg"
-          alt="Duka Alfa Audio - professional sound and lighting"
+          src={copy.footerLogo}
+          alt={copy.footerAlt}
           width="240"
           height="68"
           loading="lazy"
@@ -29,20 +29,21 @@ const { landing = false } = Astro.props;
       <ul class="footer-social" aria-label="Social media">
         {site.social.map((item) => (
           <li class="icon-content">
-            <a href={item.href} data-social={item.label.toLowerCase()} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (opens in a new tab)`}>
+            <a href={item.href} data-social={item.icon ?? item.label.toLowerCase()} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (opens in a new tab)`}>
               <span class="filled" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialPaths[item.label.toLowerCase()]} /></svg>
+              {item.artwork ? <img src={item.artwork} width="30" height="30" alt="" /> :
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={socialPaths[item.icon ?? item.label.toLowerCase()]} /></svg>}
             </a>
             <span class="tooltip" aria-hidden="true">{item.label}</span>
           </li>
         ))}
       </ul>
-      <a class="designer-credit" href="https://memoryone.eu/">
-        <span class="hover-underline">Designed by</span>
+      <a class="designer-credit" href={copy.designerHref}>
+        <span class="hover-underline">{copy.designedBy}</span>
         <span class="designer-logo">
           <img
-            src="/identity/memoryone-logo.webp"
-            alt="Memory(One)"
+            src={copy.designerLogo}
+            alt={copy.designerName}
             width="2001"
             height="601"
             loading="lazy"
@@ -51,8 +52,8 @@ const { landing = false } = Astro.props;
       </a>
     </div>
     <nav class="footer-bottom" aria-label="Legal">
-      <a href="/privacy/">Privacy Notice</a>
-      <a href="/legal/">Legal Information</a>
+      <a href="/privacy/">{copy.privacyLink}</a>
+      <a href="/legal/">{copy.legalLink}</a>
     </nav>
   </div>
 </footer>

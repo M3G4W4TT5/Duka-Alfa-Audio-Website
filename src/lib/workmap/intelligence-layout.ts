@@ -13,11 +13,14 @@ export type Intelligence = {
 };
 
 // Sample once on arrival. Measuring text or resizing reuses these bearings and distances.
-export function arrangeIntelligence(slug: string, obstacles: LabelBox[], photoCount: number, previous?: Intelligence): Intelligence {
+export function arrangeIntelligence(slug: string, obstacles: LabelBox[], photoCount: number,
+  previous?: Intelligence, view?: { showTags?: boolean; showDescription?: boolean; tags: readonly string[] }): Intelligence {
   const order: Fragment[] = [];
   if (photoCount > 0) order.push('wide');
   if (photoCount > 1) order.push('detail');
-  order.push('description', 'tags', 'read-more');
+  if (view?.showDescription !== false) order.push('description');
+  if (view?.showTags !== false && (!view || view.tags.length)) order.push('tags');
+  order.push('read-more');
   for (let i = order.length - 1; i > 0; i--) {
     const pick = Math.floor(Math.random() * (i + 1));
     [order[i], order[pick]] = [order[pick], order[i]];

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { copy } from '../../lib/content';
 import type { CaseStudy } from '../../data/workmap/cases';
 import { placeIntelligence, type Fragment, type Intelligence, type IntelligenceBounds, type Placement } from '../../lib/workmap/intelligence-layout';
 import { useRotatingProjectPhotos } from './useRotatingProjectPhotos';
@@ -50,7 +51,7 @@ type Props = {
 export default function CaseIntelligence({ study, articleHref, intel, width, height, open, onScreen, onLayout }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [positions, setPositions] = useState<Record<Fragment, Placement>>();
-  const photos = study.photos;
+  const photos = study.mapPhotos ?? study.photos;
   const { indexes, empty, fading } = useRotatingProjectPhotos(photos, open && onScreen);
 
   useLayoutEffect(() => {
@@ -90,10 +91,10 @@ export default function CaseIntelligence({ study, articleHref, intel, width, hei
         } as CSSProperties}>
         {fragment === 'description' ? <TypedDescription text={study.mapDescription ?? study.summary} open={open} />
           : fragment === 'tags' ? <ul aria-label="Project tags">{study.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-          : fragment === 'read-more' ? <a href={articleHref} data-read-more={study.slug} aria-label={`Read more about ${study.title}`} draggable={false}>READ MORE</a>
+          : fragment === 'read-more' ? <a href={articleHref} data-read-more={study.slug} aria-label={`Read more about ${study.title}`} draggable={false}>{copy.readMore.toUpperCase()}</a>
           : <div className="case-intel__print">
             <div className="case-intel__photo" data-fading={fading === fragment || !photo || undefined}>
-              {photo && <img src={photo.src} alt={photo.alt} draggable={false} />}
+              {photo && <img src={photo.src.replace('&w=1920&', '&w=480&')} alt={photo.alt} style={{objectPosition:photo.position}} draggable={false} />}
             </div>
           </div>}
       </div>;

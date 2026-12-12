@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ArrowRight, Globe2, List, Map as MapIcon, Minus, Plus } from 'lucide-react';
-import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
+import type { CaseStudy } from '../../data/workmap/cases';
+import { artwork, copy, caseStudies } from '../../lib/content';
 import { workProjects, type WorkProject } from '../../data/workmap/work-projects';
 import { useWorkScroll, scrollPerProject } from './useWorkScroll';
 import type { MapRequest } from './CaseMap';
@@ -12,14 +13,16 @@ const CaseMap = lazy(() => import('./CaseMap'));
 
 type Group = { id: string; name: string; projects: readonly WorkProject[] };
 type Section = { id: string; name: string; groups: Group[] };
+const categoryNames = { 'Festivals': copy.festivals, 'Concerts': copy.concerts, 'Club and DJ nights': copy.djNights,
+  'Clubs': copy.clubs, 'Restaurants and hotels': copy.hospitality };
 const byType = (name: NonNullable<CaseStudy['workType']>, id: string): Group => ({
-  id, name, projects: workProjects.filter(({ study }) => study.workType === name),
+  id, name: categoryNames[name], projects: workProjects.filter(({ study }) => study.workType === name),
 });
 const sections: Section[] = [
-  { id: 'live', name: 'Events', groups: [
+  { id: 'live', name: copy.events, groups: [
     byType('Festivals', 'festivals'), byType('Concerts', 'concerts'), byType('Club and DJ nights', 'dj-nights'),
   ] },
-  { id: 'venues', name: 'Installations', groups: [byType('Clubs', 'clubs'), byType('Restaurants and hotels', 'hospitality')] },
+  { id: 'venues', name: copy.installations, groups: [byType('Clubs', 'clubs'), byType('Restaurants and hotels', 'hospitality')] },
 ];
 const entries = sections.flatMap((section) => section.groups.flatMap((group) =>
   group.projects.map((project) => ({ ...project, section: section.id, group: group.id })))).map((entry, order) => ({ ...entry, order }));
@@ -390,7 +393,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
       onPointerDownCapture={resumeWorkmap} onKeyDownCapture={resumeWorkmap}>
     <div className="section-heading work-hero">
       <div className="work-heading">
-        <h2 id="work-index-title">Work</h2>
+        <h2 id="work-index-title">{copy.workTitle}</h2>
         <button type="button" ref={drawerButton} className="hero-toggle" aria-label={drawer ? 'Show project map' : 'Show project list'}
           aria-controls="work-index" aria-expanded={drawer} onKeyDown={(event) => {
             if (drawer && event.key === 'Escape') { cancelBrowse(); moveCursor(selectedSlug.current); closeDrawer(); }
@@ -401,7 +404,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
       <div className="work-controls" role="group" aria-label="Project map controls">
         <button type="button" ref={locatorButton} aria-label="Europe overview" aria-expanded={showLocator}
           aria-controls="work-europe" onClick={() => { setDrawer(false); setLocator(!showLocator); }}>
-          <Globe2 size={18} aria-hidden /><span>Europe</span>
+          <Globe2 size={18} aria-hidden /><span>{copy.europe}</span>
         </button>
         <button type="button" aria-label="Zoom out" disabled={unavailable} onClick={() => zoom(-1)}>
           <Minus size={20} aria-hidden />
@@ -410,7 +413,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
           <Plus size={20} aria-hidden />
         </button>
         <button type="button" aria-label="Next project" disabled={!visible.length || unavailable} onClick={nextProject}>
-          <span>Next project</span><ArrowRight size={20} aria-hidden />
+          <span>{copy.nextProject}</span><ArrowRight size={20} aria-hidden />
         </button>
       </div>
     </div>
@@ -441,7 +444,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
                       {title}
                     </a>
                     {active && settled && !article && <a className="entry-read-more" href={href} data-read-more={edition.slug}
-                      aria-label={`Read more about ${title}`}>read more</a>}
+                      aria-label={`Read more about ${title}`}>{copy.readMore.toLowerCase()}</a>}
                   </li>;
                 })}
               </ul>
@@ -462,9 +465,9 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
         {mounted && <Suspense fallback={null}><CaseMap active={!article} request={request} highlight={preview ? bySlug.get(preview)?.study : request?.kind === 'preview' && pending ? request.study : undefined}
           onHoverChange={mapHover} onSelectionChange={mapSelection} onUnavailable={mapUnavailable} /></Suspense>}
         <figure id="work-europe" className="work-locator" hidden={!showLocator}>
-          <img src="/workmap/geo/europe.svg" width="360" height="240" alt="Berlin and Switzerland, northwest of the Balkan project area." />
+          <img src={artwork.locator ?? "/workmap/geo/europe.svg"} width="360" height="240" alt={artwork.locatorAlt} />
           <figcaption aria-hidden="true">
-            <span>Berlin</span><span>Switzerland</span><span>Balkans</span>
+            <span>{copy.berlin}</span><span>{copy.switzerland}</span><span>{copy.balkans}</span>
           </figcaption>
         </figure>
         {article && <CaseArticle study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}

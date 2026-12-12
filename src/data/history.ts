@@ -10,7 +10,8 @@ interface HistoryChapter extends HistoryCopy {
   year: number;
   note?: HistoryCopy & { signedByFounder?: boolean };
   photo: Photo;
-  layout: "portrait" | "inset" | "full";
+  layout: "portrait" | "inset" | "full" | "wide";
+  placement?: "standard" | "raised" | "reversed";
 }
 
 // Review copy from the company overview. The photographs are selections from

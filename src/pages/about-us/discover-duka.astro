@@ -2,23 +2,23 @@
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import HistoryCopy from "../../components/about/HistoryCopy.astro";
 import Photo from "../../components/media/Photo.astro";
-import { history } from "../../lib/content";
+import { history, copy } from "../../lib/content";
 import "../../styles/reveal.css";
 import "../../styles/about-page.css";
 ---
 
 <SiteLayout
   showFooter={false}
-  title="About Us"
-  description="From a few used speakers in 2008 to eighteen years of live sound. Discover the people, places and nights in Duka Alfa Audio’s history."
+  title={copy.aboutPage}
+  description={copy.aboutDescription}
 >
-  <h1 class="sr-only">About Duka Alfa Audio</h1>
+  <h1 class="sr-only">{copy.aboutHeading}</h1>
   <div class="history" role="region" aria-label="Company history" data-history>
     <div class="history-track">
       {history.map((chapter, index) => (
-        <section class="history-chapter" aria-labelledby={`year-${chapter.year}`}>
+        <section class="history-chapter" data-placement={chapter.placement} aria-labelledby={`year-${index}`}>
           <div class="history-lead">
-            <h2 class="history-year" id={`year-${chapter.year}`} data-reveal="year">
+            <h2 class="history-year" id={`year-${index}`} data-reveal="year">
               <span class="sr-only">{chapter.year}</span>
               <span class="history-year-mask" aria-hidden="true">
                 {String(chapter.year).split("").map((digit, i) => (
@@ -50,7 +50,7 @@ import "../../styles/about-page.css";
               </div>
             </div>
             {index === history.length - 1 && (
-              <a class="history-return menu__link" href="/"><span class="hover-underline">Return to home</span></a>
+              <a class="history-return menu__link" href="/"><span class="hover-underline">{copy.returnHome}</span></a>
             )}
           </figure>
         </section>

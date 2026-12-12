@@ -1,3 +1,4 @@
+import { sanityContent } from './scripts/sanity/content.mjs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import { readFileSync } from 'node:fs';
@@ -82,5 +83,5 @@ export default defineConfig({
   output: 'static',
   integrations: [react()],
   site: process.env.SITE_URL || 'https://example.invalid',
-  vite: { plugins: [chladniNavigation()] },
+  vite: { plugins: [sanityContent(siteRoot), chladniNavigation()] },
 });

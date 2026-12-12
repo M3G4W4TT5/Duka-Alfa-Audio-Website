@@ -5,37 +5,36 @@ import { loadPresetSvg } from "#chladni-plate/preset-assets";
 import { transformCrop, type DeviceView } from "#chladni-plate/framing";
 import { LAST_PATTERN, patternFrequency } from "#chladni-plate/patterns";
 import navigationPreset from "../../data/navigation.chladni.json";
+import { motion } from "../../lib/content";
 import { prepareMenuGrains } from "./menu-grains";
 
 const base = parseConfiguration(navigationPreset);
 const first = base.start.drive.guidePosition;
-const span = Math.min(6, LAST_PATTERN - first);
-const stepMs = 1100;
+const span = Math.min(motion.footer.span, LAST_PATTERN - first);
+const stepMs = motion.footer.interval;
 
-// Show 25% more plate on each axis. Move the old centre to 48% of the
-// frame so the pattern sits a little further left on both screen sizes.
-function footerView(view: DeviceView) {
-  const crop = transformCrop(view.crop, 1.25, { x: .5, y: .5 }, { x: .48, y: .5 });
-  return { ...view, crop };
+function tune(config: typeof motion.menu) {
+  function frame(view: DeviceView) {
+    return { ...view, crop: transformCrop(view.crop, config.view / 100, { x: .5, y: .5 },
+      { x: config.centerX / 100, y: config.centerY / 100 }) };
+  }
+  return {
+    ...base,
+    settings: { ...base.settings, grainSize: config.grainSize, bloomStrength: config.bloom, sandSpeed: config.speed },
+    framing: { ...base.framing, desktop: frame(base.framing.desktop), mobile: frame(base.framing.mobile) },
+  };
 }
 
-const footer = {
-  ...base,
-  framing: {
-    ...base.framing,
-    desktop: footerView(base.framing.desktop),
-    mobile: footerView(base.framing.mobile),
-  },
-};
+const footer = tune(motion.footer);
+const dropdown = tune(motion.menu);
 
-// Use the same frequency limits as the footer, with the intro's direct drive.
 // The saved pattern preset has a separate, unused frequency filter. Start it
 // at the prepared pattern so the menu holds still until it receives a pointer.
 const minHz = patternFrequency(first);
 const menu = {
-  ...base,
-  settings: { ...base.settings, mode: "frequency", driveAxis: "vertical",
-    patternPointerDisabled: false, minHz, maxHz: patternFrequency(first + span) },
+  ...dropdown,
+  settings: { ...dropdown.settings, mode: "frequency", driveAxis: "vertical",
+    patternPointerDisabled: false, minHz, maxHz: patternFrequency(Math.min(first + motion.menu.span, LAST_PATTERN)) },
   start: { ...base.start, drive: { ...base.start.drive, hz: minHz, targetHz: minHz, filteredHz: minHz, directHeight: 0 } },
 } satisfies typeof base;
 

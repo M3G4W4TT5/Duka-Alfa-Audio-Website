@@ -1,4 +1,5 @@
 ---
+import { artwork } from "../../lib/content";
 import signature from "../../assets/founder-signature.png";
 import "../../styles/founder-signature.css";
 
@@ -26,12 +27,12 @@ const strokes = [
 ];
 ---
 
-<svg
+{artwork.signature ? <img class="history-signature" src={artwork.signature} alt={artwork.signatureAlt} /> : <svg
   class="history-signature"
   data-reveal="signature"
   viewBox="0 0 900 195"
   role="img"
-  aria-label="Selver Hasani"
+  aria-label={artwork.signatureAlt}
   width="900"
   height="195"
 >
@@ -53,4 +54,4 @@ const strokes = [
     </mask>
   </defs>
   <image class="history-signature-ink" href={signature.src} width="900" height="195" />
-</svg>
+</svg>}

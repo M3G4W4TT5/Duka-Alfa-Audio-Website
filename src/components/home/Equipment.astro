@@ -1,6 +1,6 @@
 ---
 import { ChevronRight, ImageOff } from "lucide-react";
-import { equipmentGroups } from "../../lib/content";
+import { equipmentGroups, copy } from "../../lib/content";
 import Photo from "../media/Photo.astro";
 import "./equipment.css";
 import "./white-sweep.css";
@@ -12,7 +12,7 @@ import "./white-sweep.css";
   aria-labelledby="equipment-title"
 >
   <div class="section-heading">
-    <h2 id="equipment-title" data-home-reveal="title">Equipment</h2>
+    <h2 id="equipment-title" data-home-reveal="title">{copy.equipmentTitle}</h2>
   </div>
   <div class="equipment-list">
     {
@@ -52,13 +52,13 @@ import "./white-sweep.css";
   </div>
   <div class="equipment-brand">
     <img
-      src="/partners/tt-audio.png"
-      alt="TT+ Audio"
+      src={copy.brandLogo}
+      alt={copy.brandName}
       width="180"
       height="100"
       loading="lazy"
     />
-    <p class="muted">TT+ Audio is at the core of our live sound systems.</p>
+    <p class="muted">{copy.brandLine}</p>
   </div>
 </section>
 

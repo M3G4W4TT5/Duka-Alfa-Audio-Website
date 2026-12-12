@@ -1,0 +1,177 @@
+.duka-picker,
+.duka-pin,
+.duka-slider,
+.duka-layouts {
+  --edge: color-mix(in srgb, currentColor 22%, transparent);
+  --active: var(--card-focus-ring-color, #4678ef);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.duka-picker {
+  padding: 0 20px 20px;
+}
+.duka-filters,
+.duka-buttons,
+.duka-layouts,
+.duka-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.duka-filters {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--card-bg-color);
+  z-index: 2;
+  padding: 12px 0;
+}
+.duka-filters > * {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+.duka-filters input {
+  flex-grow: 2;
+}
+.duka-filters option {
+  background: var(--card-bg-color);
+  color: var(--card-fg-color);
+}
+.duka-filters > *,
+.duka-picker button,
+.duka-buttons button,
+.duka-layouts button,
+.duka-slider button {
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 9px;
+  color: inherit;
+  font: inherit;
+}
+.duka-picker button,
+.duka-buttons button,
+.duka-slider button,
+.duka-layouts button,
+.duka-pin summary {
+  cursor: pointer;
+}
+.duka-buttons button:hover,
+.duka-picker button:hover,
+.duka-slider button:hover,
+.duka-layouts button:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.duka-picker button[aria-pressed='true'],
+.duka-layouts button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--active);
+  background: color-mix(in srgb, var(--active) 12%, transparent);
+}
+.duka-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
+.duka-result {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.duka-result img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: repeating-conic-gradient(#888 0 25%, #777 0 50%) 0 0/16px 16px;
+  border-radius: 4px;
+}
+.duka-result small {
+  opacity: 0.78;
+}
+.duka-more {
+  margin-top: 16px;
+  width: 100%;
+}
+.duka-map {
+  height: clamp(245px, 36vh, 430px);
+  margin: 10px 0;
+  border-radius: 8px;
+  background: #d8e1de;
+}
+.duka-map .maplibregl-canvas {
+  cursor: crosshair;
+}
+.duka-map .maplibregl-marker {
+  cursor: grab;
+}
+.duka-map .maplibregl-ctrl-attrib {
+  color: #353535;
+}
+.duka-pin summary {
+  padding: 12px 0;
+}
+.duka-layouts button {
+  flex: 1 1 84px;
+  padding: 7px;
+}
+.duka-frame {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  height: 53px;
+  padding: 6px;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.duka-frame i {
+  background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 6px);
+  opacity: 0.65;
+  height: 42%;
+  width: 35%;
+}
+.duka-frame b {
+  background: currentColor;
+  opacity: 0.72;
+  height: 94%;
+  width: 44%;
+}
+.duka-frame.duka-inset b {
+  align-self: end;
+  height: 55%;
+  width: 34%;
+}
+.duka-frame.duka-wide b {
+  height: 57%;
+  width: 62%;
+}
+.duka-frame.duka-full b {
+  height: 100%;
+  width: 96%;
+}
+.duka-frame.duka-auto b {
+  background: linear-gradient(
+    115deg,
+    currentColor 0 32%,
+    transparent 32% 40%,
+    currentColor 40% 66%,
+    transparent 66% 74%,
+    currentColor 74%
+  );
+}
+.duka-slider input {
+  flex: 1;
+  accent-color: var(--active);
+  min-width: 75px;
+}
+.duka-slider output {
+  min-width: 60px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.duka-slider button:disabled {
+  opacity: 0.55;
+}

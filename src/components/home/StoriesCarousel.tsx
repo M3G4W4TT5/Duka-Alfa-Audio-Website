@@ -1,3 +1,4 @@
+import { copy } from "../../lib/content";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { mountHomeReveals } from "./home-reveals";
@@ -161,7 +162,7 @@ export default function StoriesCarousel({ stories }: Props) {
                 tabIndex={active === index ? 0 : -1}
                 data-home-reveal="fade"
               >
-                Read more<span className="sr-only"> about {story.title}</span>
+                {copy.featuredButton}<span className="sr-only"> about {story.title}</span>
               </a>
             </div>
           </article>

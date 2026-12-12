@@ -1,4 +1,5 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { copy } from '../../lib/content';
 import type { CaseStudy } from '../../data/workmap/cases';
 
 function ArticleGallery({ study }: { study: CaseStudy }) {
@@ -41,7 +42,7 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
   if (!photo) return null;
   return <figure ref={gallery} className="case-gallery" aria-label="Project photos">
     <div className="case-gallery__stage">
-      <img src={photo.src} alt={photo.alt} />
+      <img src={photo.src} style={{objectPosition:photo.position}} alt={photo.alt} />
       {canBrowse && <>
         <button className="case-gallery__half" type="button" aria-label="Previous photo" onClick={() => step(-1)} />
         <button className="case-gallery__half case-gallery__half--next" type="button" aria-label="Next photo" onClick={() => step(1)} />
@@ -50,7 +51,7 @@ function ArticleGallery({ study }: { study: CaseStudy }) {
     {canBrowse && <div className="case-gallery__thumbs" ref={thumbnails} role="group" aria-label="Photo thumbnails">
       {photos.map(({ src, alt }, index) => <button key={src} type="button" className="case-gallery__thumb"
         aria-current={active === index || undefined} aria-label={`Photo ${index + 1}: ${alt}`} onClick={() => setActive(index)}>
-        <img src={src} alt="" loading="lazy" decoding="async" />
+        <img src={src.replace('&w=1920&', '&w=180&')} alt="" loading="lazy" decoding="async" />
       </button>)}
     </div>}
   </figure>;
@@ -141,8 +142,9 @@ export default function CaseArticle({ study, editions, packing, onPacked, featur
         </div>
         <div className="case-article__details">
           <p className="summary">{study.summary}</p>
-          {study.services && <><h3>Services</h3><p>{study.services}</p></>}
-          {study.equipment && <><h3>Equipment</h3>
+          {study.photoCredit && <p className="case-credit"><a className="hover-underline" href={study.photoCredit.url}>{study.photoCredit.name}</a></p>}
+          {study.services && <><h3>{copy.projectServices}</h3><p>{study.services}</p></>}
+          {study.equipment && <><h3>{copy.projectEquipment}</h3>
             <ul>{study.equipment.map((item) => <li key={item}>{item}</li>)}</ul></>}
         </div>
       </div></div>

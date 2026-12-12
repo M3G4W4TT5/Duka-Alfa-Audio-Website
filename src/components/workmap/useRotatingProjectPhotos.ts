@@ -103,7 +103,7 @@ export function useRotatingProjectPhotos(photos: ProjectPhotos | undefined, open
       // Start decoding as soon as the next changes are known, before fading any current image.
       const decoded = Promise.all(targets.map((index) => {
         const image = new Image();
-        image.src = projectPhotos[index].src;
+        image.src = projectPhotos[index].src.replace('&w=1920&', '&w=480&');
         return image.decode();
       })).then(() => true, () => false);
 

@@ -1,4 +1,5 @@
 ---
+import { copy } from "../../lib/content";
 import { ArrowUpRight } from "lucide-react";
 import type { Service } from "../../data/types";
 import Photo from "../media/Photo.astro";
@@ -15,7 +16,7 @@ const id = `service-${service.slug}`;
 // Reuse the loaded photo for the first frame of the expanding dialog.
 const sizes = "(min-width: 1120px) 560px, (min-width: 760px) 50vw, 100vw";
 ---
-<article class:list={["service-card", { "product-card": service.slug === "sales-distribution" }]}>
+<article class:list={["service-card", { "product-card": service.product ?? service.slug === "sales-distribution" }]}>
   <button type="button" class="service-tile white-sweep-control" data-home-reveal-focus
     aria-haspopup="dialog" aria-controls={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-summary`}>
     <span class="white-sweep-fill" aria-hidden="true"></span>
@@ -44,8 +45,8 @@ const sizes = "(min-width: 1120px) 560px, (min-width: 760px) 50vw, 100vw";
         <p>{item.summary}</p>
       </>
     ))}
-    <a class="menu__link hover-underline" href="#contact">
-      Discuss your project<ArrowUpRight size={18} aria-hidden="true" />
+    <a class="menu__link hover-underline" href={copy.serviceHref}>
+      {copy.serviceButton}<ArrowUpRight size={18} aria-hidden="true" />
     </a>
   </TileDialog>
 </article>

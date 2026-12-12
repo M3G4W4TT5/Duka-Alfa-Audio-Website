@@ -129,6 +129,14 @@ Stagger the year digits and headline lines upwards through masks. Fade in the bo
 
 Use the shared layout on supporting pages. Keep enquiry actions clear. Forms expose their actual availability and validation state.
 
+## Editing in Sanity
+
+Use a single Work project for its map point, article, full gallery and optional homepage banner. The Intelligence view can use a separate selection of images, switch off tags and text independently, or reuse the article gallery. Keep the regional overview when an international pin is added. Only request the extra basemap when a project is outside the regional coverage.
+
+Let editors drag timeline chapters into reading order. Preserve deliberate image choices and offer automatic portrait, inset, full and landscape layouts with alternating text heights. On small screens use the same vertical reading order for every variant. The last photograph owns the return link. Centre short rows of partner tiles on the grid, with two tiles beneath the two inner columns. On phones centre a single remaining tile.
+
+The menu and footer share a player. Their framing, grain size, glow, speed and pattern range are independent. Retain the pointer drive in the menu and the automatic return sweep in the footer.
+
 ## Responsive behaviour and accessibility
 
 Use one responsive layout across narrow, intermediate and wide screens. Check reflow at 320 CSS pixels and enlarged text. Keep readable line lengths and sufficient contrast. Optional sections disappear with their headings and spacing when content is absent.

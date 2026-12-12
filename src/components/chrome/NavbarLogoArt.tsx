@@ -1,6 +1,8 @@
+import { artwork } from "../../lib/content";
 import { logoCrops, rasterHeights, type LogoPart } from "./navbar-logo";
 
 export default function NavbarLogoArt({ part }: { part: LogoPart }) {
+  if (artwork[part]) return <img className={`brand-${part}`} src={artwork[part]} draggable={false} alt="" />;
   const { viewBox, ratio } = logoCrops[part];
   const url = (height: number) => `/identity/navbar/${part}-${height}.png`;
   const densities = (height: number) => [1, 2, 3, 4].map(dpr => `${url(height * dpr)} ${dpr}x`).join(", ");

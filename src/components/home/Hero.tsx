@@ -1,3 +1,4 @@
+import { copy } from "../../lib/content";
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { BrowserPhoto } from "../../data/types";
@@ -107,7 +108,7 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
         <span className="hero-scroll-box">
           <ChevronDown size={32} aria-hidden="true" />
         </span>
-        <span>Scroll</span>
+        <span>{copy.scroll}</span>
       </a>
     </section>
   );

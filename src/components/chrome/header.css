@@ -123,6 +123,7 @@
 }
 .brand-mark, .brand-lettering {
   height: var(--brand-height);
+  object-fit: contain;
   max-width: none;
 }
 .brand-mark {

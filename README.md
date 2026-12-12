@@ -2,13 +2,13 @@
 
 Independent public website repository generated from [astro-sanity-cloudflare-starter](https://github.com/M3G4W4TT5/astro-sanity-cloudflare-starter), revision `ea2952e9b2ca214f1dbef64986bb6fbd5573f377`.
 
-This is the Step 2 design review: a responsive Duka homepage and supporting routes using typed temporary English content and selected supplied assets. The user approved this design direction and the pages.dev review deployment. Final editorial content and business-domain launch remain later work.
+Duka Alfa Audio is a static Astro site with React islands, a hosted [Sanity Studio](https://duka-alfa-audio.sanity.studio/) and Cloudflare Pages previews. See [the editing guide](docs/sanity.md) for projects, maps, images, timeline controls and publishing.
 
 ## Local development
 
 Use Node 24. Run `npm ci`, `npm run check`, `npm run build`, then `npm run dev` for local review. The separate `studio/` workspace and root `functions/` are retained. Both npm packages are private.
 
-Keep `PUBLIC_SANITY_PROJECT_ID` unset, `PUBLIC_CONTACT_FORM_READY=0` and `CONTACT_FORM_ENABLED=0`. Retain noindex. No Sanity, Turnstile or mail credentials are required for this stage.
+Builds read published content from the public Duka dataset. Set `PUBLIC_SANITY_PROJECT_ID` and `PUBLIC_SANITY_DATASET` to override the defaults. Restart the dev server to refresh its snapshot. A failed CMS request stops the build. For an explicit local fixture run, set `DUKA_OFFLINE=1` in the shell. Keep `PUBLIC_CONTACT_FORM_READY=0`, `CONTACT_FORM_ENABLED=0` and noindex during review.
 
 ### Homepage particles
 
@@ -40,7 +40,7 @@ Run `npm run check:chladni` after installing or changing the release. It checks 
 
 ## Stage boundaries
 
-Steps 1 and 1.1 established GitHub, a Git-integrated Cloudflare Pages review deployment and dependency fixes. Step 2 adds the accepted design in [the design specification](DESIGN.md). Service details open in landing page dialogs, with Bespoke Home Audio inside Installations. Former service URLs redirect to `/#services`. See [the Step 2 handoff](docs/step-2-handoff.md) for implementation, verification and remaining content decisions. Derive final Sanity fields after the broader design settles. Mail, webhooks, custom domains, DNS and the future Music Store are later scope.
+Steps 1 and 1.1 established GitHub, a Git-integrated Cloudflare Pages review deployment and dependency fixes. Step 2 adds the accepted design in [the design specification](DESIGN.md). Service details open in landing page dialogs, with Bespoke Home Audio inside Installations. Former service URLs redirect to `/#services`. See [the Step 2 handoff](docs/step-2-handoff.md) for implementation, verification and remaining content decisions. The Studio and published content integration are maintained in this repository. Mail, custom domains, DNS and the future Music Store remain separate.
 
 Private handoff packages, unselected source assets, screenshots, evidence and operational addresses stay outside this public repository. Only individually selected assets authorised for this review are included; see [asset notes](docs/step-2-assets.md). Starter guidance in `docs/` is reference material, not a record of completed client setup.
 

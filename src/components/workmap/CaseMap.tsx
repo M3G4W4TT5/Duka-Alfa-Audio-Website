@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { LngLat, LngLatBounds, Map, MercatorCoordinate } from 'maplibre-gl';
-import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
+import type { CaseStudy } from '../../data/workmap/cases';
+import { copy, caseStudies } from '../../lib/content';
 import { createMapStyle, PIN_RED } from '../../lib/workmap/map-style';
 import { createMapGridRenderer } from '../../lib/workmap/map-grid';
 import { createCaseIndex, createZoomPins, individualZoom, type ZoomPin } from '../../lib/workmap/zoom-pins';
@@ -17,6 +18,8 @@ import './case-map.css';
 const OVERVIEW_CENTER: [number, number] = [20.64, 42.33];
 const OVERVIEW_NORTH = 43.25;
 const REGION: [number, number, number, number] = [16.8, 39.25, 25.3, 45.3];
+const localPoint = (lng: number, lat: number) => lng >= 17.1 && lng <= 25 && lat >= 39.5 && lat <= 45;
+const international = caseStudies.some(study => !localPoint(...study.coordinates));
 const MIN_ZOOM = 5.4;
 const CITY_DETAIL_ZOOM = 11.4;
 const CITY_TRAVEL_TIME = 1760;
@@ -89,7 +92,7 @@ function minimumZoomAt(map: Map, location: LngLat, screen?: { x: number; y: numb
 function openingZoom(width: number, height: number, cities: readonly City[]) {
   const center = MercatorCoordinate.fromLngLat(OVERVIEW_CENTER);
   const north = MercatorCoordinate.fromLngLat([OVERVIEW_CENTER[0], OVERVIEW_NORTH]);
-  const edges = cities.map((city) => MercatorCoordinate.fromLngLat(city.at));
+  const edges = cities.filter(city => localPoint(city.at.lng, city.at.lat)).map((city) => MercatorCoordinate.fromLngLat(city.at));
   const dx = Math.max(0, ...edges.map((at) => Math.abs(center.x - at.x)));
   const dy = center.y - north.y;
   const padding = Math.min(32, width * 0.075);
@@ -271,6 +274,7 @@ function MapCredits({ expanded, onToggle }: { expanded: boolean; onToggle: () =>
         <a href="https://www.openstreetmap.org/copyright" aria-label="Copyright OpenStreetMap contributors">
           <span className="map-credits__copyright" aria-hidden="true">C</span> OpenStreetMap contributors</a>
         <span className="map-credits__separator" aria-hidden="true" />
+        {international && <><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://openmaptiles.org/">OpenMapTiles</a></>}
         <a href="https://docs.protomaps.com/basemaps/downloads">Protomaps</a>
       </div>}
       <button
@@ -610,12 +614,12 @@ export default function CaseMap({
     try {
       map = new Map({
         container,
-        style: createMapStyle(new URL(assetPath, window.location.href), getComputedStyle(container).getPropertyValue('--color-bg').trim()),
+        style: createMapStyle(new URL(assetPath, window.location.href), getComputedStyle(container).getPropertyValue('--color-bg').trim(), international),
         center: OVERVIEW_CENTER,
         zoom: openingLevel,
         minZoom: MIN_ZOOM,
         maxZoom: 17.25,
-        maxBounds: REGION,
+        maxBounds: international ? undefined : REGION,
         pitch: 0,
         bearing: 0,
         maxPitch: 0,
@@ -778,7 +782,7 @@ export default function CaseMap({
         const others = [...pins.filter((pin) => pin.key !== study.slug), ...edges];
         const occupied = [...labels, ...others.map(({ x, y }) => ({ x: x - 15, y: y - 15, width: 30, height: 30 }))];
         const centeredObstacles = occupied.map((box) => ({ ...box, x: box.x - at.x, y: box.y - at.y }));
-        lastIntelligence = arrangeIntelligence(study.slug, centeredObstacles, study.photos?.length ?? 0, lastIntelligence);
+        lastIntelligence = arrangeIntelligence(study.slug, centeredObstacles, (study.mapPhotos ?? study.photos)?.length ?? 0, lastIntelligence, study);
         inspection.current = lastIntelligence;
         setOpened(lastIntelligence);
       }
@@ -1090,7 +1094,7 @@ export default function CaseMap({
         </div>,
         overlay,
       )}
-      {failed && <div className="case-map__fallback" role="status">This browser could not start the interactive map.</div>}
+      {failed && <div className="case-map__fallback" role="status">{copy.mapError}</div>}
     </section>
   );
 }

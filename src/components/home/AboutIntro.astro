@@ -1,5 +1,5 @@
 ---
-import { site } from "../../lib/content";
+import { site, copy } from "../../lib/content";
 import Button from "../ui/Button.astro";
 import "./about.css";
 ---
@@ -10,11 +10,11 @@ import "./about.css";
   aria-labelledby="about-title"
   data-home-reveal-focus
 >
-  <h2 id="about-title" data-home-reveal="title">About us</h2>
+  <h2 id="about-title" data-home-reveal="title">{copy.aboutTitle}</h2>
   <div class="prose">
     {site.about.map((paragraph) => <p data-home-reveal="body">{paragraph}</p>)}<Button
-      href="/about-us/discover-duka/"
-      label="Read More"
+      href={copy.aboutHref}
+      label={copy.aboutButton}
       reveal
     />
   </div>

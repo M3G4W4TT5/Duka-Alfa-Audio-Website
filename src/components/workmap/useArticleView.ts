@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
-import { caseStudies, type CaseStudy } from '../../data/workmap/cases';
+import type { CaseStudy } from '../../data/workmap/cases';
+import { caseStudies, copy } from '../../lib/content';
 
 type AtlasLocation = { view: 'map' | 'article' | 'featured'; slug: string };
 type Reader = { view: 'featured' } | {
@@ -23,7 +24,7 @@ export function articleTarget(event: MouseEvent) {
   return { link, study };
 }
 
-const homeTitle = "Duka Alfa Audio — Duka Alfa Audio design review";
+const homeTitle = `${copy.siteName} — ${copy.titleSuffix}`;
 
 export function useArticleView(reader: Reader) {
   const initial = reader.view === 'article' ? reader.initial : undefined;
@@ -80,7 +81,7 @@ export function useArticleView(reader: Reader) {
 
   useLayoutEffect(() => {
     if (article) {
-      document.title = `${article.title} — Duka Alfa Audio`;
+      document.title = `${article.title} — ${copy.titleSuffix}`;
       wasReading.current = true;
       frame.current?.querySelector<HTMLElement>('.case-article__back')?.focus({ preventScroll: true });
     } else if (wasReading.current) {

@@ -7,6 +7,9 @@
     "build": "sanity build"
   },
   "dependencies": {
+    "@sanity/ui": "^4.2.7",
+    "lucide-react": "^1.51.0",
+    "maplibre-gl": "^5.24.1",
     "sanity": "^6.16.0",
     "styled-components": "^6.1.15"
   }

@@ -1,4 +1,5 @@
 ---
+import { copy } from "../../lib/content";
 import type { Story } from "../../data/types";
 import PageIntro from "../ui/PageIntro.astro";
 import Photo from "./Photo.astro";
@@ -30,7 +31,7 @@ const { story } = Astro.props;
     story.contribution && (
       <section class="section wrap">
         <>
-          <h2>Our Contribution</h2>
+          <h2>{copy.contribution}</h2>
           <p class="prose">{story.contribution}</p>
         </>
       </section>
@@ -56,9 +57,9 @@ const { story } = Astro.props;
   }
   <div class="case-ending section wrap">
     <div>
-      <h2>Your next project.</h2><p class="muted">
-        Let’s discuss the sound, lighting and setup.
-      </p><Button href="/#contact" label="Get in Touch" />
-    </div><Button href="/#workmap" label="Back to Work" />
+      <h2>{copy.storyTitle}</h2><p class="muted">
+        {copy.storyMessage}
+      </p><Button href={copy.contactHref} label={copy.storyButton} />
+    </div><Button href="/#workmap" label={copy.storyReturn} />
   </div>
 </article>

@@ -2,8 +2,7 @@ import { Phone } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { navigation } from "../../data/navigation";
-import { whatsApp } from "../../data/site";
+import { navigation, site, copy, artwork } from "../../lib/content";
 import NavigationChladni from "#navigation-chladni";
 import { socialPaths } from "./social-paths";
 import NavbarLogoArt from "./NavbarLogoArt";
@@ -11,6 +10,8 @@ import { menuFlight } from "./menu-particles";
 import { cancelMenuTransition, coverMenuDestination, visitMenuDestination } from "./menu-transition";
 import { navigationStills, useNavigationPresentation } from "./useNavigationPresentation";
 import "./header.css";
+
+const whatsApp = site.social.find(item => (item.icon ?? item.label.toLowerCase()) === "whatsapp");
 
 interface Props {
   home?: boolean;
@@ -217,9 +218,9 @@ export default function Header({ home = false, pinned = false }: Props) {
             <span className="menu-stroke" />
           </span>
         </button>
-        <a className="wordmark" href="/" aria-label="Duka Alfa Audio home" data-expanded={logoIntro}>
+        <a className="wordmark" href="/" aria-label={`${copy.siteName} home`} data-expanded={logoIntro}>
           <span className="brand-art" aria-hidden="true">
-            {home ? (
+            {home && !artwork.mark ? (
               <svg className="brand-mark" viewBox="54 58 163 150" aria-hidden="true">
                 <use href="/identity/mark.svg#logo-mark" />
               </svg>
@@ -230,17 +231,17 @@ export default function Header({ home = false, pinned = false }: Props) {
           </span>
         </a>
         <div className="header-contact-links">
-          <a className="header-contact" href="/#contact" aria-label="Contact Duka Alfa Audio">
+          <a className="header-contact" href={copy.contactHref} aria-label={`Contact ${copy.siteName}`}>
             <Phone size={22} strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <a className="header-whatsapp" href={whatsApp.href} target="_blank" rel="noopener noreferrer"
-            aria-label="WhatsApp (opens in a new tab)">
+          {whatsApp && <a className="header-whatsapp" href={whatsApp.href} target="_blank" rel="noopener noreferrer"
+            aria-label={`${whatsApp.label} (opens in a new tab)`}>
             <span className="header-whatsapp-mask" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                 <path d={socialPaths.whatsapp} />
               </svg>
             </span>
-          </a>
+          </a>}
         </div>
       </div>
       {open && <div className="menu-dismiss" aria-hidden="true" onClick={() => beginClose()} />}
@@ -266,7 +267,7 @@ export default function Header({ home = false, pinned = false }: Props) {
             <img src={still} alt="" />
           </div>
         )}
-        <img className="menu-mark-mask" src="/identity/navbar/mark-92.png" alt="" hidden />
+        <img className="menu-mark-mask" crossOrigin="anonymous" src={artwork.mark ?? "/identity/navbar/mark-92.png"} alt="" hidden />
         <canvas className="menu-particles" width="0" height="0" aria-hidden="true" />
         <nav className="navigation-scroll" aria-label="Main navigation">
           <div className="overlay-content">
@@ -282,13 +283,13 @@ export default function Header({ home = false, pinned = false }: Props) {
             <div className="menu-note">
               <p className="eyebrow">
                 <span className="menu-wipe-mask">
-                  <span className="menu-wipe-label">Professional sound & lighting</span>
+                  <span className="menu-wipe-label">{copy.menuKicker}</span>
                 </span>
               </p>
               <p>
-                <span className="menu-note-line">From live stages</span>
+                <span className="menu-note-line">{copy.menuFirst}</span>
                 <br />
-                <span className="menu-note-line">to the spaces we share.</span>
+                <span className="menu-note-line">{copy.menuSecond}</span>
               </p>
             </div>
           </div>

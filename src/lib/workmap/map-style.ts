@@ -122,7 +122,7 @@ function geography(source: string, regional: boolean, ground: string): LayerSpec
 
 let protocolInstalled = false;
 
-export function createMapStyle(assetBase: URL, ground: string): StyleSpecification {
+export function createMapStyle(assetBase: URL, ground: string, international = false): StyleSpecification {
   if (!protocolInstalled) {
     const protocol = new Protocol();
     const archive = new URL('balkans.pmtiles', assetBase).href;
@@ -131,9 +131,18 @@ export function createMapStyle(assetBase: URL, ground: string): StyleSpecificati
     protocolInstalled = true;
   }
   const tiles = [`pmtiles://${new URL('balkans.pmtiles', assetBase).href}/{z}/{x}/{y}`];
+  // Load global geography only once work exists outside the bundled regional tiles.
+  const abroad: LayerSpecification[] = international ? [
+    { id: 'world-water', type: 'fill', source: 'world', 'source-layer': 'water', paint: { 'fill-color': '#181e25' } },
+    { id: 'world-boundaries', type: 'line', source: 'world', 'source-layer': 'boundary',
+      filter: ['<=', ['get', 'admin_level'], 4], paint: { 'line-color': '#767676', 'line-width': 0.6 } },
+    { id: 'world-roads', type: 'line', source: 'world', 'source-layer': 'transportation', minzoom: 7,
+      paint: { 'line-color': '#777', 'line-opacity': 0.35, 'line-width': 0.7 } },
+  ] : [];
   return {
     version: 8,
     sources: {
+      ...(international ? { world: { type: 'vector' as const, url: 'https://tiles.openfreemap.org/planet' } } : {}),
       region: { type: 'vector', tiles, minzoom: 5, maxzoom: 10, bounds: [17.1, 39.5, 25, 45] },
       detail: { type: 'vector', tiles, minzoom: 11, maxzoom: 14, bounds: [19.2, 40.96, 22.06, 43.15] },
       'city-lights': {
@@ -145,6 +154,7 @@ export function createMapStyle(assetBase: URL, ground: string): StyleSpecificati
     },
     layers: [
       { id: 'ground', type: 'background', paint: { 'background-color': ground } },
+      ...abroad,
       ...geography('region', true, ground),
       ...geography('detail', false, ground),
       {

@@ -7,7 +7,7 @@ import ServiceCard from "../components/ui/ServiceCard.astro";
 import WorkAtlas from "../components/workmap/WorkAtlas";
 import Equipment from "../components/home/Equipment.astro";
 import Partners from "../components/home/Partners.astro";
-import { caseStudies, featuredProjects, heroSlides, services, site } from "../lib/content";
+import { copy, caseStudies, featuredProjects, heroSlides, services, site } from "../lib/content";
 import { browserPhoto } from "../lib/images";
 import "../styles/home.css";
 import "../styles/reveal.css";
@@ -19,12 +19,12 @@ const slides = await Promise.all(
     durationMs: slide.durationMs,
   })),
 );
-const banners = featuredProjects.map(({ slug, slide, position }) => {
+const banners = await Promise.all(featuredProjects.map(async ({ slug, slide, position, headline, caption, banner }) => {
   const project = caseStudies.find((study) => study.slug === slug);
-  const photo = slide ? slides.find((item) => item.id === slide) : project?.photos?.[0];
+  const photo = banner ? await browserPhoto(banner) : slide ? slides.find((item) => item.id === slide) : project?.photos?.[0];
   if (!project || !photo) throw new Error(`Missing featured project or photograph for ${slug}`);
-  return { slug, title: project.title, city: project.city, photo: position ? { ...photo, position } : photo };
-});
+  return { slug, title: headline || project.title, city: caption || project.city, photo: position ? { ...photo, position } : photo };
+}));
 const { initialArticleSlug, title } = Astro.props;
 ---
 
@@ -40,7 +40,7 @@ const { initialArticleSlug, title } = Astro.props;
   <StoriesCarousel stories={banners} client:visible={{ rootMargin: "400px" }} />
   <section class="section wrap" id="services" aria-labelledby="services-title">
     <div class="section-heading">
-      <h2 id="services-title" data-home-reveal="title">Our Services</h2>
+      <h2 id="services-title" data-home-reveal="title">{copy.servicesTitle}</h2>
     </div>
     <div class="services-grid">
       {

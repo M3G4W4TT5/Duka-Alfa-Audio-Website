@@ -1,4 +1,5 @@
 ---
+import { copy, artwork } from "../lib/content";
 import Header from "../components/chrome/Header";
 import Footer from "../components/chrome/Footer.astro";
 import PageEntry from "../components/chrome/PageEntry.astro";
@@ -11,8 +12,8 @@ interface Props {
   pinHeader?: boolean;
 }
 const {
-  title = "Duka Alfa Audio",
-  description = "Professional sound and lighting. Event production, installations, equipment sales, rental and bespoke home audio.",
+  title = copy.siteName,
+  description = copy.description,
   home = false,
   showFooter = true,
   pinHeader = false,
@@ -27,13 +28,13 @@ const {
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#080808" />
-    <link rel="icon" type="image/svg+xml" href="/identity/mark.svg" />
-    <title>{title} — Duka Alfa Audio design review</title>
+    <link rel="icon" href={artwork.favicon ?? "/identity/mark.svg"} />
+    <title>{title} — {copy.titleSuffix}</title>
     <PageEntry />
   </head>
   <body>
     <div class="menu-transition-veil" aria-hidden="true"></div>
-    <a href="#main" class="skip">Skip to content</a>
+    <a href="#main" class="skip">{artwork.skipLabel}</a>
     <Header home={home} pinned={pinHeader} client:load />
     <main id="main" class:list={{ "main-over-footer": home }} tabindex="-1">
       <slot />

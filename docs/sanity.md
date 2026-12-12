@@ -1,0 +1,45 @@
+# Editing Duka
+
+Open [Duka in the Sanity portal](https://www.sanity.io/@opprqcjph/studio/l08qf3amqfavl7lbh1ttfzz7) with a Duka project account. The same [hosted Studio](https://duka-alfa-audio.sanity.studio/) works directly.
+
+## Update the homepage
+
+- **Home & introduction** contains the hero, slide timing and the short About section. Drag photos to change order. Use the crop and hotspot controls to keep the subject visible on different screens.
+- **Featured projects** selects existing Work projects. Publish the project first, then add a banner and drag it into position. Leaving the banner image, title and location blank uses the first project photo, project name and city. You can override any of them independently.
+- **Services** stores each tile, popup photo, extra text blocks and contact destination. Enable the product fit for transparent cutouts.
+- **Equipment** contains reorderable categories with individual products. **Partners** contains the website, description and logo on dark and white backgrounds. If the second logo is blank the site makes a black copy.
+- **Navigation & site settings** manages the menu, phone button, search description, title and optional brand artwork. Leave artwork empty to keep the original assets. The animated intro uses the original Duka stencil. Choose a matching transparent D for header overrides.
+- **Contact, socials & footer** manages the form labels, footer art, credit and social URLs. WhatsApp also updates the header. The form remains disabled for this review. Service providers, inbox addresses and credentials belong outside the CMS.
+- **Privacy, legal & 404** and **Story archive** edit the supporting pages. The archive preserves the original standalone story links under `/stories/`.
+
+## Select a photo
+
+In any photo field, open the image options and choose **Duka image library**. Search by event, client, equipment brand or file name, or choose a category and album. **Website & uploads** includes existing site images and subsequent Studio uploads. Choose the image and enter a description for its specific use. The Drive library is a one-time import. Future additions can be uploaded directly to Sanity. Images in this public dataset can be retrieved by URL even before a page uses them. Keep private media out.
+
+## Add a Work project
+
+1. Under **Work projects**, create a project. Fill in the project name, generate the page address, choose the list category, city and position. Lower numbers appear earlier. For recurring events, use the same series name and category, then enter the year.
+2. Open **Map pin**. Jump to the region, zoom and click the venue. Drag the red pin to refine it or enter the coordinates manually. Shortcuts move the camera. Use the approximate option when needed.
+3. **Intelligence view** controls what appears around the selected pin. Use short copy, tags and the full gallery, selected images or no photos. One selected image gives one frame. Two or more give rotating frames. The full article stays accessible.
+4. Fill out **Full story** and **Photos**. Drag gallery images into order. The first opens the article. Set optional credit and equipment information as appropriate.
+5. Publish and check the rebuilt preview. Keep published addresses stable. Remove a featured reference before retiring a project.
+
+## Extend the timeline
+
+Open **About timeline** and add a chapter. Enter the year, headline, text and photo. Use **Automatic** to vary the image frame and position as chapters are added. Choose a specific treatment to override it. The final automatic chapter fills the screen. Drag a chapter to change reading order. Use the optional extra column for notes. Only one note can have the founder’s signature. Desktop uses horizontal scrolling when the columns fit. Small screens and long copy use a vertical sequence.
+
+## Tune the particles
+
+**Chladni particles** has a pointer-driven menu and automatic footer. Increasing the visible area zooms out. The centre controls are percentages of the frame. The range sets the number of resonances above the starting frequency. The footer interval controls how quickly it travels to the next one. Use Reset to restore each value. Publish and check the review site to see the motion.
+
+## Build and hosting
+
+The Studio and website use project `udcr08ja`, dataset `production`. The site reads one published snapshot per build. Local overrides are in the example environment files. No API token is needed to read the public site. Drafts never appear in the build. Content changes are picked up on the next build, so wait for the Pages deployment to finish.
+
+The Sanity webhook for review targets only the Cloudflare Pages branch `review/sanity-studio`. Keep the deploy hook URL in provider settings. Check the latest webhook attempt and the matching Cloudflare deployment if a change is delayed. Retry the branch deployment in Pages if needed. Switching to production requires separate approval and a hook targeting the approved branch.
+
+Use `npm run studio:dev` for local Studio work and `npm run studio:build` to build it. Run `npx sanity schemas validate` and `npx sanity documents validate` inside `studio/` with the Duka project account. Deploy changes from there with `npx sanity deploy --schema-required`. The CLI config points to the registered Duka app. Use a project-scoped deploy credential in an authorised environment only.
+
+`node scripts/sanity/seed.mjs` performs a dry run of the original site import. With the explicit `--publish` flag and an editor credential in the process environment it creates missing initial documents. It skips existing IDs and drafts. Do not use the importer for routine updates. It could recreate intentionally retired entries. The extra Drive collection is managed separately in Sanity.
+
+Run `node --test scripts/sanity/content.test.mjs` for projection checks. Run `npm run check` and `npm run build` before reviewing site changes.

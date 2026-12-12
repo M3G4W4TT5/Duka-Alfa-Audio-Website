@@ -8,8 +8,18 @@
 .partners-grid {
   margin-top: 3rem;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 2.5rem;
+}
+.partner {
+  grid-column: span 2;
+}
+/* Two tracks per logo preserve the original widths and centre half-column offsets. */
+@media (width > 700px) {
+  .partner:nth-child(4n+1):nth-last-child(1) { grid-column-start: 4; }
+  .partner:nth-child(4n+1):nth-last-child(2) { grid-column-start: 3; }
+  .partner:nth-child(4n+1):nth-last-child(3) { grid-column-start: 2; }
+  .partner:nth-child(4n+1):nth-last-child(-n+3) { grid-column-end: span 2; }
 }
 .partner-tile,
 .partner-fill {
@@ -54,9 +64,10 @@
 }
 @media (max-width: 700px) {
   .partners-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
   }
+  .partner:nth-child(odd):last-child { grid-column: 2 / span 2; }
   .partner-tile {
     min-height: 110px;
   }

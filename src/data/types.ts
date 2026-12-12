@@ -23,6 +23,7 @@ export interface Service {
   summary: string;
   photo?: Photo;
   parent?: string;
+  product?: boolean;
 }
 export interface Story {
   slug: string;
