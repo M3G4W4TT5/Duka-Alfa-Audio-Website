@@ -284,9 +284,10 @@ export default function Header({ home = false, pinned = false }: Props) {
         <canvas className="menu-particles" width="0" height="0" aria-hidden="true" />
         <nav className="navigation-scroll" aria-label="Main navigation">
           <div className="overlay-content">
-            <div className="menu-links">
+            <div className="menu-links" style={{ "--menu-rows": Math.ceil(navigation.length / 2) } as CSSProperties}>
               {navigation.map((item, index) => (
-                <a key={item.href} href={item.href} style={{ "--order": index } as CSSProperties}>
+                <a key={item.href} href={item.href} style={{ "--order": index } as CSSProperties}
+                  {...(/^https?:\/\//i.test(item.href) && { target: "_blank", rel: "noopener noreferrer" })}>
                   <span className="menu-wipe-mask">
                     <span className="menu-wipe-label hover-underline">{item.label}</span>
                   </span>

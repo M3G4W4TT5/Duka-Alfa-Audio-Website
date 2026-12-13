@@ -13,7 +13,7 @@ const { landing = false } = Astro.props;
 ---
 
 <footer class:list={["site-footer", { "landing-footer": landing }]}>
-  <FooterChladni client:visible />
+  <FooterChladni client:visible={{ rootMargin: "600px" }} />
   {landing && <Contact />}
   <div class="footer-details wrap">
     <div class="footer-top">
@@ -38,7 +38,7 @@ const { landing = false } = Astro.props;
           </li>
         ))}
       </ul>
-      <a class="designer-credit" href={copy.designerHref}>
+      <a class="designer-credit" href={copy.designerHref} target="_blank" rel="noopener noreferrer">
         <span class="hover-underline">{copy.designedBy}</span>
         <span class="designer-logo">
           <img
@@ -57,18 +57,3 @@ const { landing = false } = Astro.props;
     </nav>
   </div>
 </footer>
-
-<script>
-  const footer = document.querySelector<HTMLElement>(".landing-footer");
-  if (footer) {
-    const alignReveal = () => {
-      const viewportHeight = document.documentElement.clientHeight;
-      const footerHeight = footer.getBoundingClientRect().height;
-      // Keep the top reachable when the footer is taller than the viewport.
-      footer.style.setProperty("--footer-bottom", `${Math.min(0, viewportHeight - footerHeight)}px`);
-    };
-    alignReveal();
-    new ResizeObserver(alignReveal).observe(footer);
-    window.addEventListener("resize", alignReveal);
-  }
-</script>

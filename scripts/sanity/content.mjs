@@ -1,6 +1,8 @@
 import { createClient } from '@sanity/client';
 import { loadEnv } from 'vite';
 import { labels, layouts, categories, artworkFields } from '../../studio/sections.ts';
+import { publicContact, reelCopy } from '../../src/data/home.ts';
+import { copy as defaults } from '../../src/data/editorial.ts';
 
 const invalid = (message) => {
   throw Error('Sanity • ' + message);
@@ -74,6 +76,7 @@ export function projectContent(docs, projectId, dataset) {
       copy[key] = key.endsWith('Logo') ? photo(field).image.src : key.endsWith('Href') ? link(field) : field;
     }
   }
+  copy.featuredTitle = doc('featured').featuredTitle || defaults.featuredTitle;
   const settings = doc('settings');
   const artwork = Object.fromEntries(
     Object.keys(artworkFields).map((key) => [
@@ -85,7 +88,8 @@ export function projectContent(docs, projectId, dataset) {
   artwork.locatorAlt = settings.locatorAlt || 'Berlin and Switzerland, northwest of the Balkan project area.';
   artwork.skipLabel = settings.skipLabel || 'Skip to content';
   const home = doc('home');
-  const social = array(doc('contact').social, 'social links').map(({ label, href, icon, artwork }) => ({
+  const contact = doc('contact');
+  const social = array(contact.social, 'social links').map(({ label, href, icon, artwork }) => ({
     label,
     href: link(href),
     icon,
@@ -95,6 +99,10 @@ export function projectContent(docs, projectId, dataset) {
     name: copy.siteName,
     heroTitle: required(home.heroTitle, 'headline'),
     heroMessage: required(home.heroMessage, 'intro'),
+    reelTitle: home.reelTitle || reelCopy.reelTitle,
+    reelMessage: home.reelMessage || reelCopy.reelMessage,
+    phone: contact.phone || publicContact.phone,
+    email: contact.email || publicContact.email,
     heroIntervalMs: home.heroIntervalMs,
     about: array(home.about, 'About').map((p) => p.text),
     social,
@@ -120,26 +128,23 @@ export function projectContent(docs, projectId, dataset) {
     { slug: s._key, product: s.product, title: s.title, summary: s.summary, photo: photo(s.photo) },
     ...(s.details ?? []).map((d) => ({ parent: s._key, slug: d._key, title: d.title, summary: d.text })),
   ]);
-  const equipmentGroups = array(doc('equipment').groups, 'equipment').map(({ title, summary, items }) => ({
+  const brand = (item) => ({
+    name: required(item.name, 'brand name'),
+    logo: photo(item.logo).image.src,
+    lightBackgroundLogo: item.lightBackgroundLogo?.asset ? photo(item.lightBackgroundLogo).image.src : undefined,
+    website: link(item.website),
+  });
+  const equipmentGroups = array(doc('equipment').groups, 'equipment').map(({ title, summary, brandSet, brands }) => ({
     title,
     summary,
-    items: array(items, title).map(({ name, description, photo: p }) => ({
-      name,
-      description,
-      photo: p?.asset ? photo(p) : undefined,
-    })),
+    brandSet,
+    brands: brands?.map(brand),
   }));
-  const partners = array(doc('partners').items, 'partners').map((p) => ({
-    name: p.name,
-    website: link(p.website),
-    relationship: p.relationship,
-    detail: p.detail,
-    logo: photo(p.logo).image.src,
-    lightBackgroundLogo: p.lightBackgroundLogo?.asset ? photo(p.lightBackgroundLogo).image.src : undefined,
-  }));
+  const partners = array(doc('partners').items, 'partners').map(brand);
   const chapters = array(doc('timeline').chapters, 'timeline');
   const history = chapters.map((c, index) => ({
     year: c.year,
+    yearLabel: c.yearLabel,
     title: c.title,
     text: c.text,
     note: c.note?.title ? c.note : undefined,
@@ -201,7 +206,7 @@ export function projectContent(docs, projectId, dataset) {
     };
   });
   const chosen = new Set();
-  const featuredProjects = array(doc('featured').projects, 'featured projects').map((f) => ({
+  const featuredProjects = array(doc('featured').projects, 'featured projects').slice(0, 6).map((f) => ({
     slug: uniqueSlug(projects.get(f.project?._ref), chosen),
     banner: f.banner?.asset ? photo(f.banner) : undefined,
     headline: f.headline,

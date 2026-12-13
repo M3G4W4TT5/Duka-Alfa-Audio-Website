@@ -4,6 +4,14 @@ import { introPlate } from "../../data/intro-plate";
 import { prepareArrival } from "./intro-arrival";
 import { introMark } from "./intro-mark";
 
+// Concentrate both axes near the usual resting area, a little left of
+// centre. Keep the centre resonance and the full top-to-bottom range.
+export function introHeight(x: number, y: number) {
+  const vertical = Math.atan(8 * (y - .5)) / Math.atan(4);
+  const horizontal = (Math.atan(10 * (x - .45)) - Math.atan(.5)) / (Math.atan(4.5) + Math.atan(.5));
+  return .5 + .5 * vertical + .4 * horizontal * (1 - Math.abs(vertical));
+}
+
 export interface IntroSimulation {
   assemble(done: () => void): void;
   drive(x: number | undefined, y: number | undefined, vibrate: boolean): void;
@@ -90,10 +98,16 @@ export async function prepareIntro(stage: HTMLDivElement, signal: AbortSignal,
         if (!running) {
           running = true;
           plate.setActive(true);
-          // The first sample after waking only primes the simulator's pointer.
-          plate.movePointer({ clientX: rect.left + rect.width * .5, clientY: rect.top + rect.height * .5 + (y === .5 ? 1 : 0) });
         }
-        plate.movePointer({ clientX: rect.left + rect.width * x, clientY: rect.top + rect.height * y });
+        const clientX = rect.left + rect.width * x;
+        const height = introHeight(x, y);
+        // The first sample after leaving only aims the lamp. Prime the drive,
+        // tune it, then return the lamp to the actual cursor without retuning.
+        plate.leavePointer();
+        plate.movePointer({ clientX, clientY: rect.top + (height > .5 ? 0 : rect.height) });
+        plate.movePointer({ clientX, clientY: rect.top + rect.height * height });
+        plate.leavePointer();
+        plate.movePointer({ clientX, clientY: rect.top + rect.height * y });
         if (vibrate && motion.spread.value === 1) settle();
       },
       pause,

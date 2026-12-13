@@ -128,7 +128,7 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
     window.addEventListener("pointermove", (event) => {
       if (leaving || !available() || event.pointerType === "touch" || !event.isPrimary || event.buttons) return;
       pointer = {
-        x: event.clientX / innerWidth,
+        x: Math.min(1, Math.max(0, event.clientX / innerWidth)),
         y: Math.min(1, Math.max(0, event.clientY / Math.max(1, innerHeight - 1))),
       };
       update();

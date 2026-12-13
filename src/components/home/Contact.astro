@@ -1,17 +1,39 @@
 ---
-import { copy } from "../../lib/content";
+import { Mail, Phone } from "lucide-react";
+import { site, copy } from "../../lib/content";
+import { socialPaths } from "../chrome/social-paths";
 import "./contact.css";
+
+const whatsApp = site.social.find(item => (item.icon ?? item.label.toLowerCase()) === "whatsapp");
 ---
 
-<section class="contact wrap" aria-labelledby="contact-title">
+<section class="contact wrap" id="contact" aria-labelledby="contact-title">
   <div class="contact-intro">
     <h2 id="contact-title">
       {copy.contactTitle.split("\n").map((line, i) => <>{i > 0 && <br />}{line}</>)}
     </h2><p class="muted">
       {copy.contactMessage}
     </p>
+    <address class="contact-links">
+      <a class="contact-link" href={`mailto:${site.email}`}>
+        <Mail size={20} aria-hidden="true" />
+        <span class="hover-underline">{site.email}</span>
+      </a>
+      <div class="contact-phone">
+        <a class="contact-link" href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>
+          <Phone size={20} aria-hidden="true" />
+          <span class="hover-underline">{site.phone}</span>
+        </a>
+        {whatsApp && <a class="contact-whatsapp" href={whatsApp.href} target="_blank" rel="noopener noreferrer"
+          aria-label="Message Duka on WhatsApp (opens in a new tab)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={socialPaths.whatsapp} />
+          </svg>
+        </a>}
+      </div>
+    </address>
   </div>
-  <form action="/api/contact" method="post">
+  <form action="/api/contact" method="post" aria-describedby="contact-status">
     <div class="contact-fields">
       <label
         >{copy.nameLabel}<input
@@ -20,7 +42,6 @@ import "./contact.css";
           required
           minlength="2"
           maxlength="100"
-          disabled
         /></label
       ><label
         >{copy.emailLabel}<input
@@ -29,7 +50,6 @@ import "./contact.css";
           autocomplete="email"
           required
           maxlength="200"
-          disabled
         /></label
       >
     </div>
@@ -39,12 +59,14 @@ import "./contact.css";
         rows="5"
         required
         minlength="10"
-        maxlength="5000"
-        disabled></textarea></label
+        maxlength="5000"></textarea></label
     >
     <p class="contact-privacy">
       {copy.privacyPrompt} <a href="/privacy/">{copy.privacyLink}</a>.
     </p>
-    <button class="button" type="submit" disabled>{copy.sendLabel}</button>
+    <div class="contact-send">
+      <button class="button" type="submit" disabled>{copy.sendLabel}</button>
+      <span id="contact-status">Sending is unavailable. Please email or call us.</span>
+    </div>
   </form>
 </section>

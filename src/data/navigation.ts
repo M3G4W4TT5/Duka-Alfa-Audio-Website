@@ -4,6 +4,5 @@ export const navigation = [
   { label: "Services", href: "/#services" },
   { label: "Work", href: "/#workmap" },
   { label: "Equipment", href: "/#equipment" },
-  { label: "Partners", href: "/#partners" },
   { label: "Contact", href: "/#contact" },
 ];

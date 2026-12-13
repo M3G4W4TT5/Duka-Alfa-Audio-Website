@@ -36,12 +36,15 @@ export interface Story {
   gallery?: Photo[];
   contribution?: string;
 }
-export interface Partner {
+export interface Brand {
   name: string;
   logo: string;
   lightBackgroundLogo?: string;
+  monochrome?: boolean;
   website: string;
-  relationship: string;
+}
+export interface Partner extends Brand {
+  relationship?: string;
   detail?: string;
 }
 interface EquipmentItem {
@@ -52,5 +55,7 @@ interface EquipmentItem {
 export interface EquipmentGroup {
   title: string;
   summary: string;
-  items: EquipmentItem[];
+  brandSet?: string;
+  brands?: Brand[];
+  items?: EquipmentItem[];
 }

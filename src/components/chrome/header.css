@@ -317,7 +317,7 @@
 .menu-links {
   --reveal-offset: -100%;
   display: grid;
-  grid-template-rows: repeat(4, minmax(44px, auto));
+  grid-template-rows: repeat(var(--menu-rows), minmax(44px, auto));
   grid-auto-flow: column;
   align-items: center;
   gap: clamp(0px, 1.4dvh, 18px) 1.25rem;

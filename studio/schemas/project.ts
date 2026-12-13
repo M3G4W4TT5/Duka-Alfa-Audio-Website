@@ -237,7 +237,7 @@ export const projectObjects = [
         to: [{ type: 'project' }],
         validation: (r) => r.required(),
       }),
-      picture('banner', 'Custom banner (optional)', true),
+      picture('banner', 'Custom card photo (optional)', true),
       line('headline', 'Title override', undefined, true, 'Leave blank to show the project name.'),
       line('caption', 'Location override', undefined, true, 'Leave blank to show the project city.'),
     ],

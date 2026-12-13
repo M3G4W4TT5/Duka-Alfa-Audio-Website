@@ -271,11 +271,11 @@ function MapCredits({ expanded, onToggle }: { expanded: boolean; onToggle: () =>
   return (
     <aside className="map-credits" aria-label="Map data">
       {expanded && <div className="map-credits__notice" id="map-data-credits">
-        <a href="https://www.openstreetmap.org/copyright" aria-label="Copyright OpenStreetMap contributors">
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" aria-label="Copyright OpenStreetMap contributors (opens in a new tab)">
           <span className="map-credits__copyright" aria-hidden="true">C</span> OpenStreetMap contributors</a>
         <span className="map-credits__separator" aria-hidden="true" />
-        {international && <><a href="https://openfreemap.org/">OpenFreeMap</a> <a href="https://openmaptiles.org/">OpenMapTiles</a></>}
-        <a href="https://docs.protomaps.com/basemaps/downloads">Protomaps</a>
+        {international && <><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a></>}
+        <a href="https://docs.protomaps.com/basemaps/downloads" target="_blank" rel="noopener noreferrer">Protomaps</a>
       </div>}
       <button
         className="map-credits__button"
@@ -535,7 +535,9 @@ export default function CaseMap({
     }
     if (command.kind === 'resume') return;
     if (command.kind === 'zoom') {
-      if (journeyRef.current) closeInspection();
+      // Release both a completed selection and an in-flight one, including
+      // the selected pin's zoom floor, before choosing the new zoom.
+      closeInspection();
       map.stop();
       map.zoomTo(clamp(map.getZoom() + command.delta, map.getMinZoom(), map.getMaxZoom()), {
         duration: reducedMotion() ? 0 : 280,

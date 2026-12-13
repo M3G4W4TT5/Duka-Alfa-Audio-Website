@@ -26,7 +26,7 @@ function fixture() {
   });
   docs.serviceList.items = [{ _key: 'main', photo: image(), details: [{ _key: 'second', text: 'Related' }] }];
   docs.equipment.groups = [{ title: 'Sound', items: [{ name: 'Speaker' }] }];
-  docs.partners.items = [{ logo: image(), website: 'https://example.org' }];
+  docs.partners.items = [{ name: 'Audio', logo: image(), website: 'https://example.org' }];
   docs.timeline.chapters = [{ year: 2025, layout: 'auto', photo: image() }];
   docs.project = {
     _type: 'project',
@@ -45,6 +45,76 @@ function fixture() {
   return docs;
 }
 const render = (docs) => projectContent(Object.values(docs), 'test', 'production');
+
+test('published service order, photos, navigation and equipment selections come directly from Sanity', () => {
+  const docs = fixture();
+  docs.serviceList.servicesTitle = 'What we do';
+  docs.serviceList.items = ['Rental', 'Installations', 'Sales & Distribution', 'Event Production'].map(
+    (title, i) => ({ title, _key: String(i), photo: image(i === 1 ? 'newphoto' : 'service') }),
+  );
+  docs.settings.navigation.push({ label: 'Our gear', href: '/#equipment' });
+  docs.equipment.groups[0].brandSet = 'Audio';
+  docs.equipment.groups.push({
+    title: 'Stage',
+    brandSet: 'Stage',
+    brands: [{ name: 'Example', logo: image('custom'), website: 'https://example.org/' }],
+  });
+  const before = structuredClone(docs);
+  const page = render(docs);
+  assert.deepEqual(docs, before);
+  assert.equal(page.copy.servicesTitle, 'What we do');
+  assert.deepEqual(page.services.map((s) => s.title), ['Rental', 'Installations', 'Sales & Distribution', 'Event Production']);
+  assert.match(page.services[1].photo.image.src, /newphoto-/);
+  assert.deepEqual(page.navigation, docs.settings.navigation);
+  assert.equal(page.equipmentGroups[0].title, 'Sound');
+  assert.equal(page.equipmentGroups[0].brandSet, 'Audio');
+  assert.match(page.equipmentGroups[1].brands[0].logo, /custom-/);
+});
+
+test('Audio and custom brands support optional artwork for the white sweep', () => {
+  const docs = fixture();
+  docs.partners.items[0].lightBackgroundLogo = image('workpro');
+  docs.equipment.groups[0].brands = [
+    { name: 'One', logo: image(), website: 'https://example.org/', lightBackgroundLogo: image('custom') },
+    { name: 'Two', logo: image(), website: 'https://example.org/' },
+  ];
+  const { partners, equipmentGroups } = render(docs);
+  assert.match(partners[0].lightBackgroundLogo, /workpro-/);
+  assert.match(equipmentGroups[0].brands[0].lightBackgroundLogo, /custom-/);
+  assert.equal(equipmentGroups[0].brands[1].lightBackgroundLogo, undefined);
+});
+
+test('published reel copy, public contact details and timeline labels remain editable independently', () => {
+  const docs = fixture();
+  Object.assign(docs.home, { reelTitle: 'New reel', reelMessage: 'New subtitle' });
+  Object.assign(docs.contact, { email: 'test@example.org', phone: '+123456789' });
+  Object.assign(docs.timeline.chapters[0], {
+    yearLabel: '2025–2026',
+    note: { title: 'Events', text: 'First\nSecond', asList: true },
+  });
+  const { site, history } = render(docs);
+  assert.equal(site.heroTitle, 'Duka');
+  assert.equal(site.heroMessage, 'Intro');
+  assert.equal(site.reelTitle, 'New reel');
+  assert.equal(site.reelMessage, 'New subtitle');
+  assert.equal(site.email, 'test@example.org');
+  assert.equal(site.phone, '+123456789');
+  assert.equal(history[0].yearLabel, '2025–2026');
+  assert.equal(history[0].note.asList, true);
+});
+
+test('the carousel uses the first six projects in the editor’s chosen order', () => {
+  const docs = fixture();
+  docs.featured.featuredTitle = 'Selection';
+  for (let i = 1; i < 7; i++) {
+    const id = 'show-' + i;
+    docs[id] = { ...docs.project, _id: id, slug: { current: id } };
+    docs.featured.projects.unshift({ project: { _ref: id } });
+  }
+  const page = render(docs);
+  assert.equal(page.copy.featuredTitle, 'Selection');
+  assert.deepEqual(page.featuredProjects.map((p) => p.slug), ['show-6', 'show-5', 'show-4', 'show-3', 'show-2', 'show-1']);
+});
 
 test('hero videos keep their poster, position and place in the reel', () => {
   const docs = fixture();

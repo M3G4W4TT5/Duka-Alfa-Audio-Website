@@ -1,39 +1,61 @@
-.stories-shell {
-  position: relative;
-  --banner-inset: max(var(--page-gutter), (100% - var(--content-width)) / 2);
-  --banner-bottom: clamp(2rem, 9svh, 6.5rem);
+.stories-shell { position: relative; }
+.story-bar,
+.story-controls {
+  display: flex;
+  align-items: center;
+}
+.story-bar {
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: clamp(1.25rem, 3vw, 2.5rem);
+}
+.story-bar h2 { margin: 0; }
+.story-controls { gap: .35rem; }
+.story-controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff40;
+  padding: 0;
+  background: transparent;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.story-controls button:is(:hover, :focus-visible) {
+  background: white;
+  color: var(--color-bg);
 }
 .stories-track {
+  --cards: 3;
+  --gap: clamp(.75rem, 1.4vw, 1.5rem);
+  position: relative;
   display: flex;
+  gap: var(--gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   cursor: grab;
 }
-.stories-track::-webkit-scrollbar {
-  display: none;
-}
-.stories-track.is-dragging {
-  scroll-snap-type: none;
-}
-.stories-track.is-dragging a {
-  cursor: grabbing;
-}
+.stories-track::-webkit-scrollbar { display: none; }
+.stories-track.is-dragging { scroll-snap-type: none; }
+.stories-track.is-dragging a { cursor: grabbing; }
 .story-slide {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: space-between;
   user-select: none;
-  flex: 0 0 100%;
+  flex: 0 0 calc((100% + var(--gap)) / var(--cards) - var(--gap));
   min-width: 0;
-  height: 100svh;
-  min-height: 26rem;
+  min-height: clamp(19rem, 24vw, 23rem);
+  padding: clamp(1.2rem, 2vw, 2rem);
+  gap: 4rem;
   overflow: clip;
   scroll-snap-align: start;
   isolation: isolate;
 }
-.story-photo,
-.story-shade {
+.story-slide:focus-within { outline: 2px solid white; outline-offset: -2px; }
+.story-photo, .story-shade {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -42,53 +64,38 @@
 .story-photo {
   object-fit: cover;
   z-index: -2;
+  transition: transform 650ms cubic-bezier(.22,.72,.24,1);
 }
+.story-slide:is(:hover, :focus-within) .story-photo { transform: scale(1.045); }
 .story-shade {
   z-index: -1;
-  background: linear-gradient(0deg, #000e, #0005 46%, transparent 76%);
+  background: linear-gradient(0deg, #000000f5, #00000096 36%, transparent 68%, #0009);
 }
-.story-copy {
-  min-width: 0;
-  margin: 0 calc(var(--banner-inset) + 10rem) var(--banner-bottom) var(--banner-inset);
+.story-meta {
+  font: 500 .75rem/1.3 "FK Grotesk Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
 }
-/* Keep one keyboard stop and stretch its hit area to the positioned slide. */
 .story-copy a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.story-copy h2 {
-  font-size: clamp(2.3rem, min(6.7vw, 11svh), 6.5rem);
-  letter-spacing: -.05em;
-  line-height: .98;
-  max-width: 15em;
+.story-copy h3 {
+  font-size: clamp(1.65rem, 2.3vw, 2.35rem);
+  letter-spacing: -.035em;
+  font-weight: 700;
+  line-height: 1.04;
   text-wrap: balance;
-  margin-bottom: 1.5rem;
+  margin-bottom: .85rem;
   overflow-wrap: anywhere;
 }
-.story-controls {
-  position: absolute;
-  right: var(--banner-inset);
-  bottom: calc(var(--banner-bottom) - 9px);
-  display: flex;
-  gap: .5rem;
-  align-items: center;
-  font-size: .8rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .06em;
+.story-copy .menu__link { gap: .4rem; font-size: .73rem; }
+@media (max-width: 1039px) {
+  .stories-track { --cards: 2; }
 }
-.story-controls button {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  transition: background var(--motion-fast);
-}
-.story-controls button:hover { background: #ffffff24; }
-@media (max-width: 600px) {
-  .story-copy { margin-right: var(--banner-inset); }
-  .story-controls { gap: .2rem; }
+@media (max-width: 679px) {
+  .stories-track { --cards: 1; }
+  .story-slide { min-height: clamp(18rem, 80vw, 22rem); }
+  .story-bar h2 { font-size: clamp(1.5rem, 6vw, 2rem); }
 }

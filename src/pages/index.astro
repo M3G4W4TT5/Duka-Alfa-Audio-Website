@@ -6,7 +6,6 @@ import StoriesCarousel from "../components/home/StoriesCarousel";
 import ServiceCard from "../components/ui/ServiceCard.astro";
 import WorkAtlas from "../components/workmap/WorkAtlas";
 import Equipment from "../components/home/Equipment.astro";
-import Partners from "../components/home/Partners.astro";
 import { copy, caseStudies, featuredProjects, heroSlides, services, site } from "../lib/content";
 import { browserPhoto } from "../lib/images";
 import "../styles/home.css";
@@ -35,6 +34,8 @@ const { initialArticleSlug, title } = Astro.props;
     slides={slides}
     title={site.heroTitle}
     message={site.heroMessage}
+    reelTitle={site.reelTitle}
+    reelMessage={site.reelMessage}
     intervalMs={site.heroIntervalMs}
     client:load
   />
@@ -60,7 +61,6 @@ const { initialArticleSlug, title } = Astro.props;
     {initialArticleSlug && <script is:inline>document.getElementById("workmap").scrollIntoView({ behavior: "instant" });</script>}
   </section>
   <Equipment />
-  <Partners />
 </SiteLayout>
 
 <script>

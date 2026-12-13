@@ -1,9 +1,16 @@
 ---
-import { ChevronRight, ImageOff } from "lucide-react";
-import { equipmentGroups, copy } from "../../lib/content";
-import Photo from "../media/Photo.astro";
+import { ChevronRight } from "lucide-react";
+import { equipmentGroups, partners, copy } from "../../lib/content";
+import { equipmentBrands } from "../../data/brands";
+import { supplierLogoStyle } from "./equipment-logos";
 import "./equipment.css";
 import "./white-sweep.css";
+
+const brandSets = equipmentBrands(partners);
+const localLogos = new Set(Object.values(brandSets).flat().filter(b => b.monochrome).map(b => b.logo));
+const logoStyles = new Map(await Promise.all(
+  [...localLogos].map(async src => [src, await supplierLogoStyle(src)] as const)
+));
 ---
 
 <section
@@ -16,44 +23,66 @@ import "./white-sweep.css";
   </div>
   <div class="equipment-list">
     {
-      equipmentGroups.map((group) => (
-        <details class="equipment-group" name="equipment-categories">
-          <summary class="white-sweep-control">
-            {[false, true].map((fill) => (
-              <span class:list={["equipment-summary-content", { "white-sweep-fill": fill }]} aria-hidden={fill || undefined}>
-                <span class="equipment-summary-title">{group.title}</span>
-                <span class="equipment-summary">{group.summary}</span>
-                <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />
-              </span>
-            ))}
-          </summary>
-          <div class="equipment-panel">
-            <ul class="equipment-products" role="list">
-              {group.items.map((item) => (
-                <li class="equipment-product">
-                  <div class="equipment-photo">
-                    {item.photo ? (
-                      <Photo photo={item.photo} sizes="(min-width: 900px) 25vw, 50vw" />
-                    ) : (
-                      <ImageOff className="equipment-placeholder" size={28} strokeWidth={1.25} aria-hidden="true" />
-                    )}
-                  </div>
-                  <div class="equipment-product-copy">
-                    <h3>{item.name}</h3>
-                    {item.description && <p>{item.description}</p>}
-                  </div>
-                </li>
+      equipmentGroups.map((group) => {
+        const key = group.brandSet || group.title;
+        const brands = group.brands?.length ? group.brands : brandSets[key];
+        const audio = key === "Audio";
+        return (
+          <details class="equipment-group" name="equipment-categories" data-audio={audio || undefined}>
+            <summary class="white-sweep-control">
+              {[false, true].map((fill) => (
+                <span class:list={["equipment-summary-content", { "white-sweep-fill": fill }]} aria-hidden={fill || undefined}>
+                  <span class="equipment-summary-title">{group.title}</span>
+                  <span class="equipment-summary">{group.summary}</span>
+                  <ChevronRight className="icon equipment-chevron" size={20} aria-hidden="true" />
+                </span>
               ))}
-            </ul>
-          </div>
-        </details>
-      ))
+            </summary>
+            <div class="equipment-panel">
+              <div class="equipment-content">
+                {audio && (
+                  <div class="audio-intro">
+                    <p>{group.summary}</p>
+                    <img src="/identity/line-array.svg" width="276" height="184" loading="lazy" alt="" />
+                  </div>
+                )}
+                {brands?.length > 0 && (
+                  <>
+                    {audio && <h3 class="eyebrow">{copy.partnersTitle}</h3>}
+                    <ul class="equipment-brands" role="list" aria-label={`${group.title} brands`}>
+                      {brands.map(brand => (
+                        <li>
+                          <a class="equipment-brand white-sweep-control" data-monochrome={brand.monochrome || undefined}
+                            style={logoStyles.get(brand.logo)}
+                            href={brand.website} target="_blank" rel="noopener noreferrer"
+                            aria-label={`${copy.visit} ${brand.name} (opens in a new tab)`}>
+                            <img src={brand.logo} width="200" height="128" loading="lazy" alt={brand.name} />
+                            <span class="white-sweep-fill" aria-hidden="true">
+                              <img class:list={[{ "equipment-brand-dark": !brand.lightBackgroundLogo }]}
+                                src={brand.lightBackgroundLogo ?? brand.logo} width="200" height="128" loading="lazy" alt="" />
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </div>
+          </details>
+        );
+      })
     }
   </div>
 </section>
 
 <script>
   const list = document.querySelector("#equipment .equipment-list");
+  if (location.hash === "#partners") {
+    history.replaceState(history.state, "", "#equipment");
+    list?.querySelector("details[data-audio]")?.setAttribute("open", "");
+    document.getElementById("equipment")?.scrollIntoView({ behavior: "instant" });
+  }
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let nextGroup: HTMLDetailsElement | null = null;
   let isClosing = false;

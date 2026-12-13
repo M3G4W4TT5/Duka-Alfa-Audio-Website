@@ -24,7 +24,7 @@ const sections = {
   serviceList: ['Services', PanelsTopLeft],
   work: ['Work labels & map text', MapPinned],
   equipment: ['Equipment', Cable],
-  partners: ['Partners', Handshake],
+  partners: ['Audio brands', Handshake],
   contact: ['Contact, socials & footer', Contact],
   settings: ['Navigation & site settings', Settings],
   motion: ['Chladni particles', Waves],
@@ -91,8 +91,10 @@ export const documents = [
   section(
     'home',
     [
-      line('heroTitle', 'Headline', 'hero'),
-      body('heroMessage', 'Subtitle', 3, 'hero'),
+      line('heroTitle', 'Particle intro headline', 'hero'),
+      body('heroMessage', 'Particle intro subtitle', 3, 'hero'),
+      line('reelTitle', 'Slideshow headline', 'hero', true),
+      body('reelMessage', 'Slideshow subtitle', 3, 'hero', true),
       defineField({
         name: 'heroIntervalMs',
         title: 'Photo duration in milliseconds',
@@ -149,17 +151,19 @@ export const documents = [
     groups('timeline|Timeline', 'details|Page details'),
   ),
   section('featured', [
+    line('featuredTitle', 'Section heading', undefined, true),
     {
       ...list(
         'projects',
-        'Homepage banners',
+        'Project carousel',
         'feature',
-        'Choose a published Work project. Drag to reorder. Aim for five. An optional custom photo only changes this banner.',
+        'Choose up to six published Work projects. Drag to reorder. An optional custom photo only changes this card.',
       ),
       validation: (r) =>
         r
           .required()
           .min(1)
+          .max(6)
           .custom((v) => {
             const ids = (Array.isArray(v) ? v : [])
               .map((item) => (item as { project?: { _ref?: string } }).project?._ref)
@@ -186,7 +190,7 @@ export const documents = [
         'groups',
         'Categories',
         'gearGroup',
-        'Open a category to edit its products. Drag to change the order.',
+        'Edit the summary and brand selection of each category. Drag to reorder.',
         'catalog',
       ),
       ...ui('equipment', 'details'),
@@ -195,20 +199,22 @@ export const documents = [
       defineField({ name: 'brandName', type: 'string', hidden: true }),
       defineField({ name: 'brandLogo', type: 'image', hidden: true }),
     ],
-    groups('catalog|Categories & items', 'details|Heading'),
+    groups('catalog|Categories & brands', 'details|Heading'),
   ),
   section('partners', [
     ...ui('partners'),
     list(
       'items',
-      'Partner logos',
+      'Audio logos',
       'partner',
-      'Drag to reorder. The site centres the last row automatically.',
+      'These logos link directly to the brand websites in Equipment → Audio. Drag to reorder.',
     ),
   ]),
   section(
     'contact',
     [
+      line('phone', 'Public phone number', 'socials', true, 'Include the international country code.'),
+      defineField({ name: 'email', title: 'Public email address', type: 'string', group: 'socials', validation: (r) => r.email() }),
       {
         ...list(
           'social',

@@ -109,11 +109,14 @@ for (const [i, c] of caseStudies.entries()) {
 add('home', {
   heroTitle: site.heroTitle,
   heroMessage: site.heroMessage,
+  reelTitle: site.reelTitle,
+  reelMessage: site.reelMessage,
   heroIntervalMs: site.heroIntervalMs,
   slides: items(heroSlides, 'image', (slide) => ({ ...photo(slide), durationMs: slide.durationMs })),
   about: items(site.about, 'paragraph', (text) => ({ text })),
 });
 add('featured', {
+  featuredTitle: copy.featuredTitle,
   projects: items(featuredProjects, 'feature', (f) => {
     const slide = heroSlides.find((s) => s.id === f.slide);
     const cover = caseStudies.find((s) => s.slug === f.slug).photos[0];
@@ -144,6 +147,7 @@ add('work', {});
 add('equipment', {
   groups: items(equipmentGroups, 'gearGroup', (g) => ({
     ...g,
+    brandSet: g.brandSet || g.title,
     items: items(g.items, 'product', (p) => ({ ...p, photo: photo(p.photo) })),
   })),
 });
@@ -162,7 +166,7 @@ add('timeline', {
     note: c.note && { _type: 'passage', ...c.note },
   })),
 });
-add('contact', { social: items(site.social, 'social', (s) => ({ ...s, icon: s.label.toLowerCase() })) });
+add('contact', { phone: site.phone, email: site.email, social: items(site.social, 'social', (s) => ({ ...s, icon: s.label.toLowerCase() })) });
 add('settings', { navigation: items(navigation, 'menuLink', link) });
 add('pages', { privacy: notice(notices.privacy), legal: notice(notices.legal) });
 add('archive', {

@@ -4,12 +4,14 @@ Open [Duka in the Sanity portal](https://www.sanity.io/@opprqcjph/studio/l08qf3a
 
 ## Update the homepage
 
-- **Home & introduction** contains the hero, slide timing and the short About section. Drag slides in **Hero reel** to change their order. Use the crop and hotspot controls to keep the subject visible on different screens.
-- **Featured projects** selects existing Work projects. Publish the project first, then add a banner and drag it into position. Leaving the banner image, title and location blank uses the first project photo, project name and city. You can override any of them independently.
+- **Home & introduction** contains separate headline and subtitle fields for the particle intro and the following slideshow, slide timing and the short About section. Drag slides in **Hero reel** to change their order. Use the crop and hotspot controls to keep the subject visible on different screens.
+- **Featured projects** selects up to six different Work projects for the carousel. Publish the project first, then add a card and drag it into position. Leaving the card photo, title and location blank uses the first project photo, project name and city. You can override any of them independently.
 - **Services** stores each tile, popup photo, extra text blocks and contact destination. Enable the product fit for transparent cutouts.
-- **Equipment** contains reorderable categories with individual products. **Partners** contains the website, description and logo on dark and white backgrounds. If the second logo is blank the site makes a black copy.
+- **Equipment** contains reorderable categories. Choose a brand set for each one. **Audio brands** manages the shared audio logos and links. Add entries in **Custom logos** to replace a category’s entire set. Leave the list empty to use its defaults.
+  - Upload a transparent logo that reads clearly on black. For the closest match to the [existing artwork](equipment-logos.md), centre it on an 800 × 512 transparent canvas with the mark up to 592 pixels wide and 300 pixels tall.
+  - Hover and keyboard focus show a black version on white. To keep brand colours in that state, add the optional **Logo for a white background** with the same canvas and alignment.
 - **Navigation & site settings** manages the menu, phone button, search description, title and optional brand artwork. Leave artwork empty to keep the original assets. The animated intro uses the original Duka stencil. Choose a matching transparent D for header overrides.
-- **Contact, socials & footer** manages the form labels, footer art, credit and social URLs. WhatsApp also updates the header. The form remains disabled for this review. Service providers, inbox addresses and credentials belong outside the CMS.
+- **Contact, socials & footer** manages the public email, phone number, form labels, footer art, credit and social URLs. Set the WhatsApp destination separately. It also updates the header. Visitors can fill in the fields during review but sending is disabled. Keep private delivery addresses and credentials outside the CMS.
 - **Privacy, legal & 404** and **Story archive** edit the supporting pages. The archive preserves the original standalone story links under `/stories/`.
 
 ## Add a film to the hero reel
@@ -33,7 +35,7 @@ In any photo field, open the image options and choose **Duka image library**. Se
 
 ## Extend the timeline
 
-Open **About timeline** and add a chapter. Enter the year, headline, text and photo. Use **Automatic** to vary the image frame and position as chapters are added. Choose a specific treatment to override it. The final automatic chapter fills the screen. Drag a chapter to change reading order. Use the optional extra column for notes. Only one note can have the founder’s signature. Desktop uses horizontal scrolling when the columns fit. Small screens and long copy use a vertical sequence.
+Open **About timeline** and add a chapter. Enter the starting year, headline, text and photo. Use **Display date** for a decade or range. Use **Automatic** to vary the image frame and position as chapters are added. Choose a specific treatment to override it. The final automatic chapter fills the screen. Drag a chapter to change reading order. Use the optional extra column for notes or a list of highlights, with one entry per line. Only one note can have the founder’s signature. Desktop uses horizontal scrolling when the columns fit. Small screens and long copy use a vertical sequence.
 
 ## Tune the particles
 

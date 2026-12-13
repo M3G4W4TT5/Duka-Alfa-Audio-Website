@@ -19,9 +19,9 @@ import "../../styles/about-page.css";
         <section class="history-chapter" data-placement={chapter.placement} aria-labelledby={`year-${index}`}>
           <div class="history-lead">
             <h2 class="history-year" id={`year-${index}`} data-reveal="year">
-              <span class="sr-only">{chapter.year}</span>
-              <span class="history-year-mask" aria-hidden="true">
-                {String(chapter.year).split("").map((digit, i) => (
+              <span class="sr-only">{chapter.yearLabel || chapter.year}</span>
+              <span class="history-year-mask" aria-hidden="true" style={`--characters: ${String(chapter.yearLabel || chapter.year).length}`}>
+                {Array.from(String(chapter.yearLabel || chapter.year)).map((digit, i) => (
                   <span class="history-year-slot" style={`--order: ${i}`}>
                     <span class="history-digit">{digit}</span>
                   </span>
@@ -29,6 +29,7 @@ import "../../styles/about-page.css";
               </span>
             </h2>
             <div class="history-copy">
+              {index === 0 && <p class="history-heading eyebrow" aria-hidden="true">{copy.aboutHeading}</p>}
               <HistoryCopy title={chapter.title} text={chapter.text} />
             </div>
           </div>

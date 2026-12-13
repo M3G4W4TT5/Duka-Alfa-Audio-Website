@@ -10,9 +10,11 @@ Use Node 24. Run `npm ci`, `npm run check`, `npm run build`, then `npm run dev` 
 
 Builds read published content from the public Duka dataset. Set `PUBLIC_SANITY_PROJECT_ID` and `PUBLIC_SANITY_DATASET` to override the defaults. Restart the dev server to refresh its snapshot. A failed CMS request stops the build. For an explicit local fixture run, set `DUKA_OFFLINE=1` in the shell. Keep `PUBLIC_CONTACT_FORM_READY=0`, `CONTACT_FORM_ENABLED=0` and noindex during review.
 
+The [public preview](https://duka-alfa-audio.pages.dev/) builds from `main` and the published Sanity documents. Edit the particle intro and slideshow separately in **Home & introduction**. The slideshow uses placeholder copy until the client replaces it.
+
 ### Homepage particles
 
-Open `/` without a fragment to replay the intro. Move the pointer as the first grains arrive from the edges. Lighting and shadows should follow the pointer while the D assembles and holds still. When the plate starts to vibrate, move up and down to tune the frequency, then scroll down once. The D should re-form and line up with the navbar SVG before normal scrolling resumes. Reduced motion skips the intro.
+Open `/` without a fragment to replay the intro. Move the pointer as the first grains arrive from the edges. Lighting and shadows should follow the pointer while the D assembles and holds still. When the plate starts to vibrate, move horizontally and vertically near the centre and a little to its left to tune the frequency, then scroll down once. The D should re-form and line up with the navbar SVG before normal scrolling resumes. Reduced motion skips the intro. Check the separate reel text and try the arrows, swipe or keyboard to advance slides.
 
 `src/data/intro-plate.ts` applies the intro crop and 1,120–3,510 Hz range to the validated navigation preset. The simulator editor caps saved presets at 3,000 Hz. The intro drives the plate directly using the same 37 modes retained up to 12,000 Hz. After changing the simulator, check the top, middle and bottom of the viewport against the intro stage's `data-hz` and inspect the resulting patterns.
 
@@ -48,4 +50,4 @@ Private handoff packages, unselected source assets, screenshots, evidence and op
 
 ## Code organisation
 
-`src/pages` composes shared layouts and components. `src/data` contains typed fixtures, `src/lib/content.ts` is their loading boundary, and `src/lib/images.ts` produces responsive image data. CSS tokens live in `src/styles/tokens.css`; component CSS is kept alongside its component. React is limited to the navigation, timed hero and story carousel. Equipment panels use native disclosure controls.
+`src/pages` composes shared layouts and components. `src/data` contains typed fixtures, `src/lib/content.ts` is their loading boundary, and `src/lib/images.ts` produces responsive image data. CSS tokens live in `src/styles/tokens.css`; component CSS is kept alongside its component. React handles navigation, animated plates, the timed hero, featured carousel and interactive map. Equipment panels use native disclosure controls.

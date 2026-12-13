@@ -1,17 +1,21 @@
 import { media } from "./media";
+import { publicContact, reelCopy } from "./home";
 import type { EquipmentGroup, Partner, Service, Slide, Story } from "./types";
 
-export const whatsApp = { label: "WhatsApp", href: "https://wa.me/38345385277" };
+export const whatsApp = { label: "WhatsApp", href: publicContact.whatsapp };
 
 // Temporary English review fixtures. Final projections will be derived after design.
 export const site = {
+  ...reelCopy,
+  phone: publicContact.phone,
+  email: publicContact.email,
   name: "Duka Alfa Audio",
   heroTitle: "18 years of sound excellence.",
   heroMessage:
     "DUKA powers the audiovisual experience of thousands of bars, festivals and events.",
   heroIntervalMs: 3000,
   about: [
-    "In 2008 Duka Alfa Audio began with a few used speakers. Since then, we have supplied sound and lighting systems to every major club in Kosovo, more than 1,000 bars, and 100s of festivals and cultural events across the country, Albania, Montenegro and Macedonia.",
+    "In 2008, Duka Alfa Audio opened its first home audio shop in the centre of Prishtina. Since then, we have supplied sound and lighting systems to every major club in Kosovo, more than 1,000 bars, and 100s of festivals and cultural events across the country, Albania, Montenegro and Macedonia.",
     "Our services cover event production, permanent installations, sales and brand distribution, rental, and bespoke home audio.",
     "Expertise, passion and reliability guide everything we do.",
   ],
@@ -112,13 +116,13 @@ export const heroSlides: Slide[] = [
 // Supplied service summaries, retained without expanding unsupported capabilities.
 export const services: Service[] = [
   {
-    slug: "event-production",
-    title: "Event Production",
+    slug: "sales-distribution",
+    title: "Sales & Distribution",
     summary:
-      "Planning and delivery of sound, lighting, stages and LED screens, with technical support throughout the event.",
+      "Professional audio and lighting equipment, with advice on system design, product selection and compatibility.",
     photo: {
-      image: media.dokufest,
-      alt: "Festival stage and audience at night.",
+      image: media["gtx-12"],
+      alt: "TT+ Audio GTX 12 line array module.",
     },
   },
   {
@@ -132,21 +136,21 @@ export const services: Service[] = [
     },
   },
   {
-    slug: "sales-distribution",
-    title: "Sales & Distribution",
-    summary:
-      "Professional audio and lighting equipment, with advice on system design, product selection and compatibility.",
-    photo: {
-      image: media["gtx-12"],
-      alt: "TT+ Audio GTX 12 line array module.",
-    },
-  },
-  {
     slug: "rental",
     title: "Rental",
     summary:
       "Audio, lighting and DJ equipment for hire, from individual items to complete event setups.",
     photo: { image: media.rental, alt: "DJ equipment in use at a live event." },
+  },
+  {
+    slug: "event-production",
+    title: "Event Production",
+    summary:
+      "Planning and delivery of sound, lighting, stages and LED screens, with technical support throughout the event.",
+    photo: {
+      image: media.dokufest,
+      alt: "Festival stage and audience at night.",
+    },
   },
   {
     slug: "bespoke-home-audio",
@@ -279,7 +283,7 @@ export const partners: Partner[] = [
 
 export const equipmentGroups: EquipmentGroup[] = [
   {
-    title: "Sound",
+    title: "Audio",
     summary: "Line arrays, subwoofers, consoles and DJ gear",
     items: [
       {

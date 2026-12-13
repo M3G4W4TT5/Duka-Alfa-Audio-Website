@@ -15,32 +15,26 @@ export default function FooterChladni() {
     const element = background.current?.closest("footer");
     if (!element) return;
     footer.current = element;
-    const cover = element.classList.contains("landing-footer") ? document.querySelector(".main-over-footer") : null;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
     const update = () => {
-      const rect = element.getBoundingClientRect();
-      // The sticky footer intersects the viewport even while the landing page covers it.
-      const visibleTop = Math.max(0, rect.top, cover?.getBoundingClientRect().bottom ?? 0);
-      const visible = visibleTop < Math.min(innerHeight, rect.bottom);
       const play = visible && !element.inert && !document.hidden && !reduced.matches;
       setActive(play);
-      if (play) setStarted(true);
+      if (!reduced.matches) setStarted(true);
     };
-    const observer = new ResizeObserver(update);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
     observer.observe(element);
-    if (cover) observer.observe(cover);
     const menu = new MutationObserver(update);
     menu.observe(element, { attributes: true, attributeFilter: ["inert"] });
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
     document.addEventListener("visibilitychange", update);
     reduced.addEventListener("change", update);
     update();
     return () => {
       observer.disconnect();
       menu.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
       document.removeEventListener("visibilitychange", update);
       reduced.removeEventListener("change", update);
     };
@@ -54,7 +48,7 @@ export default function FooterChladni() {
         <img src={footerStills.desktop} alt="" loading="lazy" />
       </picture>}
       {started && <DeferredChladni>
-        <LazySweepingPlate control="sweep" active={active} ref={player} />
+        <LazySweepingPlate control="sweep" active={active} prepare ref={player} />
       </DeferredChladni>}
     </div>
   );

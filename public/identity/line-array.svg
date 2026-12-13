@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 184" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M1 1h.1m2 2h.1" stroke-width=".75" opacity=".58"/>
+    </pattern>
+    <g id="cab">
+      <path d="M0 0h91l26-8H26zM0 0v15h91V0m0 15 26-8V-8"/>
+      <rect x="4" y="3" width="83" height="9" rx="1" fill="url(#mesh)" stroke-width=".8"/>
+      <path d="M8 3v9m75-9v9m12-11 17-5v7L95 8zM43 9h5m52-8 7-2" stroke-width=".85"/>
+    </g>
+    <g id="sub">
+      <path d="M0 0h94l27-14H27zM0 0v44h94V0m0 44 27-14v-44"/>
+      <rect x="4" y="4" width="86" height="36" rx="1" fill="url(#mesh)" stroke-width=".8"/>
+      <path d="M8 7v30M86 7v30M44 34h6m51-23 13-7v12l-13 7zm3 2 7-4" stroke-width="1"/>
+    </g>
+  </defs>
+  <g transform="translate(6 39)">
+    <path d="m3-5 25-8h88l-25 8H3zm0 0v-4h87l26-8v4M3-9l25-8h88M35-18l9-15h36l13 15m-38 0 5-15m10 15-6-15"/>
+    <use href="#cab"/>
+    <use href="#cab" transform="translate(0 17)"/>
+    <use href="#cab" transform="translate(0 34) skewY(1)"/>
+    <use href="#cab" transform="translate(1 51) skewY(3)"/>
+    <use href="#cab" transform="translate(4 68) skewY(6)"/>
+    <use href="#cab" transform="translate(10 85) skewY(10)"/>
+    <use href="#cab" transform="translate(19 102) skewY(14)"/>
+  </g>
+  <use href="#sub" x="149" y="133"/>
+  <use href="#sub" x="149" y="86"/>
+</svg>

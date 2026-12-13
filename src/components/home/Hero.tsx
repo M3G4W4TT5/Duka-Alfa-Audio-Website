@@ -1,5 +1,5 @@
 import { copy } from "../../lib/content";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BrowserPhoto, Slide } from "../../data/types";
 import IntroPlate from "./IntroPlate";
@@ -9,9 +9,11 @@ interface Props {
   slides: (BrowserPhoto & Omit<Slide, "image">)[];
   title: string;
   message: string;
+  reelTitle: string;
+  reelMessage: string;
   intervalMs: number;
 }
-export default function Hero({ slides, title, message, intervalMs }: Props) {
+export default function Hero({ slides, title, message, reelTitle, reelMessage, intervalMs }: Props) {
   const [intro, setIntro] = useState(true);
   const completeIntro = useCallback(() => setIntro(false), []);
   const [active, setActive] = useState(0);
@@ -19,6 +21,7 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
   const [reduced, setReduced] = useState(true);
   const section = useRef<HTMLElement>(null);
   const player = useRef<HTMLVideoElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const [visible, setVisible] = useState(false);
   const [saveData, setSaveData] = useState(false);
   const [scrollDismissed, setScrollDismissed] = useState(false);
@@ -56,6 +59,9 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
   }, []);
   const allowVideo = !intro && !reduced && !saveData;
   const running = !intro && !reduced && !focused && visible;
+  function step(delta: number) {
+    setActive(index => (index + delta + slides.length) % slides.length);
+  }
   useEffect(() => {
     if (!running || !slides.length) return;
     const video = player.current;
@@ -100,6 +106,27 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
       ref={section}
       aria-label="Featured events"
       aria-roledescription="carousel"
+      onFocus={event => setFocused(event.target.matches(":focus-visible"))}
+      onBlur={() => setFocused(false)}
+      onKeyDown={event => {
+        if (intro || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        step(event.key === "ArrowRight" ? 1 : -1);
+      }}
+      onTouchStart={event => {
+        const touch = event.touches[0];
+        swipe.current = !intro && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchCancel={() => { swipe.current = null; }}
+      onTouchEnd={event => {
+        const start = swipe.current;
+        swipe.current = null;
+        if (!start) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        if (Math.abs(dx) > Math.max(40, 1.5 * Math.abs(touch.clientY - start.y))) step(dx < 0 ? 1 : -1);
+      }}
     >
       <div className="hero-photos">
         {slides.map(
@@ -143,14 +170,25 @@ export default function Hero({ slides, title, message, intervalMs }: Props) {
         )}
       </div>
       <div className="hero-shade" />
-      <div className="hero-copy">
-        {intro && <IntroPlate onComplete={completeIntro} />}
+      {intro && <div className="hero-copy hero-intro">
+        <IntroPlate onComplete={completeIntro} />
         <h1>{title}</h1>
         <p>{message}</p>
+      </div>}
+      <div className="hero-copy hero-reel">
+        <h1>{reelTitle}</h1>
+        <p>{reelMessage}</p>
       </div>
+      {slides.length > 1 && <div className="hero-controls">
+        <button type="button" aria-label="Previous slide" onClick={() => step(-1)}>
+          <ArrowLeft size={24} aria-hidden="true" />
+        </button>
+        <span className="sr-only" aria-live={running ? "off" : "polite"}>{active + 1} of {slides.length}</span>
+        <button type="button" aria-label="Next slide" onClick={() => step(1)}>
+          <ArrowRight size={24} aria-hidden="true" />
+        </button>
+      </div>}
       <a
-        onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
-        onBlur={() => setFocused(false)}
         className={`hero-scroll${scrollDismissed ? " is-dismissed" : ""}`}
         href="#about"
         inert={scrollDismissed}

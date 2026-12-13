@@ -1,5 +1,5 @@
 import { copy } from "../../lib/content";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { mountHomeReveals } from "./home-reveals";
 import CaseArticle from "../workmap/CaseArticle";
@@ -19,9 +19,12 @@ interface Props {
 export default function StoriesCarousel({ stories }: Props) {
   const { article, frame: shell, packing, finishPacking, openArticle } = useArticleView({ view: "featured" });
   const track = useRef<HTMLDivElement>(null);
+  const stride = useRef(1);
   const drag = useRef<{ x: number; y: number; left: number; pointer: number } | null>(null);
   const moved = useRef(false);
   const [active, setActive] = useState(0);
+  const [columns, setColumns] = useState(1);
+  const last = Math.max(0, stories.length - columns);
   const [dragging, setDragging] = useState(false);
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -32,22 +35,26 @@ export default function StoriesCarousel({ stories }: Props) {
     const element = track.current;
     if (!element) return;
     const observer = new ResizeObserver(() => {
-      element.scrollTo({
-        left: activeRef.current * element.clientWidth,
-        behavior: "instant",
-      });
+      const cards = element.querySelectorAll<HTMLElement>(".story-slide");
+      const count = Number(getComputedStyle(element).getPropertyValue("--cards"));
+      stride.current = cards.length > 1
+        ? cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left
+        : element.clientWidth;
+      const start = Math.min(activeRef.current, Math.max(0, cards.length - count));
+      setColumns(count);
+      setActive(start);
+      element.scrollTo({ left: start * stride.current, behavior: "instant" });
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
   if (!stories.length) return null;
-  const go = (index: number, focusLink = false) => {
+  const go = (index: number) => {
     const element = track.current;
     if (!element) return;
-    const target = (index + stories.length) % stories.length;
-    if (focusLink) element.querySelectorAll<HTMLAnchorElement>(".story-copy a")[target].focus({ preventScroll: true });
+    const target = index > last ? 0 : index < 0 ? last : index;
     element.scrollTo({
-      left: target * element.clientWidth,
+      left: target * stride.current,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -57,9 +64,9 @@ export default function StoriesCarousel({ stories }: Props) {
     <div
       ref={shell}
       id="featured"
-      className="stories-shell"
+      className="stories-shell wrap"
       role="region"
-      aria-label="Featured projects"
+      aria-label={copy.featuredTitle}
       aria-roledescription="carousel"
       data-home-reveals
       onClick={(event) => {
@@ -70,24 +77,38 @@ export default function StoriesCarousel({ stories }: Props) {
         if (article || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
-        go(active + (event.key === "ArrowRight" ? 1 : -1), event.target instanceof HTMLAnchorElement);
+        const delta = event.key === "ArrowRight" ? 1 : -1;
+        const links = Array.from(track.current!.querySelectorAll<HTMLAnchorElement>(".story-copy a"));
+        if (!(event.target instanceof HTMLAnchorElement)) return go(active + delta);
+        const next = (links.indexOf(event.target) + delta + stories.length) % stories.length;
+        links[next].focus({ preventScroll: true });
+        if (next < active) go(next);
+        else if (next >= active + columns) go(next - columns + 1);
       }}
     >
+      <div className="story-bar">
+        <h2 data-home-reveal="title">{copy.featuredTitle}</h2>
+        {last > 0 && (
+          <div className="story-controls">
+            <button type="button" aria-label="Previous featured project" onClick={() => go(active - 1)}>
+              <ArrowLeft size={20} aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Next featured project" onClick={() => go(active + 1)}>
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <span className="sr-only" role="status" aria-live="polite">
+          {stories.slice(active, active + columns).map(story => story.title).join(", ")}
+        </span>
+      </div>
       <div
         ref={track}
         className={`stories-track ${dragging ? "is-dragging" : ""}`}
         onScroll={() => {
           const element = track.current;
-          if (element)
-            setActive(
-              Math.max(
-                0,
-                Math.min(
-                  stories.length - 1,
-                  Math.round(element.scrollLeft / element.clientWidth),
-                ),
-              ),
-            );
+          if (element && stride.current > 0)
+            setActive(Math.max(0, Math.min(last, Math.round(element.scrollLeft / stride.current))));
         }}
         onClickCapture={(event) => {
           // A mouse drag still generates a click on the captured link.
@@ -125,16 +146,15 @@ export default function StoriesCarousel({ stories }: Props) {
           if (!origin || origin.pointer !== event.pointerId) return;
           drag.current = null;
           if (!moved.current) return;
-          const element = event.currentTarget;
           const distance = event.clientX - origin.x;
-          const start = Math.round(origin.left / element.clientWidth);
+          const start = Math.round(origin.left / stride.current);
           const next =
-            Math.abs(distance) > Math.min(element.clientWidth * 0.15, 100)
+            Math.abs(distance) > Math.min(stride.current * 0.15, 80)
               ? start + (distance < 0 ? 1 : -1)
               : start;
           setDragging(false);
           requestAnimationFrame(() =>
-            go(Math.max(0, Math.min(stories.length - 1, next))),
+            go(Math.max(0, Math.min(last, next))),
           );
         }}
         onPointerCancel={(event) => {
@@ -157,46 +177,33 @@ export default function StoriesCarousel({ stories }: Props) {
               className="story-photo"
               src={story.photo.src}
               srcSet={story.photo.srcSet}
-              sizes={story.photo.srcSet ? "max(100vw, 150svh)" : undefined}
+              sizes={story.photo.srcSet ? "(min-width: 1040px) 38vw, (min-width: 680px) 55vw, 100vw" : undefined}
               alt={story.photo.alt}
               style={{ objectPosition: story.photo.position ?? "center" }}
               loading="lazy"
               draggable={false}
             />
             <div className="story-shade" />
+            <div className="story-meta">{story.city}</div>
             <div className="story-copy">
-              <p className="eyebrow">{story.city}</p>
-              <h2 data-home-reveal="title">{story.title}</h2>
+              <h3 data-home-reveal="title">{story.title}</h3>
               <a
                 className="menu__link"
                 draggable={false}
                 href={`/cases/${story.slug}/`}
                 data-read-more={story.slug}
                 aria-haspopup="dialog"
-                tabIndex={active === index ? 0 : -1}
+                tabIndex={index >= active && index < active + columns ? 0 : -1}
                 data-home-reveal="fade"
               >
                 <span className="hover-underline">{copy.featuredButton}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
                 <span className="sr-only"> about {story.title}</span>
               </a>
             </div>
           </article>
         ))}
       </div>
-      {stories.length > 1 && (
-        <div className="story-controls">
-          <button type="button" aria-label="Previous featured project" onClick={() => go(active - 1)}>
-            <ArrowLeft aria-hidden="true" />
-          </button>
-          <span>{String(active + 1).padStart(2, "0")} / {String(stories.length).padStart(2, "0")}</span>
-          <button type="button" aria-label="Next featured project" onClick={() => go(active + 1)}>
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </div>
-      )}
-      <span className="sr-only" role="status" aria-live="polite">
-        {stories[active]?.title}
-      </span>
       {article && (
         <CaseArticle featured study={article} packing={packing} onPacked={finishPacking}
           editions={workProjects.find(project => project.editions.includes(article))?.editions} />

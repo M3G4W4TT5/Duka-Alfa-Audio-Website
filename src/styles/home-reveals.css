@@ -2,7 +2,7 @@
   --reveal-ease: cubic-bezier(.625, .05, 0, 1);
 }
 
-.main-over-footer [data-home-reveal="photo"] {
+main [data-home-reveal="photo"] {
   background: var(--color-bg);
 }
 

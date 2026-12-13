@@ -152,7 +152,7 @@ export default function CaseArticle({ study, editions, packing, onPacked, featur
         </div>
         <div className="case-article__details">
           <p className="summary">{study.summary}</p>
-          {study.photoCredit && <p className="case-credit"><a className="hover-underline" href={study.photoCredit.url}>{study.photoCredit.name}</a></p>}
+          {study.photoCredit && <p className="case-credit"><a className="hover-underline" href={study.photoCredit.url} target="_blank" rel="noopener noreferrer">{study.photoCredit.name}</a></p>}
           {study.services && <><h3>{copy.projectServices}</h3><p>{study.services}</p></>}
           {study.equipment && <><h3>{copy.projectEquipment}</h3>
             <ul>{study.equipment.map((item) => <li key={item}>{item}</li>)}</ul></>}

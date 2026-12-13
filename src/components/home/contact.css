@@ -17,6 +17,39 @@
   max-width: 450px;
   margin-bottom: 0;
 }
+.contact-links {
+  display: grid;
+  justify-items: start;
+  margin-top: 1.25rem;
+  font-style: normal;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+.contact-link,
+.contact-phone,
+.contact-whatsapp,
+.contact-send {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.contact-link,
+.contact-whatsapp {
+  min-height: 44px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-link svg { flex: none; }
+.contact-whatsapp {
+  width: 44px;
+  justify-content: center;
+}
+.contact-whatsapp:hover,
+.contact-whatsapp:focus-visible { color: #43df8a; }
+.contact-send {
+  flex-wrap: wrap;
+  color: var(--color-muted);
+  font-size: .8rem;
+}
 .contact form {
   display: grid;
   gap: 1.5rem;
@@ -42,13 +75,12 @@
   padding: 0.8rem;
   border-radius: 0;
 }
-.contact input:disabled,
-.contact textarea:disabled {
-  opacity: 1;
+.contact :is(input, textarea):focus {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 0;
+  background: #08080880;
 }
-.contact .button {
-  justify-self: start;
-}
+.contact textarea { resize: vertical; }
 .contact-privacy {
   color: var(--color-muted);
   font-size: 0.8rem;

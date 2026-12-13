@@ -18,6 +18,12 @@ export const objects = [
       line('title', 'Heading'),
       paragraph(),
       defineField({
+        name: 'asList',
+        type: 'boolean',
+        title: 'Show each line as a list item',
+        hidden: ({ document }) => document?._type !== 'timeline',
+      }),
+      defineField({
         name: 'signedByFounder',
         type: 'boolean',
         title: 'Show the founder’s signature',
@@ -47,6 +53,7 @@ export const objects = [
         type: 'number',
         validation: (r) => r.required().integer().min(1000).max(9999),
       }),
+      line('yearLabel', 'Display date', undefined, true, 'Optional decade or year range, for example 2008–2011.'),
       line('title', 'Headline'),
       body('text', 'Story', 6),
       picture('photo', 'Photograph'),
@@ -80,9 +87,9 @@ export const objects = [
       }),
     ],
     preview: {
-      select: { year: 'year', title: 'title', media: 'photo', layout: 'layout' },
-      prepare: ({ year, title, media, layout }) => ({
-        title: [year, title].filter(Boolean).join('   /   '),
+      select: { year: 'year', yearLabel: 'yearLabel', title: 'title', media: 'photo', layout: 'layout' },
+      prepare: ({ year, yearLabel, title, media, layout }) => ({
+        title: [yearLabel || year, title].filter(Boolean).join('   /   '),
         subtitle: 'Image · ' + (layout || 'automatic'),
         media,
       }),
@@ -115,20 +122,29 @@ export const objects = [
     fields: [
       line('title', 'Category'),
       body('summary', 'One-line summary', 2),
-      list('items', 'Equipment', 'product', 'Drag products to change their order.'),
+      defineField({
+        name: 'brandSet',
+        type: 'string',
+        title: 'Brand selection',
+        description: 'Choose a set independently of the category name. Audio uses the Audio brands section.',
+        options: { list: ['Audio', 'Rigging', 'Stage', 'Lights', 'LED Screens'] },
+      }),
+      list('brands', 'Custom logos', 'equipmentBrand', 'Optionally replace the selected set with these logos and links.', undefined, true),
+      defineField({ name: 'items', type: 'array', of: [{ type: 'product' }], hidden: true }),
     ],
-    preview: {
-      // Selecting a nested photo separately makes Sanity project items as a keyed object.
-      select: { title: 'title', items: 'items' },
-      prepare: ({ title, items }) => {
-        const count = items?.length ?? 0;
-        return {
-          title,
-          subtitle: count === 1 ? '1 item' : count + ' items',
-          media: items?.[0]?.photo,
-        };
-      },
-    },
+    preview: { select: { title: 'title', subtitle: 'summary' } },
+  }),
+  defineType({
+    name: 'equipmentBrand',
+    type: 'object',
+    title: 'Equipment brand',
+    fields: [
+      line('name', 'Brand'),
+      logo('logo', 'Logo for a dark background'),
+      logo('lightBackgroundLogo', 'Logo for a white background (optional)', undefined, true),
+      web('website', 'Brand website'),
+    ],
+    preview: { select: { title: 'name', subtitle: 'website', media: 'logo' } },
   }),
   defineType({
     name: 'product',
@@ -143,15 +159,15 @@ export const objects = [
   }),
   defineType({
     name: 'partner',
-    title: 'Partner',
+    title: 'Audio brand',
     type: 'object',
     fields: [
       line('name', 'Brand'),
       logo('logo', 'Logo for a dark background'),
       logo('lightBackgroundLogo', 'Logo for a white background (optional)', undefined, true),
-      web('website', 'Partner website'),
-      body('relationship', 'How you work together'),
-      body('detail', 'Extra detail', 4, undefined, true),
+      web('website', 'Brand website'),
+      defineField({ name: 'relationship', type: 'text', hidden: true }),
+      defineField({ name: 'detail', type: 'text', hidden: true }),
     ],
     preview: { select: { title: 'name', subtitle: 'website', media: 'logo' } },
   }),

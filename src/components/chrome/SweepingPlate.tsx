@@ -50,16 +50,16 @@ export default function SweepingPlate({ control, active = false, prepare = false
     : surface && ready === surface ? "ready" : "preparing";
   const progress = useRef(0);
   const warmup = useRef<(() => void) | null>(null);
-  const requested = useRef(active && prepare);
+  const requested = useRef(active && prepare && control === "viewport");
 
   useLayoutEffect(() => {
     if (canvas.current) return prepareMenuGrains(canvas.current);
   }, [canvas]);
 
   useLayoutEffect(() => {
-    requested.current = active && prepare;
+    requested.current = active && prepare && control === "viewport";
     if (requested.current) warmup.current?.();
-  }, [active, prepare]);
+  }, [active, prepare, control]);
 
   useImperativeHandle(ref, () => {
     let entered = false;

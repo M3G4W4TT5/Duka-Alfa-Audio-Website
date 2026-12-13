@@ -23,8 +23,13 @@
 }
 .footer-artwork .chladni-player {
   background: transparent;
+  opacity: 0;
+  transition: opacity var(--motion-fade);
 }
-.footer-artwork:has(.chladni-player[data-presentation="ready"]) picture,
+/* Keep a painted plate beneath the live canvas during warm-up, resizes and WebGL loss. */
+.footer-artwork .chladni-player[data-presentation="ready"] {
+  opacity: 1;
+}
 .footer-artwork .plate-error {
   visibility: hidden;
 }
@@ -43,25 +48,10 @@
 .site-footer:not(.landing-footer) .footer-details {
   border-top: 1px solid var(--color-line);
 }
-.main-over-footer {
-  position: relative;
-  z-index: 1;
-  background: var(--color-bg);
-}
 .landing-footer {
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: 100dvh;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .contact-anchor {
-    /* The fragment points to the footer's normal position while it sits behind main. */
-    scroll-margin-top: calc(-1 * (var(--header-height) + 1rem));
-  }
-  .landing-footer:not(:focus-within) {
-    position: sticky;
-    bottom: var(--footer-bottom, auto);
-  }
+  min-height: 100svh;
 }
 .footer-top {
   display: grid;
