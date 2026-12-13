@@ -134,12 +134,16 @@ export function projectContent(docs, projectId, dataset) {
     lightBackgroundLogo: item.lightBackgroundLogo?.asset ? photo(item.lightBackgroundLogo).image.src : undefined,
     website: link(item.website),
   });
-  const equipmentGroups = array(doc('equipment').groups, 'equipment').map(({ title, summary, brandSet, brands }) => ({
-    title,
-    summary,
-    brandSet,
-    brands: brands?.map(brand),
-  }));
+  const equipmentGroups = array(doc('equipment').groups, 'equipment').map(
+    ({ title, summary, illustrationPreset, illustration, brandSet, brands }) => ({
+      title,
+      summary,
+      illustrationPreset,
+      illustration: illustrationPreset === 'custom' ? photo(illustration).image.src : undefined,
+      brandSet,
+      brands: brands?.map(brand),
+    }),
+  );
   const partners = array(doc('partners').items, 'partners').map(brand);
   const chapters = array(doc('timeline').chapters, 'timeline');
   const history = chapters.map((c, index) => ({

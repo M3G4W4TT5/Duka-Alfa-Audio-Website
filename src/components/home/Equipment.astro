@@ -2,6 +2,7 @@
 import { ChevronRight } from "lucide-react";
 import { equipmentGroups, partners, copy } from "../../lib/content";
 import { equipmentBrands } from "../../data/brands";
+import { equipmentIllustration } from "../../data/equipment-illustrations";
 import { supplierLogoStyle } from "./equipment-logos";
 import "./equipment.css";
 import "./white-sweep.css";
@@ -26,9 +27,10 @@ const logoStyles = new Map(await Promise.all(
       equipmentGroups.map((group) => {
         const key = group.brandSet || group.title;
         const brands = group.brands?.length ? group.brands : brandSets[key];
-        const audio = key === "Audio";
+        const illustration = equipmentIllustration(group);
         return (
-          <details class="equipment-group" name="equipment-categories" data-audio={audio || undefined}>
+          <details class="equipment-group" name="equipment-categories"
+            data-audio={key === "Audio" || undefined} data-illustrated={illustration ? true : undefined}>
             <summary class="white-sweep-control">
               {[false, true].map((fill) => (
                 <span class:list={["equipment-summary-content", { "white-sweep-fill": fill }]} aria-hidden={fill || undefined}>
@@ -40,15 +42,15 @@ const logoStyles = new Map(await Promise.all(
             </summary>
             <div class="equipment-panel">
               <div class="equipment-content">
-                {audio && (
-                  <div class="audio-intro">
+                {illustration && (
+                  <div class="equipment-intro">
                     <p>{group.summary}</p>
-                    <img src="/identity/line-array.svg" width="276" height="184" loading="lazy" alt="" />
+                    <img src={illustration} width="276" height="184" loading="lazy" alt="" />
                   </div>
                 )}
                 {brands?.length > 0 && (
                   <>
-                    {audio && <h3 class="eyebrow">{copy.partnersTitle}</h3>}
+                    {illustration && <h3 class="eyebrow">{copy.partnersTitle}</h3>}
                     <ul class="equipment-brands" role="list" aria-label={`${group.title} brands`}>
                       {brands.map(brand => (
                         <li>

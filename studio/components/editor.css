@@ -88,6 +88,9 @@
   background: repeating-conic-gradient(#888 0 25%, #777 0 50%) 0 0/16px 16px;
   border-radius: 4px;
 }
+.duka-result img.duka-outline {
+  background: #090909;
+}
 .duka-result small {
   opacity: 0.78;
 }

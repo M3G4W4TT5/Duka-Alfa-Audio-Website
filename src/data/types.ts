@@ -55,6 +55,8 @@ interface EquipmentItem {
 export interface EquipmentGroup {
   title: string;
   summary: string;
+  illustrationPreset?: string;
+  illustration?: string;
   brandSet?: string;
   brands?: Brand[];
   items?: EquipmentItem[];

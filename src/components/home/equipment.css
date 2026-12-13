@@ -76,21 +76,25 @@
 .equipment-content {
   padding: .5rem .85rem 2rem;
 }
-.equipment-group[data-audio][open] .equipment-summary { visibility: hidden; }
-.audio-intro {
+.equipment-group[data-illustrated][open] .equipment-summary { visibility: hidden; }
+.equipment-intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 1.75rem;
 }
-.audio-intro img {
+.equipment-intro img {
   width: clamp(8.5rem, 19vw, 15rem);
   height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  flex-shrink: 0;
   margin-inline-end: 4%;
 }
-.audio-intro p {
+.equipment-intro p {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   font-size: clamp(1.05rem, 1.7vw, 1.45rem);
   font-weight: 300;
@@ -132,7 +136,7 @@
 }
 @media (max-width: 760px) {
   .equipment-brands li { width: 50%; }
-  .audio-intro img { width: 36%; margin: 0; }
+  .equipment-intro img { width: 36%; margin: 0; }
 }
 @media (max-width: 600px) {
   .equipment-summary-content {
@@ -143,12 +147,12 @@
   .equipment-summary {
     grid-row: 2;
   }
-  /* The description moves below the heading alongside the speaker drawing. */
-  .equipment-group[data-audio] .equipment-summary-content {
+  /* The description moves below the heading alongside the selected drawing. */
+  .equipment-group[data-illustrated] .equipment-summary-content {
     grid-template-rows: auto minmax(0, 1fr);
     transition: grid-template-rows var(--equipment-panel-duration, 0s) var(--equipment-panel-easing, ease);
   }
-  .equipment-group[data-audio][open] .equipment-summary-content {
+  .equipment-group[data-illustrated][open] .equipment-summary-content {
     grid-template-rows: auto minmax(0, 0fr);
   }
   .equipment-chevron {

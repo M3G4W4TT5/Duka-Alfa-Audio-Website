@@ -1,4 +1,5 @@
 import { defineType, defineField } from 'sanity';
+import { equipmentIllustrations } from '../../src/data/equipment-illustrations';
 import { LayoutInput } from '../components/Inputs';
 import { line, body, web, destination, picture, imageItem, logo, list, tags, paragraph } from './fields';
 
@@ -122,6 +123,32 @@ export const objects = [
     fields: [
       line('title', 'Category'),
       body('summary', 'One-line summary', 2),
+      defineField({
+        name: 'illustrationPreset',
+        type: 'string',
+        title: 'Outline illustration',
+        description: 'Leave blank to match the category name, or choose a drawing independently of the brands.',
+        options: {
+          list: [
+            { title: 'Match category name', value: 'auto' },
+            ...equipmentIllustrations.map(({ title, value }) => ({ title, value })),
+            { title: 'Custom image from library or upload', value: 'custom' },
+            { title: 'No illustration', value: 'none' },
+          ],
+        },
+      }),
+      defineField({
+        name: 'illustration',
+        type: 'image',
+        title: 'Custom illustration',
+        description: 'Use a white outline on a transparent background. A landscape SVG fits best.',
+        options: { hotspot: false },
+        hidden: ({ parent }) => parent?.illustrationPreset !== 'custom',
+        validation: (rule) => rule.custom((image, { parent }) =>
+          (parent as { illustrationPreset?: string })?.illustrationPreset !== 'custom' ||
+          !!image?.asset?._ref || 'Choose an illustration or select another option.',
+        ),
+      }),
       defineField({
         name: 'brandSet',
         type: 'string',

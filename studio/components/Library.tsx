@@ -108,10 +108,11 @@ function Picker({ onClose, onSelect, selectedAssets }: AssetSourceComponentProps
               <img
                 alt=""
                 loading="lazy"
+                className={a.description?.endsWith(' / illustrations') ? 'duka-outline' : undefined}
                 src={a.url.endsWith('.svg') ? a.url : a.url + '?w=340&h=240&fit=max&auto=format'}
               />
               <strong>{a.title || a.originalFilename}</strong>
-              <small>{a.description || 'Website & uploads'}</small>
+              <small>{a.description || 'Website & uploads'}{a.url.endsWith('.svg') && ' · SVG'}</small>
             </button>
           ))}
         </div>

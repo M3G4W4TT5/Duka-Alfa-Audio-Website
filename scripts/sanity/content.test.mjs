@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { projectContent } from './content.mjs';
 import { labels } from '../../studio/sections.ts';
 import { copy, motion, notices } from '../../src/data/editorial.ts';
+import { equipmentIllustration } from '../../src/data/equipment-illustrations.ts';
 
 const image = (id = 'home') => ({ alt: id, asset: { _ref: 'image-' + id + '-1200x800-jpg' } });
 function fixture() {
@@ -69,6 +70,44 @@ test('published service order, photos, navigation and equipment selections come 
   assert.equal(page.equipmentGroups[0].title, 'Sound');
   assert.equal(page.equipmentGroups[0].brandSet, 'Audio');
   assert.match(page.equipmentGroups[1].brands[0].logo, /custom-/);
+});
+
+test('equipment illustrations follow category names independently of logo sets and order', () => {
+  const docs = fixture();
+  docs.equipment.groups = [
+    { title: 'Stage', brandSet: 'Audio' },
+    { title: 'Rigging' },
+    { title: 'LED Screens' },
+    { title: 'Audio' },
+    { title: 'Lights', illustrationPreset: 'auto' },
+    { title: 'Rental', illustrationPreset: 'Lights' },
+    { title: 'Audio', illustrationPreset: 'none', illustration: image() },
+    { title: 'New category' },
+  ];
+  assert.deepEqual(render(docs).equipmentGroups.map(equipmentIllustration), [
+    '/identity/festival-stage.svg',
+    '/identity/rigging.svg',
+    '/identity/led-wall.svg',
+    '/identity/line-array.svg',
+    '/identity/moving-heads.svg',
+    '/identity/moving-heads.svg',
+    undefined,
+    undefined,
+  ]);
+});
+
+test('custom outlines resolve Sanity images and reject missing or malformed references', () => {
+  const docs = fixture();
+  const group = { title: 'Audio', illustrationPreset: 'custom' };
+  docs.equipment.groups = [group];
+  assert.throws(() => render(docs), /Missing or invalid image/);
+  group.illustration = { asset: { _ref: 'invalid' } };
+  assert.throws(() => render(docs), /Missing or invalid image/);
+  group.illustration.asset._ref = 'image-cabinet-1200x1200-svg';
+  assert.equal(equipmentIllustration(render(docs).equipmentGroups[0]),
+    'https://cdn.sanity.io/images/test/production/cabinet-1200x1200.svg');
+  group.illustrationPreset = 'Stage';
+  assert.equal(equipmentIllustration(render(docs).equipmentGroups[0]), '/identity/festival-stage.svg');
 });
 
 test('Audio and custom brands support optional artwork for the white sweep', () => {

@@ -190,7 +190,7 @@ export const documents = [
         'groups',
         'Categories',
         'gearGroup',
-        'Edit the summary and brand selection of each category. Drag to reorder.',
+        'Edit the summary, outline illustration and brands for each category. Drag to reorder.',
         'catalog',
       ),
       ...ui('equipment', 'details'),

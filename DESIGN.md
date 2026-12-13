@@ -115,7 +115,9 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 Order expandable groups as Audio → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions. On hover or keyboard focus, sweep white across the heading from left to right in either state, revealing black text as it passes. Reverse the sweep when hover or focus ends. Apply the disclosure and highlight immediately for reduced motion.
 
-Open Audio with a short description on the left and a single white outline of a loudspeaker array on the right. Follow it with the Brands heading and a compact grid of the former partner logos. Show only the brand grid inside the remaining groups. Open manufacturer websites and other external web links in new tabs. Keep in-page navigation and article controls in the current tab.
+In an illustrated category, move the summary below the heading on the left and place a fine white equipment drawing on the right. Fit the transparent artwork inside a 3 × 2 frame at every screen size. Follow it with the Brands heading and a compact grid of supplier logos. Use an array and subwoofers for Audio, a suspended array and hoist for Rigging, a festival stage with video wings for Stage, two moving heads for Lights and a modular wall with a rear cabinet for LED Screens. Treat these drawings as decorative examples. When a category has no drawing, keep the summary in the heading and open directly onto its logos.
+
+Open manufacturer websites and other external web links in new tabs. Keep in-page navigation and article controls in the current tab.
 
 Use the same 800 × 512 frame for all transparent supplier logos at roughly three quarters of the old Partners size. Centre the visible artwork within it, preserving proportions. Fit each mark within 592 × 300 and limit its bounding area to that of WORK PRO (592 × 155) so taller wordmarks stay in balance with the originals.
 
