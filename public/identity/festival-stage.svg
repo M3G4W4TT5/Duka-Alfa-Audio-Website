@@ -1,80 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 184" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <pattern id="pixels" patternUnits="userSpaceOnUse" width="3" height="3">
-      <path d="M1 1h.1" stroke-width=".8" opacity=".65"/>
-    </pattern>
-    <g id="truss" stroke-width=".8">
-      <path d="M0 0l8 9-8 9m8 0L0 9l8-9M0 18h8"/>
+    <g id="arch">
+      <path d="M30 36Q138-20 246 36v8Q138-12 30 44z"/>
+      <path d="M30 44l9-12.5 9 4 9-11.75 9 4.7 9-10.95 9 5.5 9-10.1 9 6.2 9-9.35 9 7 9-8.55 9 7.8 9-7.8 9 8.55 9-7 9 9.35 9-6.2 9 10.1 9-5.5 9 10.95 9-4.7 9 11.75 9-4 9 12.5" stroke-width=".92"/>
     </g>
-    <g id="lamp">
-      <path d="M-3.5 0v5l2 2h3l2-2V0zM0 7v2" stroke-width="1"/>
-      <circle cy="3.5" r="1.6" stroke-width=".9"/>
+    <g id="roof-bay">
+      <use href="#arch"/>
+      <path d="M30 44l15.12 12M246 44l-15.12 12M48 35.44l12.6 5.24M66 28.44l10.08 6.22M102 19.11l5.04 7.53M138 16v7.96M174 19.11l-5.04 7.53M210 28.44l-10.08 6.22M228 35.44l-12.6 5.24" stroke-width=".92"/>
     </g>
-    <g id="pair">
-      <use href="#lamp"/>
-      <use href="#lamp" x="11"/>
+    <g id="braces" stroke-width=".87">
+      <path d="M0 0l8 8-8 8 8 8-8 8h8"/>
     </g>
-    <g id="cab">
-      <path d="M0 0h12v5H0zM12 0l3-1v5l-3 1M2 2.5h8" stroke-width="1"/>
+    <g id="speaker">
+      <path d="M0 0h17l4 1v6l-4 1H0zM17 0v8"/>
+      <path d="M2.5 2h12v4h-12z" stroke-width=".66"/>
     </g>
-    <g id="wing">
-      <path d="M49 50v95h8V45M5 51h38v-8H5zM5 51v94h6v-15M5 145h42m-3 7H5v-7"/>
-      <path d="M5 51l7-8 7 8 7-8 7 8 7-8M9 51v4m32-4v4M5 54l3 3m-3 9 3 3m-3 9 3 3m-3 9 3 3m-3 9 3 3m-3 9 3 3M5 126l6 8-6 10m0-11 6 8m0-11 34 15m-34 0 34-15M49 53h8" stroke-width=".85"/>
-      <path d="M8 55h37v75H8z"/>
-      <path d="M10 57h33v71H10z" fill="url(#pixels)" stroke-width=".75"/>
-      <g transform="translate(49 53)">
-        <use href="#truss"/>
-        <use href="#truss" y="18"/>
-        <use href="#truss" y="36"/>
-        <use href="#truss" y="54"/>
-        <use href="#truss" y="72"/>
+    <g id="side">
+      <path d="M4 38h26v6H4zM30 44v5l39 27h5m-5 0v-3" />
+      <path d="M4 44l6-6 6 6 6-6 6 6M30 44l7 10 5-1 6 8 6-1 5 8 5-1 5 9" stroke-width=".85"/>
+      <g id="tower">
+        <path d="M34 52v96h8V58M42 58l3 2v88h-3M31 148h16v3H31z"/>
+        <use href="#braces" x="34" y="52"/>
+        <use href="#braces" x="34" y="84"/>
+        <use href="#braces" x="34" y="116"/>
+        <path d="M74 71v69h5V68M74 76l5 8-5 8 5 8-5 8 5 8-5 8 5 8-5 8M45 68l28.5 69M74 78l-29 68" stroke-width=".95"/>
       </g>
-      <path d="M57 53l8-5M57 139l12-11h14M69 128V96M10 152v3h34" stroke-width="1"/>
-      <g id="line-array">
-        <path d="M64 42v5m11-10v10M61 49l3-2h13l-3 2z"/>
-        <use href="#cab" x="61" y="51"/>
-        <use href="#cab" x="61" y="57"/>
-        <use href="#cab" x="61" y="63"/>
-        <use href="#cab" transform="translate(61 69) rotate(-3)"/>
-        <use href="#cab" transform="translate(61.5 75.5) rotate(-6)"/>
-        <use href="#cab" transform="translate(62.5 82) rotate(-11)"/>
-        <use href="#cab" transform="translate(64 89) rotate(-17)"/>
+      <g id="array">
+        <path d="M11 44v13m11-13v13M6 57h22v3H6zM9 60v2m15-2v2"/>
+        <use href="#speaker" x="6" y="62"/>
+        <use href="#speaker" x="6" y="71"/>
+        <use href="#speaker" x="6" y="80"/>
+        <use href="#speaker" x="6" y="89"/>
+        <use href="#speaker" transform="translate(6 98.5) rotate(-2)"/>
+        <use href="#speaker" transform="translate(6.5 109) rotate(-6)"/>
+        <use href="#speaker" transform="translate(7.5 120) rotate(-11)"/>
       </g>
-      <path d="M85 62h8v58h-8zM97 57h5v63h-5z" fill="url(#pixels)" stroke-width="1"/>
-      <use href="#pair" transform="translate(91 135) scale(1 -1)"/>
-      <use href="#pair" transform="translate(65 141) scale(1 -1)"/>
-      <path d="M83 135h26m-26 0 2-4m-2 4v5h26m-52 1h25M91 143l3-5h10l4 5v2H91zm3-5 3 5h11" stroke-width=".95"/>
     </g>
-    <g id="canopy">
-      <path d="M138 3l-29 3-32 9-34 28v10l33-19 35-10 27-3M43 43l33-18 35-10 27-3"/>
-      <path d="M77 15l-1 10m33-19 2 9M92 11l1 9m30-15 1 8M60 29l-1 5" stroke-width=".8"/>
-      <path d="M43 43l8 5-1-9 9 5v-10l9 5v-9l8 4v-9l9 6 0-9 9 7v-9l8 6 0-8 9 6v-9l9 8v-9l9 8v-9l9 8v-9" stroke-width=".9"/>
-      <path d="M80 33v10m29-18v18m18-20v20M80 43h58m-58 4h58" stroke-width="1"/>
-      <use href="#pair" x="87" y="47"/>
-      <use href="#pair" x="116" y="47"/>
+    <g id="light">
+      <path d="M0 0v3m-4 0h8v4L2 9h-4l-2-2z" stroke-width="1"/>
+      <circle cy="6" r="1.5" stroke-width=".85"/>
     </g>
-    <g id="step">
-      <path d="M0 0l-2 2.5v3h46v-3L42 0zM-2 2.5h46"/>
+    <g id="lights">
+      <use href="#light"/>
+      <use href="#light" x="12"/>
+    </g>
+    <g id="monitor">
+      <path d="M0 0l5-8h14l4 8v3H0zM5-8l3 8h15M3-1h1" stroke-width="1.1"/>
     </g>
   </defs>
-  <use href="#canopy"/>
-  <use href="#canopy" transform="translate(276) scale(-1 1)"/>
-  <use href="#wing"/>
-  <use href="#wing" transform="translate(276) scale(-1 1)"/>
-  <g id="backdrop">
-    <path d="M107 62h62v58h-62z" fill="url(#pixels)"/>
-    <circle cx="138" cy="90" r="23"/>
-    <circle cx="138" cy="90" r="20" stroke-width=".85"/>
-    <path d="M107 125h62m-64 4h8m50 0h8M113 140v-15l3-4h44l3 4v15zm0-15h50m-46 4v8h42v-8z"/>
-    <path d="M121 121v-4h12v4m2 0v-5h6v5m2 0v-4h12v4" stroke-width=".9"/>
+  <g id="canopy">
+    <use href="#roof-bay"/>
+    <use href="#roof-bay" transform="translate(138 122) scale(.86) translate(-138 -122)"/>
+    <use href="#roof-bay" transform="translate(138 122) scale(.7396) translate(-138 -122)"/>
+    <use href="#arch" transform="translate(138 122) scale(.636056) translate(-138 -122)"/>
   </g>
-  <g id="deck">
-    <path d="M49 142l-5 7v14h68m52 0h68v-14l-5-7M44 149h188M44 153h66m56 0h66M54 163v4h14v-4m140 0v4h14v-4"/>
-    <path d="M60 153v10m18-10v10m18-10v10m84-10v10m18-10v10m18-10v10M116 143h44" stroke-width=".85"/>
-    <use href="#step" x="117" y="150"/>
-    <use href="#step" transform="translate(115 155.5) scale(1.095 1)"/>
-    <use href="#step" transform="translate(113 161) scale(1.19 1)"/>
-    <use href="#step" transform="translate(111 166.5) scale(1.286 1)"/>
-    <use href="#step" transform="translate(109 172) scale(1.381 1)"/>
+  <use href="#side"/>
+  <use href="#side" transform="translate(276) scale(-1 1)"/>
+  <g id="lighting-bar">
+    <path d="M85 66.5V77m35-21v21m36-21v21m35-10.5V77M79 77h118v4H79z" stroke-width="1"/>
+    <use href="#lights" x="87" y="81"/>
+    <use href="#lights" x="117" y="81"/>
+    <use href="#lights" x="147" y="81"/>
+    <use href="#lights" x="177" y="81"/>
+  </g>
+  <g id="platform">
+    <path d="M30 151h216v5H30zM45 148l8-2.2M75 140h19m88 0h19m22 5.8 8 2.2"/>
+    <path d="M34 156v18h208v-18M39 156v18m32-18v18m33-18v18m34-18v18m34-18v18m33-18v18m32-18v18"/>
+    <path d="M39 156l32 18 33-18 34 18 34-18 33 18 32-18M32 177h9m26 0h8m26 0h7m26 0h8m26 0h7m26 0h8m26 0h9" stroke-width=".9"/>
+    <path d="M35 174v3m34-3v3m35-3v3m34-3v3m34-3v3m35-3v3m34-3v3"/>
+    <path d="M97.5 141H94v-9l7-3h74l7 3v9h-3.5M116 141h44M94 132h88m-66 0v9m44-9v9"/>
+    <use href="#monitor" x="53" y="145"/>
+    <use href="#monitor" x="95" y="145"/>
+    <use href="#monitor" transform="translate(181 145) scale(-1 1)"/>
+    <use href="#monitor" transform="translate(223 145) scale(-1 1)"/>
   </g>
 </svg>
