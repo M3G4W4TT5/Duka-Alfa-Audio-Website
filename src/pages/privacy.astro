@@ -1,9 +1,7 @@
 ---
 import Notice from "../components/ui/Notice.astro";
-import { site } from "../lib/content";
 ---
 <Notice page="privacy">
-  <a slot="contact" class="notice-link" href={`mailto:${site.email}`}>{site.email}</a>
   <a class="notice-link" href="https://aip.rks-gov.net/portali-i-ankesave/?aip_lang=en"
     target="_blank" rel="noopener noreferrer">File a complaint with the Information and Privacy Agency</a>
 </Notice>

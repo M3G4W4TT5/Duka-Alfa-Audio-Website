@@ -133,7 +133,7 @@ Hide the header as soon as a category is selected. Finish closing the previous g
 
 Keep individual story pages, the company history, Privacy Notice and Legal Information. Previously published section, service and partner URLs redirect to the relevant landing section.
 
-Show the updated date and public contact email above the Privacy Notice. Keep the text in Sanity and link directly to Kosovo’s Information and Privacy Agency complaint portal.
+Use the same compact layout for Legal Information and the Privacy Notice. Show the updated date, registered name, trading name, email and phone above both notices. Keep the text in Sanity, with the registered address and both business identifiers in the first section of each notice. Legal Information links to the Privacy Notice, which links directly to Kosovo’s Information and Privacy Agency complaint portal.
 
 On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form. Show the public email, phone and WhatsApp links with their icons. Keep the fields focusable and editable during review. Disable Send Message and explain how to contact Duka while delivery is unavailable.
 

@@ -1,4 +1,7 @@
 ---
 import Notice from "../components/ui/Notice.astro";
+import { copy } from "../lib/content";
 ---
-<Notice page="legal" />
+<Notice page="legal">
+  <a class="notice-link" href="/privacy/">{copy.privacyLink}</a>
+</Notice>

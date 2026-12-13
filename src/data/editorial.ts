@@ -89,13 +89,19 @@ export const motion = {
   },
 };
 
+const businessRegistration = {
+  title: 'Business registration',
+  text: 'Our registered address is Ahmet Krasniqi, BL-C2/6, Hy. 9, K.P. Nr. 21, Prishtina, Kosovo.\n\nThe Kosovo Business Registration Agency (ARBK) lists us under unique identification number (NUI) 811321380 and business number 70577461.',
+};
+
 export const notices = {
   privacy: {
     title: 'Privacy Notice',
     eyebrow: 'Updated 13 December 2026',
     intro:
-      'Duka Alfa Audio, based in Prishtina, Kosovo, is responsible for the personal data we process when you visit this site or contact us. You can send privacy questions and requests to our team by email.',
+      'Selver Hasani B.I., trading as Duka Alfa Audio, is the data controller for the personal information we collect when you visit this site or contact us. You can email us with privacy questions or requests.',
     sections: [
+      businessRegistration,
       {
         title: 'When you visit',
         text: 'Cloudflare Pages hosts and protects this site. Sanity delivers photos and videos. When your browser requests a page or file, these services receive your IP address, the requested address, the time and information about your browser.\n\nWe rely on our legitimate interest in keeping the site available, fixing errors and preventing abuse. The map and particle effects respond to your movements in your browser. We do not record those movements or ask for your location.',
@@ -124,21 +130,26 @@ export const notices = {
   },
   legal: {
     title: 'Legal Information',
-    eyebrow: 'Review Draft',
+    eyebrow: 'Updated 13 December 2026',
     intro:
-      'This website is a design review for Duka Alfa Audio. It is not an online shop or booking service.',
+      'Selver Hasani B.I., trading as Duka Alfa Audio, operates this website. Contact us about our services, project credits or permission to use material from this site.',
     sections: [
+      businessRegistration,
       {
-        title: 'Website content',
-        text: 'Copy and selected imagery are being reviewed. Equipment examples do not constitute an offer, guarantee availability or reserve equipment. Project-specific requirements and terms are agreed separately.',
+        title: 'Quotes and bookings',
+        text: 'The systems we show are examples of our work. Availability depends on the equipment, location and dates you need. Contact us for a quote so we can confirm the setup, price and terms for your project.\n\nWe do not take orders or payments through this site. An enquiry alone does not reserve equipment or secure a date.',
       },
       {
-        title: 'Images and brand names',
-        text: 'Brand names and logos belong to their respective owners. Third-party product images are used to identify the equipment shown. Final image credits and permissions must be completed before launch.',
+        title: 'Project credits and brands',
+        text: 'Our project pages describe what we supplied for each event or venue. We name performers to identify the show. The organiser or venue may have commissioned our work.\n\nProduct names and logos identify the equipment we use or supply. The trademarks belong to their respective owners.',
       },
       {
-        title: 'Business identification',
-        text: 'The final page will include the approved legal business name, registered address, registration details and public contact information. Applicable terms and jurisdiction-specific requirements remain to be reviewed.',
+        title: 'Sharing and reusing material',
+        text: 'You’re welcome to share links to our pages. If you want to reuse a photo, video, illustration or text, please check with the rights holder first. We can only grant permission for material we control.\n\nTo request a correction, credit or removal, email us the page link and identify the material you’re writing about.',
+      },
+      {
+        title: 'External links and privacy',
+        text: 'Manufacturers, social networks and messaging services linked from this site have their own terms and privacy policies. Our privacy notice explains how we handle your information when you visit this site or contact us.',
       },
     ],
   },

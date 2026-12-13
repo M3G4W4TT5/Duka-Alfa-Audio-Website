@@ -1,17 +1,19 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import PageIntro from "./PageIntro.astro";
-import { copy, notices } from "../../lib/content";
+import { copy, notices, site } from "../../lib/content";
 import "./notice.css";
 interface Props { page: keyof typeof notices }
 const { title, eyebrow, intro, sections } = notices[Astro.props.page];
-const privacy = Astro.props.page === "privacy";
 ---
-<SiteLayout title={title} titleSuffix={privacy ? copy.siteName : undefined} description={intro}>
-  <PageIntro {title} {eyebrow} {intro} compact={privacy}>
-    <slot name="contact" />
+<SiteLayout title={title} titleSuffix={copy.siteName} description={intro}>
+  <PageIntro {title} {eyebrow} {intro} compact>
+    <address class="notice-contact">
+      <a class="notice-link" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="notice-link" href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>
+    </address>
   </PageIntro>
-  <section class:list={["section wrap", { "privacy-notice": privacy }]}>
+  <section class:list={["section wrap notice", `${Astro.props.page}-notice`]}>
     <div class="prose">
       {sections.map(item => <>
         <h2>{item.title}</h2>
