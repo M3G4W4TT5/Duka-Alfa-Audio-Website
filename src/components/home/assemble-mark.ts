@@ -37,7 +37,7 @@ export async function assembleMark(hero: HTMLElement, surface: HTMLElement, sign
   const bounds = surface.getBoundingClientRect();
   const centreX = bounds.left + bounds.width / 2;
   const centreY = bounds.top + bounds.height / 2;
-  const colours = ["#a678e2", "#db90c9", "#ecb6ed", "#ffe4da"];
+  const colours = ["#9441ee", "#bd41ff", "#fc4088", "#ff383d"];
   const count = Math.min(14000, Math.round(bounds.width * 16));
   const grains = Array.from({ length: count }, (_, i) => {
     const index = targets[Math.floor(i * targets.length / count)];

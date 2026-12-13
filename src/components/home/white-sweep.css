@@ -5,18 +5,18 @@
   background: var(--color-ink);
   pointer-events: none;
   /* The soft edge travels beyond each side so the resting states are solid. */
-  mask-image: linear-gradient(to right, #000 48%, transparent 52%);
-  mask-size: 220% 100%;
+  mask-image: linear-gradient(var(--sweep-direction, to right), #000 48%, transparent 52%);
+  mask-size: var(--sweep-size, 220% 100%);
   mask-repeat: no-repeat;
-  mask-position: right center;
-  transition: mask-position 420ms cubic-bezier(0.4, 0, 0.2, 1);
+  mask-position: var(--sweep-start, right center);
+  transition: mask-position var(--sweep-duration, 420ms) cubic-bezier(0.4, 0, 0.2, 1);
 }
 .white-sweep-control:focus-visible .white-sweep-fill {
-  mask-position: left center;
+  mask-position: var(--sweep-end, left center);
 }
 @media (hover: hover) and (pointer: fine) {
   .white-sweep-control:hover .white-sweep-fill {
-    mask-position: left center;
+    mask-position: var(--sweep-end, left center);
   }
 }
 @media (prefers-reduced-motion: reduce) {

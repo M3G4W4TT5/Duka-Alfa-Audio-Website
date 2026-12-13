@@ -55,7 +55,7 @@ function fallbackDrawing(canvas: HTMLCanvasElement, origin: DOMRect, field: () =
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   ctx.scale(dpr, dpr);
-  const colours = ["#9f7adb", "#da98c2", "#e7b5ee", "#ffe4da"];
+  const colours = ["#9441ee", "#bd41ff", "#fc4088", "#ff383d"];
   const grains = Array.from({ length: count }, (_, i) => ({
     x: logo[i * 2], y: -logo[i * 2 + 1],
     targetX: 0, targetY: 0,

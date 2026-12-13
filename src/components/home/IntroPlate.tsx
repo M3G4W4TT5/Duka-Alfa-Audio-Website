@@ -11,7 +11,7 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
     const hero = mark.closest<HTMLElement>(".hero")!;
     const surface = mark.querySelector<HTMLElement>(".intro-surface")!;
     const stage = surface.querySelector<HTMLDivElement>(".plate-stage")!;
-    const destination = document.querySelector<SVGElement>(".site-header .brand-mark");
+    const destination = document.querySelector(".site-header .brand-mark");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (!root.dataset.landingIntro || reduced.matches || window.scrollY || location.hash) {
       delete root.dataset.landingIntro;
@@ -27,7 +27,6 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
     let pointer: { x: number; y: number } | undefined;
     let release = 0;
     let deadline = 0;
-    let frame = 0;
     let touchY = 0;
     let leaving = false;
     let moving = false;
@@ -45,7 +44,6 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
       if (signal.aborted) return;
       root.dataset.landingIntro = "mark";
       if (leaving) return dock();
-      if (!simulation) return;
       release = window.setTimeout(() => {
         moving = true;
         root.dataset.landingIntro = "playing";
@@ -62,6 +60,7 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
       engine.abort();
       simulation = undefined;
       delete surface.dataset.live;
+      surface.dataset.fallback = "";
       if (root.dataset.landingIntro === "assembling") return assembled();
       if (root.dataset.landingIntro !== "loading") return;
       root.dataset.landingIntro = "assembling";
@@ -85,7 +84,6 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
       listeners.abort();
       engine.abort();
       menu.disconnect();
-      cancelAnimationFrame(frame);
       clearTimeout(startup);
       clearTimeout(release);
       clearTimeout(deadline);
@@ -121,25 +119,18 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
       deadline = window.setTimeout(finish, 2700);
       // Honour a scroll during the opening as soon as the D is assembled.
       if (root.dataset.landingIntro === "loading" || root.dataset.landingIntro === "assembling") return;
-      if (!moving || !simulation) return dock();
+      if (!moving) return dock();
       root.dataset.landingIntro = "gathering";
-      let remaining = simulation.gather() + 60;
-      const started = performance.now();
-      let last = started;
-      // Match the plate's 50ms step cap on slower devices, allowing a final
-      // settled frame before taking the whole mark to the header.
-      const tick = (now: number) => {
-        remaining -= Math.min(50, now - last);
-        last = now;
-        if (remaining > 0 && now - started < 1500) frame = requestAnimationFrame(tick);
-        else dock();
-      };
-      frame = requestAnimationFrame(tick);
+      if (simulation) simulation.gather(dock);
+      else release = window.setTimeout(dock, 450);
     }
 
     window.addEventListener("pointermove", (event) => {
       if (leaving || !available() || event.pointerType === "touch" || !event.isPrimary || event.buttons) return;
-      pointer = { x: event.clientX / innerWidth, y: event.clientY / innerHeight };
+      pointer = {
+        x: event.clientX / innerWidth,
+        y: Math.min(1, Math.max(0, event.clientY / Math.max(1, innerHeight - 1))),
+      };
       update();
     }, passive);
     window.addEventListener("wheel", (event) => {

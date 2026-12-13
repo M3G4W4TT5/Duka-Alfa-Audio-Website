@@ -1,9 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ArrowRight, Globe2, List, Map as MapIcon, Minus, Plus } from 'lucide-react';
 import type { CaseStudy } from '../../data/workmap/cases';
 import { artwork, copy, caseStudies } from '../../lib/content';
 import { workProjects, type WorkProject } from '../../data/workmap/work-projects';
-import { useWorkScroll, scrollPerProject } from './useWorkScroll';
 import type { MapRequest } from './CaseMap';
 import CaseArticle from './CaseArticle';
 import { articleTarget, useArticleView } from './useArticleView';
@@ -87,9 +86,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   const resetTimer = useRef<number>(undefined);
   const leaving = useRef(false);
   const visible = useMemo(() => entries.filter((entry) => !closed.has(entry.section) && !closed.has(entry.group)), [closed]);
-  const { track, alignToRow } = useWorkScroll(visible, (study) => {
-    if (rowSlug(currentSlug.current) !== study.slug || (!intent.current && rowSlug(selectedSlug.current) !== study.slug)) select(study, true);
-  }, leaveWorkmap, resumeWorkmap);
+  const atlas = useRef<HTMLDivElement>(null);
   const settled = !!current && current === settledEntry && !pending;
   const listHoverEnabled = !current || settled;
   const preview = listHoverEnabled ? pointed : undefined;
@@ -146,11 +143,10 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     selectedSlug.current = slug;
     if (slug) inspectedDuringVisit.current = true;
     if (intent.current && intent.current !== slug) return;
-    if (slug && !intent.current) alignToRow(rowSlug(slug));
     intent.current = undefined;
     moveCursor(slug);
     if (slug) expandEntry(slug);
-  }, [alignToRow, expandEntry, moveCursor]);
+  }, [expandEntry, moveCursor]);
 
   function restoreProject(study: CaseStudy) {
     if (intent.current === study.slug && timer.current === undefined) return;
@@ -178,16 +174,22 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     return () => observer.disconnect();
   }, [frame]);
 
-  // A bookmark opens before the visitor has scrolled the index.
-  // Wait for native history restoration, including instant modal exits.
-  const reading = useRef(!!initial);
-  useLayoutEffect(() => {
-    const resume = reading.current && !article;
-    reading.current = !!article;
-    if (!resume) return;
-    const id = requestAnimationFrame(() => alignToRow(rowSlug(currentSlug.current)));
-    return () => cancelAnimationFrame(id);
-  }, [article, alignToRow]);
+  // Page scrolling only resets the map once Work is out of sight. Browsing
+  // projects moves the index's own scrollport without moving the page.
+  const visibilityChanged = useEffectEvent((inView: boolean) => {
+    if (inView) resumeWorkmap();
+    else leaveWorkmap();
+  });
+  useEffect(() => {
+    let inView = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (inView === entry.isIntersecting) return;
+      inView = entry.isIntersecting;
+      visibilityChanged(inView);
+    });
+    observer.observe(atlas.current!);
+    return () => observer.disconnect();
+  }, []);
 
   function leaveWorkmap() {
     if (leaving.current) return;
@@ -230,7 +232,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     const target = articleTarget(event);
     if (!target) return;
     const { link, study } = target;
-    if (!article) alignToRow(rowSlug(study.slug));
     if (drawer) {
       setDrawer(false);
       setPointed(undefined);
@@ -268,7 +269,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     // Keep the position in the whole index when a branch containing the active row is collapsed.
     const remaining = visible.filter((entry) => forward ? entry.order > order : entry.order < order);
     const { study } = remaining.at(forward ? steps - 1 : steps) ?? visible[forward ? visible.length - 1 : 0];
-    alignToRow(study.slug);
     if (focus) scrollport.current?.querySelector<HTMLElement>(`[data-entry="${study.slug}"]`)?.focus({ preventScroll: true });
     if (study.slug !== currentSlug.current) select(study, true);
   }
@@ -278,7 +278,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     const next = visible.find((entry) => entry.order > order) ?? visible[0];
     if (!next) return;
     setDrawer(false);
-    alignToRow(next.study.slug);
     select(next.study, false);
   }
 
@@ -343,7 +342,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   function openEntry(event: MouseEvent<HTMLAnchorElement>, study: CaseStudy) {
     if (unavailable || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    alignToRow(rowSlug(study.slug));
     select(study, false);
     if (drawer) closeDrawer();
   }
@@ -363,7 +361,6 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       const { study } = visible[event.key === 'Home' ? 0 : visible.length - 1];
-      alignToRow(study.slug);
       scrollport.current?.querySelector<HTMLElement>(`[data-entry="${study.slug}"]`)?.focus({ preventScroll: true });
       select(study, true);
     }
@@ -381,8 +378,7 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
   }
   const mapUnavailable = useCallback(() => setUnavailable(true), []);
 
-  return <div className="work-track" ref={track}>
-    <div className="work-atlas" data-drawer={drawer || undefined} onClick={readMore}
+  return <div className="work-atlas" ref={atlas} data-drawer={drawer || undefined} onClick={readMore}
       onKeyDown={(event) => {
         if (showLocator && event.key === 'Escape') {
           event.stopPropagation();
@@ -473,7 +469,5 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
         {article && <CaseArticle study={article} editions={bySlug.get(article.slug)?.editions} packing={packing} onPacked={finishPacking} />}
       </div>
     </section>
-    </div>
-    <div aria-hidden="true" className="work-scroll-space" style={{ height: visible.length * scrollPerProject }} />
   </div>;
 }

@@ -50,16 +50,6 @@ import "./white-sweep.css";
       ))
     }
   </div>
-  <div class="equipment-brand">
-    <img
-      src={copy.brandLogo}
-      alt={copy.brandName}
-      width="180"
-      height="100"
-      loading="lazy"
-    />
-    <p class="muted">{copy.brandLine}</p>
-  </div>
 </section>
 
 <script>
@@ -67,6 +57,37 @@ import "./white-sweep.css";
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let nextGroup: HTMLDetailsElement | null = null;
   let isClosing = false;
+  let alignment: AbortController | undefined;
+
+  // Hide the header through both the previous panel's collapse and the new
+  // heading's automatic scroll. A manual scroll takes over immediately.
+  function hideHeader() {
+    if (alignment && !alignment.signal.aborted) return alignment;
+    const controller = new AbortController();
+    alignment = controller;
+    const { signal } = controller;
+    document.dispatchEvent(new CustomEvent("duka:hide-header", { detail: signal }));
+    const interrupt = (event: Event) => {
+      if (event.defaultPrevented) return;
+      const wheel = event instanceof WheelEvent ? event : null;
+      if (wheel && (wheel.ctrlKey || wheel.metaKey || !wheel.deltaY)) return;
+      controller.abort();
+      if (isClosing) return;
+      // Chrome can consume the first wheel step just cancelling scrollIntoView.
+      // Carry that step through when the pointer is over Equipment.
+      let top = window.scrollY;
+      if (wheel?.cancelable && wheel.deltaMode === WheelEvent.DOM_DELTA_PIXEL &&
+          wheel.target instanceof Element && wheel.target.closest("#equipment")) {
+        wheel.preventDefault();
+        top += wheel.deltaY;
+      }
+      window.scrollTo({ top, behavior: "instant" });
+    };
+    window.addEventListener("wheel", interrupt, { passive: false, signal });
+    window.addEventListener("pointerdown", interrupt, { signal });
+    window.addEventListener("keydown", interrupt, { signal });
+    return controller;
+  }
 
   list?.addEventListener("click", async (event) => {
     const summary = event.target instanceof Element ? event.target.closest("summary") : null;
@@ -75,13 +96,11 @@ import "./white-sweep.css";
 
     event.preventDefault();
 
-    if (isClosing) {
-      nextGroup = nextGroup === group ? null : group;
-      return;
-    }
-
     const currentGroup = list.querySelector<HTMLDetailsElement>(".equipment-group[open]");
-    nextGroup = currentGroup === group ? null : group;
+    nextGroup = (isClosing ? nextGroup : currentGroup) === group ? null : group;
+    if (nextGroup) hideHeader();
+    else alignment?.abort();
+    if (isClosing) return;
 
     if (currentGroup) {
       currentGroup.open = false;
@@ -110,10 +129,23 @@ import "./white-sweep.css";
     requestAnimationFrame(() => {
       if (!target.open) return;
 
+      const controller = hideHeader();
+      const { signal } = controller;
+      // An already aligned heading emits no scrollend. Also cover browsers
+      // without scrollend by renewing the idle check on each scroll event.
+      let idle: number;
+      const settle = () => {
+        clearTimeout(idle);
+        idle = window.setTimeout(() => controller.abort(), 120);
+      };
+      signal.addEventListener("abort", () => clearTimeout(idle), { once: true });
+      window.addEventListener("scroll", settle, { passive: true, signal });
+      document.addEventListener("scrollend", () => controller.abort(), { signal });
       heading.scrollIntoView({
         block: "start",
         behavior: reducedMotion.matches ? "instant" : "smooth",
       });
+      settle();
     });
   }, true);
 </script>

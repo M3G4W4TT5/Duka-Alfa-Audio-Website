@@ -1,9 +1,6 @@
 
 @import "./workmap-fonts.css";
 
-.work-track { position: relative; }
-@media (scripting: none) { .work-scroll-space { display: none; } }
-
 .work-atlas, .case-reader {
   --paper: var(--color-bg);
   --map-ground: var(--color-bg);
@@ -18,14 +15,13 @@
   font-synthesis: none;
 }
 .work-atlas {
-  position: sticky;
-  top: var(--work-pin-inset);
+  position: relative;
   box-sizing: border-box;
   display: grid;
   grid-template: "title title" auto "index map" minmax(0, 1fr) / clamp(320px, 24.5vw, 360px) minmax(0, 1fr);
   column-gap: 8px;
   width: 100%;
-  height: calc(100dvh - var(--work-pin-inset) - min(12dvh, var(--work-pin-inset)));
+  height: max(360px, calc(100dvh - var(--work-inset) - min(12dvh, var(--work-inset))));
   background: var(--paper);
 }
 :is(.work-atlas, .case-reader) button { font-family: inherit; }
@@ -102,13 +98,13 @@
 .work-tree {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: hidden auto;
   overflow-anchor: none;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #494644 transparent;
   touch-action: pan-y;
   padding-bottom: 12px;
 }
-.work-tree::-webkit-scrollbar { display: none; }
 .work-tree ul { margin: 0; padding: 0; list-style: none; }
 .tree-root { padding: 9px 0 12px; }
 .tree-root:first-child { padding-top: 0; }

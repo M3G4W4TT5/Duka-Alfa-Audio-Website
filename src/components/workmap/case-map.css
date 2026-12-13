@@ -143,7 +143,7 @@
   clip-path: circle(50%);
   pointer-events: auto;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 

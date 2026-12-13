@@ -190,8 +190,12 @@ export const documents = [
         'catalog',
       ),
       ...ui('equipment', 'details'),
+      // Older documents retain the retired callout. Don't require or erase its data.
+      defineField({ name: 'brandLine', type: 'string', hidden: true }),
+      defineField({ name: 'brandName', type: 'string', hidden: true }),
+      defineField({ name: 'brandLogo', type: 'image', hidden: true }),
     ],
-    groups('catalog|Categories & items', 'details|Heading & brand'),
+    groups('catalog|Categories & items', 'details|Heading'),
   ),
   section('partners', [
     ...ui('partners'),

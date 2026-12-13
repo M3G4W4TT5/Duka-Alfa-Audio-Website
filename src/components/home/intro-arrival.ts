@@ -1,31 +1,38 @@
-import { visibleCrop, websiteView, type Preview } from "#chladni-plate/framing";
 import { bindGrainMotion } from "../chrome/grain-motion";
 import shader from "./intro-grains.glsl?raw";
 
-// Extend the square plate to the hero edges for the arrival. Keep its
-// physical scale and the D's position fixed when switching back to the crop.
+// The visible D and the full plate share one camera and one set of lit
+// grains. The solver can populate the outer ridges while the D assembles.
 export function prepareArrival(stage: HTMLElement, canvas: HTMLCanvasElement,
-  preview: { current: Preview }, signal: AbortSignal) {
-  const normal = preview.current;
+  points: Float32Array, signal: AbortSignal, onResize: () => void) {
   const surface = stage.parentElement!;
-  const hero = surface.closest<HTMLElement>(".hero")!;
-  const progress = { value: 0 };
-  const unbind = bindGrainMotion(canvas, shader, (_, centre, half) => ({
-    uniforms: { arrivalCentre: centre, arrivalHalf: half, arrivalProgress: progress },
+  const mark = surface.parentElement!;
+  const hero = mark.closest<HTMLElement>(".hero")!;
+  const arrival = { value: 0 };
+  const spread = { value: 0 };
+  const bounds = new Float32Array(4);
+  const unbind = bindGrainMotion(canvas, shader, (_count, centre, half, Attribute) => ({
+    attributes: { markPoint: new Attribute(points, 2) },
+    uniforms: {
+      arrivalCentre: centre, arrivalHalf: half, arrivalMark: { value: bounds },
+      arrivalProgress: arrival, spreadProgress: spread,
+    },
   }));
+
+  // Keep the stage edge-to-edge while the mark stays above the text. Its
+  // parent remains the transform origin for the final flight to the navbar.
   const frame = () => {
-    const bounds = hero.getBoundingClientRect();
+    const phase = document.documentElement.dataset.landingIntro;
+    if (phase === "docking" || phase === "handoff") return;
+    const screen = hero.getBoundingClientRect();
     const square = surface.getBoundingClientRect();
-    const x = square.left - bounds.left, y = square.top - bounds.top;
-    const { width, height } = bounds;
-    const profile = websiteView(normal.framing, surface.clientWidth);
-    const units = visibleCrop(normal.framing, profile, 1).width / square.width;
-    const crop = {
-      centerX: .5 + ((width - square.width) / 2 - x) * units,
-      centerY: .5 + ((height - square.height) / 2 - y) * units,
-      width: width * units, height: height * units,
-    };
-    preview.current = { ...normal, layout: "container", framing: { ...normal.framing, window: crop } };
+    const logo = mark.getBoundingClientRect();
+    const x = square.left - screen.left, y = square.top - screen.top;
+    const { width, height } = screen;
+    bounds[0] = 2 * (x + square.width / 2) / width - 1;
+    bounds[1] = 1 - 2 * (y + square.height / 2) / height;
+    bounds[2] = 2 * logo.width / width;
+    bounds[3] = 2 * logo.height / height;
     stage.style.left = -x + "px";
     stage.style.top = -y + "px";
     stage.style.width = width + "px";
@@ -33,27 +40,18 @@ export function prepareArrival(stage: HTMLElement, canvas: HTMLCanvasElement,
     stage.style.setProperty("--square-offset", x + "px " + y + "px");
     stage.style.setProperty("--square-size", square.width + "px");
   };
-  stage.classList.add("intro-arrival");
   frame();
-  const observer = new ResizeObserver(frame);
+  const observer = new ResizeObserver(() => {
+    frame();
+    onResize();
+  });
   observer.observe(hero);
   observer.observe(surface);
-  observer.observe(surface.closest(".hero-copy")!);
-  const finish = () => {
+  observer.observe(mark.parentElement!);
+  signal.addEventListener("abort", () => {
     observer.disconnect();
-    progress.value = 1;
-    preview.current = normal;
-    stage.classList.remove("intro-arrival");
-    stage.removeAttribute("style");
     unbind();
-    signal.removeEventListener("abort", finish);
-  };
-  signal.addEventListener("abort", finish, { once: true });
+  }, { once: true });
 
-  return (phase: number) => {
-    progress.value = phase;
-    // Feather the empty outer part of the stage as the last grains land.
-    stage.style.setProperty("--arrival-edge", String(Math.min(1, Math.max(0, (1 - phase) / .32))));
-    if (phase >= 1) finish();
-  };
+  return { arrival, spread };
 }

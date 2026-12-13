@@ -6,6 +6,7 @@
   --color-muted: #bdbdbd;
   --color-line: #686868;
   --color-overlay: #000000;
+  --chladni-tint: linear-gradient(180deg, #aa53ff, #ff439b 50%, #ff2626);
   --image-shade: 0.55;
   --font-body: "FK Grotesk Neue", Arial, Helvetica, sans-serif;
   --page-gutter: clamp(1.25rem, 5vw, 5rem);

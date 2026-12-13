@@ -51,6 +51,12 @@ export default function Header({ home = false, pinned = false }: Props) {
   useEffect(() => {
     if (pinned) return;
     let previous = window.scrollY;
+    let alignment: AbortSignal | undefined;
+    const hideForAlignment = (event: Event) => {
+      alignment = (event as CustomEvent<AbortSignal>).detail;
+      previous = window.scrollY;
+      setHidden(true);
+    };
     const onScroll = () => {
       const current = Math.max(0, window.scrollY);
       const heroEnd =
@@ -59,14 +65,21 @@ export default function Header({ home = false, pinned = false }: Props) {
       if (home && current < heroEnd) {
         setHidden(false);
         previous = current;
+      } else if (alignment && !alignment.aborted) {
+        // Keep the next manual scroll relative to the newly aligned heading.
+        previous = current;
       } else if (Math.abs(current - previous) > 2) {
         setHidden(current > previous);
         previous = current;
       }
     };
+    document.addEventListener("duka:hide-header", hideForAlignment);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      document.removeEventListener("duka:hide-header", hideForAlignment);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [home, pinned]);
 
   const beginClose = useCallback((href: string | null = null) => {

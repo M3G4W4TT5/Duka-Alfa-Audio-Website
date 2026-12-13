@@ -7,6 +7,11 @@
   min-width: 0;
 }
 .service-tile {
+  --sweep-direction: to bottom;
+  --sweep-size: 100% 220%;
+  --sweep-start: center bottom;
+  --sweep-end: center top;
+  --sweep-duration: 800ms;
   container-type: inline-size;
   position: relative;
   isolation: isolate;

@@ -1,6 +1,30 @@
 @import "./tokens.css";
 @import "./fonts.css";
 
+/* Tint the lit plate after bloom, so shadows, highlights and the captured
+   fallbacks share the same vertical Duka colour ramp. */
+.intro-surface .plate-stage,
+.navigation-artwork,
+.footer-artwork {
+  isolation: isolate;
+}
+.intro-surface .plate-stage::after,
+.intro-surface:not([data-live])::after,
+.navigation-artwork::before,
+.footer-artwork::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--chladni-tint);
+  mix-blend-mode: multiply;
+}
+.navigation-artwork::after,
+.footer-artwork::after {
+  z-index: 2;
+}
+
 * {
   box-sizing: border-box;
 }

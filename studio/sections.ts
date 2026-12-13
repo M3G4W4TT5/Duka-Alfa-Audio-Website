@@ -33,9 +33,6 @@ export const labels = {
   },
   equipment: {
     equipmentTitle: 'Section heading',
-    brandLine: 'Brand caption',
-    brandName: 'Brand name',
-    brandLogo: 'Brand logo',
   },
   partners: { partnersTitle: 'Section heading', visit: 'Website link prefix' },
   timeline: {

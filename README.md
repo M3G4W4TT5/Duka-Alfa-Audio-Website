@@ -14,7 +14,9 @@ Builds read published content from the public Duka dataset. Set `PUBLIC_SANITY_P
 
 Open `/` without a fragment to replay the intro. Move the pointer as the first grains arrive from the edges. Lighting and shadows should follow the pointer while the D assembles and holds still. When the plate starts to vibrate, move up and down to tune the frequency, then scroll down once. The D should re-form and line up with the navbar SVG before normal scrolling resumes. Reduced motion skips the intro.
 
-`src/data/intro-plate.ts` defines the stencil, crop and frequency range. The `#chladni-plate` alias follows the simulator selected for the navigation player. During arrival, `intro-arrival.ts` extends the plate to the hero edges and `intro-grains.glsl` moves each grain and its shadow to its stencil position. Check that the D stays in place as the canvas returns to the square crop. Switching off vibration returns those same grains to the stencil. If the plate cannot start, `assemble-mark.ts` animates a 2D fallback into `src/assets/intro-plate.webp`.
+`src/data/intro-plate.ts` applies the intro crop and 1,120–3,510 Hz range to the validated navigation preset. The simulator editor caps saved presets at 3,000 Hz. The intro drives the plate directly using the same 37 modes retained up to 12,000 Hz. After changing the simulator, check the top, middle and bottom of the viewport against the intro stage's `data-hz` and inspect the resulting patterns.
+
+`intro-mark.ts` samples the navbar SVG curves and fill, or the replacement mark from Sanity. `intro-arrival.ts` positions the D above the headline independently of the plate crop. `intro-grains.glsl` moves the grains and their shadows from the screen edges to the D, out to the live plate, then back on the first downward scroll. The intro, navigation and footer share a vertical gradient applied after lighting. If the plate cannot start, `assemble-mark.ts` animates the arrival in 2D and the hero crossfades between the mark and a captured pattern.
 
 ### Navigation artwork
 
