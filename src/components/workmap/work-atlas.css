@@ -37,10 +37,14 @@
 .work-heading { position: relative; display: flex; align-items: center; }
 .work-hero h2 { font-family: var(--font-body); }
 .hero-toggle { display: none; }
+/* Share the map cell without routing button presses through its pan handlers. */
 .work-controls {
+  grid-area: map;
+  place-self: end;
+  z-index: 1;
   display: flex;
   align-items: center;
-  margin-left: auto;
+  margin: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 0;
   gap: 4px;
 }
 .work-controls button {
@@ -53,7 +57,7 @@
   padding: 0 .75rem;
   border: 1px solid var(--line);
   color: #fff;
-  background: transparent;
+  background: var(--paper);
   font-size: .9rem;
   transition: background var(--motion-fast), color var(--motion-fast);
 }
@@ -335,6 +339,12 @@ html:has(.case-reader:modal) { overflow: hidden; scroll-behavior: auto; }
 .case-gallery__thumb:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
 .case-gallery__thumb[aria-current] { border-color: var(--accent); }
 .case-gallery button:focus-visible { outline: 2px solid #f4f1ed; outline-offset: -2px; }
+@media (max-width: 880px) {
+  .work-controls { gap: 2px; }
+  .work-controls button { padding: 0; }
+  .work-controls button:last-child { margin-left: .25rem; }
+  .work-controls span { display: none; }
+}
 @media (max-width: 739px) {
   .work-atlas {
     grid-template: "title" auto "map" minmax(0, 1fr) / minmax(0, 1fr);
@@ -347,22 +357,17 @@ html:has(.case-reader:modal) { overflow: hidden; scroll-behavior: auto; }
   }
   .hero-toggle::before { content: ""; position: absolute; inset: 0; }
   .hero-toggle[aria-expanded="true"] { color: var(--accent); }
-  .work-controls { gap: 0; }
-  .work-controls button { border: 0; padding: 0; }
-  .work-controls button:last-child { margin-left: 0; }
-  .work-controls span { display: none; }
   .work-atlas .work-hero { margin-bottom: 1rem; }
   .work-index { grid-area: map; display: none; }
   .work-atlas[data-drawer] .work-index {
     display: flex; position: relative; z-index: 1; background: var(--paper);
   }
-  .work-atlas[data-drawer] .work-map { visibility: hidden; }
+  .work-atlas[data-drawer] :is(.work-map, .work-controls) { visibility: hidden; }
   .tree-leaf { --joint: 21px; }
   .tree-leaf [data-entry] { min-height: 42px; }
 }
 @media (max-width: 350px) {
   .work-hero h2 { font-size: 1.65rem; }
-  .work-controls button { min-width: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tree-leaf [data-entry] { transition: none; }

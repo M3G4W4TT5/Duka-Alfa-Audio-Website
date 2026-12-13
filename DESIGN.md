@@ -79,7 +79,9 @@ Order the landing page as particle intro and hero, About us, Featured projects, 
 
 When the About link enters view, let it fade in, draw its usual hover underline, hold it for one second and retract it. Keep the underline visible while the link has pointer hover or keyboard focus. Skip the automatic cue for reduced motion.
 
-Show up to six featured projects in an untimed carousel. Fit three cards on desktop, two on tablets and one on phones. Use only the uppercase location as the eyebrow on each photograph. Keep the headline and Read more below it. Open a featured project's article over its card when the visitor clicks or taps anywhere on the image, including Read more. Keep drags, swipes and arrow controls for changing slides. Keep the selected slide and scroll position when the visitor closes the article by clicking outside it, using the X, pressing Escape or going Back, including after browsing photos or editions. Return focus to the card's Read more link. Opening a standalone case URL still starts the reader in Work.
+Show up to six featured projects in an untimed carousel. Fit three cards on desktop, two on tablets and one on phones. Keep the uppercase location at the top left and the headline low on the left. On hover or keyboard focus, wipe Read more and its arrow into the bottom right over 350ms. Reverse the wipe on exit. Ease the photo zoom in and out over 650ms, independently of the entrance reveal. On touch, show the cue on press.
+
+Open a featured project's article over its card when the visitor clicks or taps anywhere on the image, including Read more. Keep drags, swipes and arrow controls for changing slides. Keep the selected slide and scroll position when the visitor closes the article by clicking outside it, using the X, pressing Escape or going Back, including after browsing photos or editions. Return focus to the card's Read more link. Opening a standalone case URL still starts the reader in Work.
 
 ### Hero
 
@@ -87,7 +89,7 @@ Open a direct homepage visit with grains flying in from all four edges. Light th
 
 Show 10% more of the intro pattern along each axis. Fit the assembled D above the centred text, reducing its height on short screens. Start with the scalloped diamond at 2,315 Hz. Tune the frequency continuously from 1,120 Hz at the bottom to 3,510 Hz at the top. Make horizontal and vertical movement most responsive around the middle and slightly left of centre. Pause the settled plate when idle.
 
-A single downward scroll, upward swipe, keyboard advance or click on SCROLL starts the full transition. Ignore further scroll input during the return. Draw each grain back to its own position in the D, even if the opening burst is still in progress. Once formed, move and shrink the mark to the measured navbar position over 640ms as the photo fades in. Dissolve the particles into the matching white SVG over 200ms. Keep the document at the top until the handoff is complete. An early scroll finishes the assembly and takes the intact mark straight to the navbar. Escape skips the sequence. Deep links, history returns and reduced motion bypass it.
+A downward scroll, upward swipe, keyboard advance, click or tap on the intro or its SCROLL cue starts the full transition. Ignore repeated input during the return. Draw each grain back to its own position in the D, even if the opening burst is still in progress. Once formed, move and shrink the mark to the measured navbar position over 640ms as the photo fades in. Dissolve the particles into the matching white SVG over 200ms. Keep the document at the top until the handoff is complete. Early input finishes the assembly and takes the intact mark straight to the navbar. Escape skips the sequence. Deep links, history returns and reduced motion bypass it.
 
 Grade the intro, menu and footer particles from purple at the top through magenta to Duka red at the bottom. Retain the moving lights and shadows beneath the gradient. If WebGL is unavailable, crossfade between the captured D and a full-screen still of the same pattern.
 
@@ -103,6 +105,8 @@ Provide previous and next arrows, keyboard navigation and horizontal swiping on 
 
 ### Work
 
+Place the Europe toggle, zoom buttons and Next project inside the lower-right corner of the map with a 12px inset. Use icons alone on compact screens. Hide the controls when the phone index covers the map.
+
 Pair a compact project index with the interactive map. Keep the Work title aligned with the other sections. Let the page scroll straight past the map. Scrolling the page never selects projects. The index scrolls independently and passes scrolling back to the page at its limits. Choosing a pin, index row or Next project moves the selection without changing the page position. Zoom with the minus and plus buttons, a modified wheel gesture or a pinch. Clear the selected project whenever either zoom button is pressed. Next project advances through expanded groups and wraps to the first visible project. On phones the Work heading toggles the index.
 
 Keep the Balkan overview framed on Kosovo and the Adriatic coast. Show Berlin and Switzerland in a separate Europe inset. Offer it through the globe button on compact maps and show it by default where it fits clear of the pins. Close the inset when exploring the regional map. These locations have no associated articles yet. Leaving Work starts a one-second grace period, then clears the selection and eases the map back over 850ms. Before the first pin opens, follow each project with a short regional pan. Keep the camera still for nearby pins. With keyboard navigation, holding a row for 500ms starts its detail zoom. Dragging pans the map and closes the details. Group recurring editions in one row with their documented year range and link to each edition in its article.
@@ -113,7 +117,7 @@ Story detail pages omit the Project Stories eyebrow. Use a shared case-article t
 
 ### Equipment
 
-Order expandable groups as Audio → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions. On hover or keyboard focus, sweep white across the heading from left to right in either state, revealing black text as it passes. Reverse the sweep when hover or focus ends. Apply the disclosure and highlight immediately for reduced motion.
+Order expandable groups as Audio → Rigging → Stage → Lights → LED Screens. Start every group collapsed. Use a one-second in-out quintic height transition in both directions. Move and resize the description with the panel, returning it to the heading on close. When the list is still, hover or keyboard focus sweeps white across a closed heading from left to right, revealing black text as it passes. Pause heading highlights throughout resizing and automatic scrolling. Keep the focus outline and accept clicks throughout, following the latest selection after the collapse. Apply the disclosure and highlight immediately for reduced motion.
 
 In an illustrated category, move the summary below the heading on the left and place a fine white equipment drawing on the right. Fit the transparent artwork inside a 3 × 2 frame at every screen size. Follow it with the Brands heading and a compact grid of supplier logos. Use an array and subwoofers for Audio, a suspended array and hoist for Rigging, an open stage with a curved truss roof for Stage, two moving heads for Lights and matching front and rear views of one cabinet for LED Screens. Treat these drawings as decorative examples. When a category has no drawing, keep the summary in the heading and open directly onto its logos.
 
@@ -128,6 +132,8 @@ Hide the header as soon as a category is selected. Finish closing the previous g
 ### Supporting pages
 
 Keep individual story pages, the company history, Privacy Notice and Legal Information. Previously published section, service and partner URLs redirect to the relevant landing section.
+
+Show the updated date and public contact email above the Privacy Notice. Keep the text in Sanity and link directly to Kosovo’s Information and Privacy Agency complaint portal.
 
 On desktop, align the contact heading with the top of the Name and Email input borders. On mobile, stack the introduction and form. Show the public email, phone and WhatsApp links with their icons. Keep the fields focusable and editable during review. Disable Send Message and explain how to contact Duka while delivery is unavailable.
 

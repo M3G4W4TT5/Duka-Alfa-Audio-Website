@@ -6,6 +6,7 @@ import PageEntry from "../components/chrome/PageEntry.astro";
 import "../styles/global.css";
 interface Props {
   title?: string;
+  titleSuffix?: string;
   description?: string;
   home?: boolean;
   showFooter?: boolean;
@@ -13,6 +14,7 @@ interface Props {
 }
 const {
   title = copy.siteName,
+  titleSuffix = copy.titleSuffix,
   description = copy.description,
   home = false,
   showFooter = true,
@@ -29,7 +31,7 @@ const {
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#080808" />
     <link rel="icon" href={artwork.favicon ?? "/identity/mark.svg"} />
-    <title>{title} — {copy.titleSuffix}</title>
+    <title>{title} — {titleSuffix}</title>
     <PageEntry />
   </head>
   <body>

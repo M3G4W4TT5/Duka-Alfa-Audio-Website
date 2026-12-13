@@ -12,6 +12,13 @@
 .equipment-group > summary::-webkit-details-marker {
   display: none;
 }
+.equipment-list:is([data-aligning], [data-resizing]) summary,
+.equipment-group[open] > summary {
+  --sweep-end: right center;
+  --sweep-duration: 200ms;
+}
+.equipment-group > summary:focus-visible { outline-offset: -2px; }
+.equipment-group > summary .white-sweep-fill { z-index: 1; }
 .equipment-summary-content {
   display: grid;
   grid-template-columns: 1fr 1.5fr 24px;
@@ -51,13 +58,14 @@
     transition: transform var(--equipment-panel-duration) var(--equipment-panel-easing);
   }
   @supports selector(::details-content) and (transition-behavior: allow-discrete) {
+    /* Clip at the moving lower edge while the description crosses the heading. */
+    .equipment-group { overflow: clip; }
     .equipment-group::details-content {
       transition: content-visibility var(--equipment-panel-duration) allow-discrete;
     }
     .equipment-panel {
       display: grid;
       grid-template-rows: minmax(0, 0fr);
-      overflow: clip;
       transition: grid-template-rows var(--equipment-panel-duration) var(--equipment-panel-easing);
     }
     .equipment-group[open] > .equipment-panel {
@@ -76,23 +84,26 @@
 .equipment-content {
   padding: .5rem .85rem 2rem;
 }
-.equipment-group[data-illustrated][open] .equipment-summary { visibility: hidden; }
+.equipment-group[data-illustrated]:is([open], [data-returning]) .equipment-summary-content:not(.white-sweep-fill) .equipment-summary {
+  visibility: hidden;
+}
 .equipment-intro {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(8.5rem, 19vw, 15rem);
   align-items: center;
-  justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 1.75rem;
+  padding-inline-end: 4%;
 }
 .equipment-intro img {
-  width: clamp(8.5rem, 19vw, 15rem);
+  width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: contain;
-  flex-shrink: 0;
-  margin-inline-end: 4%;
 }
 .equipment-intro p {
+  transform-origin: top left;
+  pointer-events: none;
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--color-muted);
@@ -136,7 +147,7 @@
 }
 @media (max-width: 760px) {
   .equipment-brands li { width: 50%; }
-  .equipment-intro img { width: 36%; margin: 0; }
+  .equipment-intro { grid-template-columns: minmax(0, 1fr) 36%; padding-inline-end: 0; }
 }
 @media (max-width: 600px) {
   .equipment-summary-content {

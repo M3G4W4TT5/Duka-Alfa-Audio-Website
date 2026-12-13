@@ -397,21 +397,22 @@ export default function WorkAtlas({ initialArticleSlug }: { initialArticleSlug?:
           {drawer ? <MapIcon size={20} aria-hidden /> : <List size={20} aria-hidden />}
         </button>
       </div>
-      <div className="work-controls" role="group" aria-label="Project map controls">
-        <button type="button" ref={locatorButton} aria-label="Europe overview" aria-expanded={showLocator}
-          aria-controls="work-europe" onClick={() => { setDrawer(false); setLocator(!showLocator); }}>
-          <Globe2 size={18} aria-hidden /><span>{copy.europe}</span>
-        </button>
-        <button type="button" aria-label="Zoom out" disabled={unavailable} onClick={() => zoom(-1)}>
-          <Minus size={20} aria-hidden />
-        </button>
-        <button type="button" aria-label="Zoom in" disabled={unavailable} onClick={() => zoom(1)}>
-          <Plus size={20} aria-hidden />
-        </button>
-        <button type="button" aria-label="Next project" disabled={!visible.length || unavailable} onClick={nextProject}>
-          <span>{copy.nextProject}</span><ArrowRight size={20} aria-hidden />
-        </button>
-      </div>
+    </div>
+
+    <div className="work-controls" role="group" aria-label="Project map controls">
+      <button type="button" ref={locatorButton} aria-label="Europe overview" aria-expanded={showLocator}
+        aria-controls="work-europe" onClick={() => { setDrawer(false); setLocator(!showLocator); }}>
+        <Globe2 size={18} aria-hidden /><span>{copy.europe}</span>
+      </button>
+      <button type="button" aria-label="Zoom out" disabled={unavailable} onClick={() => zoom(-1)}>
+        <Minus size={20} aria-hidden />
+      </button>
+      <button type="button" aria-label="Zoom in" disabled={unavailable} onClick={() => zoom(1)}>
+        <Plus size={20} aria-hidden />
+      </button>
+      <button type="button" aria-label="Next project" disabled={!visible.length || unavailable} onClick={nextProject}>
+        <span>{copy.nextProject}</span><ArrowRight size={20} aria-hidden />
+      </button>
     </div>
 
     <aside id="work-index" className="work-index" data-hover-paused={!listHoverEnabled || undefined}

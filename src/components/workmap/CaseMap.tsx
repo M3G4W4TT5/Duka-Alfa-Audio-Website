@@ -58,6 +58,7 @@ type MapGeometry = {
 };
 
 type Frame = MapGeometry & {
+  controls?: LabelBox;
   cityLabels: ReadonlyMap<string, LabelPose>;
   projectLabels: ReadonlyMap<string, LabelPose>;
 };
@@ -682,6 +683,7 @@ export default function CaseMap({
     const paintGrid = () => { if (gridRef.current) renderGrid(gridRef.current, map); };
     const family = getComputedStyle(container).getPropertyValue('--map-sans').trim();
     let labelWidths = measureMapLabels(cases, family);
+    let controls: LabelBox | undefined;
     let request = 0;
     const update = (now: number) => {
       request = 0;
@@ -722,6 +724,11 @@ export default function CaseMap({
       const anchorKey = selectedPin.current?.key;
       spreadSharedSites(map, pins, locked?.key, width, height);
       const edges = edgeDestinations(map, cityGroups, visible, width, height);
+      if (controls) {
+        for (const edge of edges) {
+          if (edge.side === 'bottom' && edge.x > controls.x - 22) edge.y = Math.min(edge.y, controls.y - 22);
+        }
+      }
       if (instant) colorChanges.clear();
       else if (previouslyVisible) {
         for (const { name } of cityGroups) {
@@ -741,6 +748,7 @@ export default function CaseMap({
       }
       const geometry = { pins, cities: visibleCities, edges, tints, representatives, anchorKey, zoom, width, height, labelWidths };
       const obstacles = edgeLabelObstacles(geometry);
+      if (controls) obstacles.push(controls);
       const activePin = locked && pins.find((pin) => pin.key === locked.key && !pin.offscreen);
       if (activePin) {
         const bounds = intelBounds.current;
@@ -754,7 +762,7 @@ export default function CaseMap({
       const labelledPins = pins.filter((pin) => !pin.offscreen && (zoom > 8.85 || pin.key === locked?.key));
       const projects = placeProjects(projectLabelRequests(labelledPins, width, height, projectDiameter(zoom), labelWidths.projects),
         [...obstacles, ...cities.boxes], now, instant);
-      frameRef.current = { ...geometry, cityLabels: cities.poses, projectLabels: projects.poses };
+      frameRef.current = { ...geometry, controls, cityLabels: cities.poses, projectLabels: projects.poses };
       setFrame(frameRef.current);
       if (moving || tints.size || cities.moving || projects.moving) schedule();
       const reticle = { x: width / 2, y: height / 2 };
@@ -798,6 +806,21 @@ export default function CaseMap({
       }
     };
     const schedule = () => { if (!request) request = window.requestAnimationFrame(update); };
+    // Measure the toolbar only when its labels or the map change size.
+    const toolbar = root.closest('.work-atlas')?.querySelector('.work-controls');
+    const controlsObserver = new ResizeObserver(() => {
+      if (!toolbar) return;
+      const bounds = container.getBoundingClientRect();
+      const buttons = toolbar.getBoundingClientRect();
+      const x = buttons.left - bounds.left - 6;
+      const y = buttons.top - bounds.top - 6;
+      controls = { x, y, width: bounds.width - x, height: bounds.height - y };
+      schedule();
+    });
+    if (toolbar) {
+      controlsObserver.observe(toolbar);
+      controlsObserver.observe(container);
+    }
     refreshPins.current = schedule;
     void Promise.allSettled([document.fonts.load(`900 100px ${family}`), document.fonts.load(`500 ${pinNameSize}px ${family}`)]).then(() => {
       if (mapRef.current !== map) return;
@@ -902,6 +925,7 @@ export default function CaseMap({
     window.addEventListener('keydown', escape);
     schedule();
     return () => {
+      controlsObserver.disconnect();
       root.removeEventListener('wheel', routeWheel, true);
       surface.removeEventListener('pointerdown', takeOverFlight, true);
       window.removeEventListener('keydown', escape);
@@ -1080,7 +1104,8 @@ export default function CaseMap({
                 {inspecting && <CameraCoordinate pin={pin} width={frame.width} height={frame.height} />}
                 {intel && pin.study && <CaseIntelligence key={intel.titleAnchor} study={pin.study}
                   articleHref={`${articlePath}${encodeURIComponent(pin.study.slug)}/`}
-                  intel={intel} width={frame.width} height={frame.height} open={expanded} onScreen={active && !pin.offscreen} onLayout={measureIntelligence} />}
+                  intel={intel} width={frame.width} height={frame.height} controls={frame.controls}
+                  open={expanded} onScreen={active && !pin.offscreen} onLayout={measureIntelligence} />}
               </div>
             );
           })}

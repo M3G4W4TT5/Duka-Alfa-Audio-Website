@@ -53,7 +53,8 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
 
     // Keep an unavailable or stalled GPU from blocking the opening. The
     // canvas fallback runs only if the plate couldn't start the arrival.
-    const startup = window.setTimeout(unavailable, 3500);
+    const startupLimit = 3500;
+    const startup = window.setTimeout(unavailable, startupLimit);
     function unavailable() {
       if (engine.signal.aborted) return;
       clearTimeout(startup);
@@ -116,9 +117,10 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
       if (leaving || !available()) return;
       leaving = true;
       clearTimeout(release);
-      deadline = window.setTimeout(finish, 2700);
-      // Honour a scroll during the opening as soon as the D is assembled.
-      if (root.dataset.landingIntro === "loading" || root.dataset.landingIntro === "assembling") return;
+      // Allow the startup fallback to assemble the mark even on an early tap.
+      const loading = root.dataset.landingIntro === "loading";
+      deadline = window.setTimeout(finish, 2700 + (loading ? startupLimit : 0));
+      if (loading || root.dataset.landingIntro === "assembling") return;
       if (!moving) return dock();
       root.dataset.landingIntro = "gathering";
       if (simulation) simulation.gather(dock);
@@ -158,9 +160,11 @@ export default function IntroPlate({ onComplete }: { onComplete: () => void }) {
         event.preventDefault();
         gather();
       } else if (link?.hash) finish();
+      else if (hero.contains(event.target) && !event.target.closest("a, button")) gather();
     }, { signal });
     document.addEventListener("focusin", (event) => {
-      if (event.target instanceof Element && !hero.contains(event.target) &&
+      // A pointer press on the hero focuses its tabindex=-1 ancestor before click.
+      if (event.target instanceof Element && event.target !== hero.closest("main") && !hero.contains(event.target) &&
           !event.target.closest(".site-header, .skip")) finish();
     }, { signal });
     document.addEventListener("duka:skip-intro", finish, { signal });

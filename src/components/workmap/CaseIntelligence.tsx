@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { copy } from '../../lib/content';
+import type { LabelBox } from '../../lib/workmap/project-labels';
 import type { CaseStudy } from '../../data/workmap/cases';
 import { placeIntelligence, type Fragment, type Intelligence, type IntelligenceBounds, type Placement } from '../../lib/workmap/intelligence-layout';
 import { useRotatingProjectPhotos } from './useRotatingProjectPhotos';
@@ -44,11 +45,12 @@ function TypedDescription({ text, open }: { text: string; open: boolean }) {
 }
 
 type Props = {
+  controls?: LabelBox;
   study: CaseStudy; articleHref: string; intel: Intelligence; width: number; height: number; open: boolean; onScreen: boolean;
   onLayout: (bounds: IntelligenceBounds) => void;
 };
 
-export default function CaseIntelligence({ study, articleHref, intel, width, height, open, onScreen, onLayout }: Props) {
+export default function CaseIntelligence({ study, articleHref, intel, width, height, controls, open, onScreen, onLayout }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [positions, setPositions] = useState<Record<Fragment, Placement>>();
   const photos = study.mapPhotos ?? study.photos;
@@ -63,7 +65,7 @@ export default function CaseIntelligence({ study, articleHref, intel, width, hei
       const sizes = Object.fromEntries(pieces.map((piece) => [
         piece.dataset.fragment, { width: piece.offsetWidth, height: piece.offsetHeight },
       ])) as Record<Fragment, { width: number; height: number }>;
-      const layout = placeIntelligence(intel, width, height, sizes, { width: title.offsetWidth, height: title.offsetHeight });
+      const layout = placeIntelligence(intel, width, height, sizes, { width: title.offsetWidth, height: title.offsetHeight }, controls);
       setPositions(layout.positions);
       onLayout(layout.bounds);
     };
@@ -71,7 +73,7 @@ export default function CaseIntelligence({ study, articleHref, intel, width, hei
     const observer = new ResizeObserver(measure);
     for (const element of [...pieces, title]) observer.observe(element);
     return () => observer.disconnect();
-  }, [intel, width, height, onLayout]);
+  }, [intel, width, height, controls, onLayout]);
 
   return <div ref={root} className="case-intel" data-open={open || undefined} data-placed={!!positions || undefined}
     aria-label={`${study.title} project details`} role="group" inert={!open || !positions}>

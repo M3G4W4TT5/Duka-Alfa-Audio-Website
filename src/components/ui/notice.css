@@ -1,0 +1,26 @@
+.privacy-notice {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.privacy-notice .prose {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+}
+.privacy-notice h2 {
+  font-size: clamp(1.55rem, 2.4vw, 2.25rem);
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+.privacy-notice h2:not(:first-child) {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.privacy-notice p {
+  color: var(--color-muted);
+  margin-bottom: 1rem;
+}
+.notice-link {
+  display: inline-block;
+  max-width: 100%;
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}

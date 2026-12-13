@@ -92,21 +92,33 @@ export const motion = {
 export const notices = {
   privacy: {
     title: 'Privacy Notice',
-    eyebrow: 'Review Draft',
+    eyebrow: 'Updated 13 December 2026',
     intro:
-      'This notice describes the current design review website. It must be completed and reviewed before enquiries are enabled or the business site launches.',
+      'Duka Alfa Audio, based in Prishtina, Kosovo, is responsible for the personal data we process when you visit this site or contact us. You can send privacy questions and requests to our team by email.',
     sections: [
       {
-        title: 'This review website',
-        text: 'The website is hosted on Cloudflare Pages. The contact form is disabled and does not accept enquiries. We have not added analytics, advertising trackers or a newsletter subscription.',
+        title: 'When you visit',
+        text: 'Cloudflare Pages hosts and protects this site. Sanity delivers photos and videos. When your browser requests a page or file, these services receive your IP address, the requested address, the time and information about your browser.\n\nWe rely on our legitimate interest in keeping the site available, fixing errors and preventing abuse. The map and particle effects respond to your movements in your browser. We do not record those movements or ask for your location.',
       },
       {
-        title: 'Third-party links',
-        text: 'Links to WhatsApp, Facebook and Instagram take you to those services. Their own privacy terms apply when you visit them.',
+        title: 'Cookies and browser storage',
+        text: 'We do not use advertising cookies, analytics trackers or social media plug-ins. Cloudflare may use security cookies to prevent abuse.\n\nWhen you use the menu to change pages, your browser tab briefly stores the destination address for the page transition. The address clears when the next page loads or the tab closes.',
       },
       {
-        title: 'Before enquiries are enabled',
-        text: 'The final notice must identify the responsible business and privacy contact, explain the purpose and legal basis for processing, describe the information collected, recipients and processors, retention, relevant international transfers, and the rights and complaint routes that apply.\n\nHosting and security logs, any future cookies, anti-spam service and mail provider must be assessed for the actual configuration. The applicable Kosovo and EU requirements will be reviewed before launch.',
+        title: 'When you contact us',
+        text: 'The form on this site does not send messages. You can email us, call or use WhatsApp. We use your contact details and the information you choose to share to answer you. We need a way to reach you if you want a reply.\n\nWe rely on our legitimate interest in answering business enquiries. If you ask for a quote or book our services, we use the relevant details to prepare the quote or fulfil our agreement with you.',
+      },
+      {
+        title: 'Who receives your information',
+        text: 'Our team handles enquiries through Gmail, phone or WhatsApp, depending on how you contact us. Cloudflare, Sanity and these communication providers may process information outside Kosovo, including in the United States. You can email us for details about how your information is handled abroad.\n\nLinks to social networks, manufacturers and other websites take you to services with their own privacy policies.',
+      },
+      {
+        title: 'How long information is kept',
+        text: 'This site does not store enquiries. Hosting and media providers keep technical logs for as long as needed to deliver files, investigate faults and prevent abuse.\n\nHow long we keep correspondence depends on whether your enquiry or project is still active and whether we need the records to meet a legal obligation or resolve a dispute.',
+      },
+      {
+        title: 'Your rights',
+        text: 'Under Kosovo’s Law No. 06/L-082 on Protection of Personal Data, you can ask for access to your data, correction of errors, deletion or a restriction on how we use it. You can object to processing based on legitimate interests and request a portable copy of your data where applicable.\n\nIf you have a question about a photo or video in which you appear, include the project name or page link so we can find it. You have the right to file a complaint with Kosovo’s Information and Privacy Agency.',
       },
     ],
   },

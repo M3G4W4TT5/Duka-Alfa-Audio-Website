@@ -173,31 +173,34 @@ export default function StoriesCarousel({ stories }: Props) {
             data-home-reveal="photo"
             data-home-reveal-focus
           >
-            <img
-              className="story-photo"
-              src={story.photo.src}
-              srcSet={story.photo.srcSet}
-              sizes={story.photo.srcSet ? "(min-width: 1040px) 38vw, (min-width: 680px) 55vw, 100vw" : undefined}
-              alt={story.photo.alt}
-              style={{ objectPosition: story.photo.position ?? "center" }}
-              loading="lazy"
-              draggable={false}
-            />
+            <picture className="story-image">
+              <img
+                className="story-photo"
+                src={story.photo.src}
+                srcSet={story.photo.srcSet}
+                sizes={story.photo.srcSet ? "(min-width: 1040px) 38vw, (min-width: 680px) 55vw, 100vw" : undefined}
+                alt={story.photo.alt}
+                style={{ objectPosition: story.photo.position ?? "center" }}
+                loading="lazy"
+                draggable={false}
+              />
+            </picture>
             <div className="story-shade" />
             <div className="story-meta">{story.city}</div>
             <div className="story-copy">
               <h3 data-home-reveal="title">{story.title}</h3>
               <a
-                className="menu__link"
+                className="story-link"
                 draggable={false}
                 href={`/cases/${story.slug}/`}
                 data-read-more={story.slug}
                 aria-haspopup="dialog"
                 tabIndex={index >= active && index < active + columns ? 0 : -1}
-                data-home-reveal="fade"
               >
-                <span className="hover-underline">{copy.featuredButton}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="menu__link">
+                  {copy.featuredButton}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
                 <span className="sr-only"> about {story.title}</span>
               </a>
             </div>

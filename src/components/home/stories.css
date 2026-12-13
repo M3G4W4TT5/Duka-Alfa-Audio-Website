@@ -40,6 +40,7 @@
 .stories-track.is-dragging { scroll-snap-type: none; }
 .stories-track.is-dragging a { cursor: grabbing; }
 .story-slide {
+  --card-inset: clamp(1.2rem, 2vw, 2rem);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -48,25 +49,25 @@
   flex: 0 0 calc((100% + var(--gap)) / var(--cards) - var(--gap));
   min-width: 0;
   min-height: clamp(19rem, 24vw, 23rem);
-  padding: clamp(1.2rem, 2vw, 2rem);
+  padding: var(--card-inset);
   gap: 4rem;
   overflow: clip;
   scroll-snap-align: start;
   isolation: isolate;
 }
-.story-slide:focus-within { outline: 2px solid white; outline-offset: -2px; }
-.story-photo, .story-shade {
+.story-image, .story-shade {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+/* The entrance reveal clips the frame independently of the photo zoom. */
+.story-image { z-index: -2; overflow: clip; }
 .story-photo {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  z-index: -2;
-  transition: transform 650ms cubic-bezier(.22,.72,.24,1);
 }
-.story-slide:is(:hover, :focus-within) .story-photo { transform: scale(1.045); }
 .story-shade {
   z-index: -1;
   background: linear-gradient(0deg, #000000f5, #00000096 36%, transparent 68%, #0009);
@@ -76,21 +77,44 @@
   text-transform: uppercase;
   letter-spacing: .06em;
 }
-.story-copy a::after {
-  content: "";
+.story-link {
   position: absolute;
   inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 0 var(--card-inset) calc(var(--card-inset) * .5);
+  text-decoration: none;
 }
+.story-link:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 .story-copy h3 {
   font-size: clamp(1.65rem, 2.3vw, 2.35rem);
   letter-spacing: -.035em;
   font-weight: 700;
   line-height: 1.04;
   text-wrap: balance;
-  margin-bottom: .85rem;
+  margin-bottom: 1.15rem;
   overflow-wrap: anywhere;
 }
-.story-copy .menu__link { gap: .4rem; font-size: .73rem; }
+.story-link .menu__link {
+  gap: .4rem;
+  font-size: .73rem;
+  clip-path: inset(0 calc(100% - var(--story-active, 0) * 100%) 0 0);
+  transition: clip-path 350ms cubic-bezier(.215, .61, .355, 1);
+}
+.story-slide:has(.story-link:focus-visible) { --story-active: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .stories-track:not(.is-dragging) .story-slide:hover { --story-active: 1; }
+}
+@media (hover: none) {
+  .story-slide:active { --story-active: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-photo {
+    transform: scale(calc(1 + var(--story-active, 0) * .045));
+    transition: transform 650ms cubic-bezier(.22,.72,.24,1);
+  }
+}
 @media (max-width: 1039px) {
   .stories-track { --cards: 2; }
 }

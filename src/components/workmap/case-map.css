@@ -510,6 +510,15 @@
   background: #121212ef;
   color: #d7d7d7;
 }
+@container (max-width: 800px) {
+  .map-credits__notice {
+    position: absolute;
+    bottom: calc(100% + 1.5rem);
+    left: 0;
+    width: max-content;
+    max-width: calc(100cqw - 2rem);
+  }
+}
 
 .map-credits__notice a { color: inherit; text-underline-offset: 0.14em; }
 .map-credits__copyright {

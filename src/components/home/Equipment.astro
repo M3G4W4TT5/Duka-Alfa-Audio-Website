@@ -87,8 +87,69 @@ const logoStyles = new Map(await Promise.all(
   }
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let nextGroup: HTMLDetailsElement | null = null;
-  let isClosing = false;
+  let closing = false;
+  let resizing: Animation | undefined;
+  let description: Animation | undefined;
   let alignment: AbortController | undefined;
+
+  // A closing <details> can hide its contents before the grid transition
+  // finishes. Never let a missing finish event block the next disclosure.
+  function watchPanel(group: HTMLDetailsElement, done?: () => void) {
+    const transition = group.querySelector(".equipment-panel")?.getAnimations?.().find(
+      animation => "transitionProperty" in animation && animation.transitionProperty === "grid-template-rows"
+    );
+    resizing = transition;
+    list?.toggleAttribute("data-resizing", !!transition);
+    if (!transition) return done?.();
+
+    const finish = () => {
+      clearTimeout(timeout);
+      if (resizing !== transition) return;
+      resizing = undefined;
+      list?.removeAttribute("data-resizing");
+      done?.();
+    };
+    const duration = Number(transition.effect?.getComputedTiming().endTime ?? 1000);
+    const timeout = window.setTimeout(() => {
+      if (resizing === transition) transition.cancel();
+      finish();
+    }, duration + 100);
+    void transition.finished.then(finish, finish);
+  }
+
+  function openPending() {
+    closing = false;
+    const group = nextGroup;
+    nextGroup = null;
+    if (!group) return;
+
+    const summary = group.querySelector<HTMLElement>(".equipment-summary");
+    const text = group.querySelector<HTMLElement>(".equipment-intro p");
+    const from = summary?.getBoundingClientRect();
+    group.open = true;
+    watchPanel(group);
+    if (!summary || !text || !from || reducedMotion.matches || !text.animate) return;
+
+    // Measure in the same frame so scrolling moves both positions together.
+    // Keep the illustration in its own column as the text rewraps on phones.
+    const to = text.getBoundingClientRect();
+    const start = getComputedStyle(summary);
+    const scale = parseFloat(start.fontSize) / parseFloat(getComputedStyle(text).fontSize);
+    description = text.animate([
+      {
+        transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`,
+        width: `${from.width / scale}px`,
+        height: `${to.height}px`,
+        lineHeight: `${parseFloat(start.lineHeight) / scale}px`,
+        fontWeight: start.fontWeight,
+      },
+      { transform: "none", width: `${to.width}px`, height: `${to.height}px` },
+    ], {
+      duration: Number(resizing?.effect?.getTiming().duration ?? 420),
+      fill: "backwards",
+      easing: resizing ? getComputedStyle(group).getPropertyValue("--equipment-panel-easing").trim() : "ease-out",
+    });
+  }
 
   // Hide the header through both the previous panel's collapse and the new
   // heading's automatic scroll. A manual scroll takes over immediately.
@@ -97,13 +158,15 @@ const logoStyles = new Map(await Promise.all(
     const controller = new AbortController();
     alignment = controller;
     const { signal } = controller;
+    list?.setAttribute("data-aligning", "");
+    signal.addEventListener("abort", () => list?.removeAttribute("data-aligning"), { once: true });
     document.dispatchEvent(new CustomEvent("duka:hide-header", { detail: signal }));
     const interrupt = (event: Event) => {
       if (event.defaultPrevented) return;
       const wheel = event instanceof WheelEvent ? event : null;
       if (wheel && (wheel.ctrlKey || wheel.metaKey || !wheel.deltaY)) return;
       controller.abort();
-      if (isClosing) return;
+      if (closing) return;
       // Chrome can consume the first wheel step just cancelling scrollIntoView.
       // Carry that step through when the pointer is over Equipment.
       let top = window.scrollY;
@@ -120,7 +183,7 @@ const logoStyles = new Map(await Promise.all(
     return controller;
   }
 
-  list?.addEventListener("click", async (event) => {
+  list?.addEventListener("click", (event) => {
     const summary = event.target instanceof Element ? event.target.closest("summary") : null;
     const group = summary?.parentElement;
     if (!(group instanceof HTMLDetailsElement) || group.parentElement !== list || event.defaultPrevented) return;
@@ -128,27 +191,24 @@ const logoStyles = new Map(await Promise.all(
     event.preventDefault();
 
     const currentGroup = list.querySelector<HTMLDetailsElement>(".equipment-group[open]");
-    nextGroup = (isClosing ? nextGroup : currentGroup) === group ? null : group;
+    nextGroup = (closing ? nextGroup : currentGroup) === group ? null : group;
     if (nextGroup) hideHeader();
     else alignment?.abort();
-    if (isClosing) return;
+    if (closing) return;
+    if (!currentGroup) return openPending();
 
-    if (currentGroup) {
-      currentGroup.open = false;
-
-      const panel = currentGroup.querySelector(".equipment-panel");
-      const collapse = panel?.getAnimations().find((animation) =>
-        animation instanceof CSSTransition && animation.transitionProperty === "grid-template-rows"
-      );
-      if (collapse) {
-        isClosing = true;
-        await Promise.allSettled([collapse.finished]);
-        isClosing = false;
-      }
+    closing = true;
+    currentGroup.open = false;
+    if (description && !reducedMotion.matches && description.playState !== "idle") {
+      currentGroup.setAttribute("data-returning", "");
+      description.reverse();
     }
-
-    if (nextGroup) nextGroup.open = true;
-    nextGroup = null;
+    watchPanel(currentGroup, () => {
+      currentGroup.removeAttribute("data-returning");
+      description?.cancel();
+      description = undefined;
+      openPending();
+    });
   });
 
   list?.addEventListener("toggle", ({ target }) => {

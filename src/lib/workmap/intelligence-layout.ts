@@ -93,11 +93,14 @@ function leader(x: number, y: number, size: Size) {
 
 export function placeIntelligence(
   intel: Intelligence, width: number, height: number, sizes: Record<Fragment, Size>, title: Size,
+  controls?: LabelBox,
 ) {
   const compact = width < 580;
   const short = height < 300;
   const radiusX = Math.min(width * (compact ? 0.44 : 0.29), 340);
   const radiusY = Math.min(height * (compact ? 0.32 : 0.27), 215);
+  // The fragment coordinates are relative to the selected pin at map centre.
+  const toolbar = controls && { ...controls, x: controls.x - width / 2, y: controls.y - height / 2 };
   function fit(photoScale: number, gap: number, inset: number, allowOverlap = false) {
     const occupied: LabelBox[] = [
       { x: -title.width * (compact ? 0.5 : intel.titleAnchor / 100) - gap, y: -title.height - 18 - gap,
@@ -105,6 +108,7 @@ export function placeIntelligence(
       { x: 14 - gap, y: 14 - gap, width: 94 + 2 * gap, height: 39 + 2 * gap },
       { x: -17, y: -17, width: 34, height: 34 },
     ];
+    if (toolbar) occupied.push(toolbar);
     const pieces = intel.sectors.map(({ fragment, angle, radius }) => {
       const scale = fragment === 'wide' || fragment === 'detail' ? photoScale : 1;
       const size = { width: sizes[fragment].width * scale, height: sizes[fragment].height * scale };
@@ -127,6 +131,10 @@ export function placeIntelligence(
       if (index === pieces.length) return true;
       const { fragment, scale, size, limit, target } = pieces[index];
       const options = fragmentOptions(target, size, limit, gap, occupied, intel.obstacles, allowOverlap);
+      if (toolbar && allowOverlap) {
+        // Even on very short maps prefer a readable link over a covered one.
+        options.sort((a, b) => overlap(footprint(a, size, gap), toolbar) - overlap(footprint(b, size, gap), toolbar));
+      }
       for (const { x, y } of options) {
         if (++attempts > 500) return false;
         occupied.push(footprint({ x, y }, size, gap));
@@ -138,7 +146,7 @@ export function placeIntelligence(
       }
       return false;
     };
-    if (place(0)) return { positions, bounds: { intel, boxes: occupied } };
+    if (place(0)) return { positions, bounds: { intel, boxes: occupied.filter(box => box !== toolbar) } };
   }
   const roomy = fit(1, short ? 2 : 4, short ? 5 : compact ? 13 : 26);
   if (roomy) return roomy;

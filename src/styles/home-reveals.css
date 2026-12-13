@@ -7,18 +7,18 @@ main [data-home-reveal="photo"] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-home-reveal="photo"][data-ready] > :is(img, .service-card-photo-mask) {
+  [data-home-reveal="photo"][data-ready] > :is(picture, .service-card-photo-mask) {
     clip-path: inset(0);
     scale: 1;
     transform-origin: 0 100%;
   }
 
-  [data-home-reveal="photo"][data-ready]:not([data-shown]) > :is(img, .service-card-photo-mask) {
+  [data-home-reveal="photo"][data-ready]:not([data-shown]) > :is(picture, .service-card-photo-mask) {
     clip-path: inset(40% 40% 0 0);
     scale: .8;
   }
 
-  [data-home-reveal="photo"][data-ready][data-shown] > :is(img, .service-card-photo-mask) {
+  [data-home-reveal="photo"][data-ready][data-shown] > :is(picture, .service-card-photo-mask) {
     transition: clip-path .9s var(--reveal-ease), scale .9s var(--reveal-ease);
   }
 
@@ -35,7 +35,7 @@ main [data-home-reveal="photo"] {
     transition: none;
   }
 
-  [data-home-reveal="photo"][data-ready][data-immediate] > :is(img, .service-card-photo-mask) {
+  [data-home-reveal="photo"][data-ready][data-immediate] > :is(picture, .service-card-photo-mask) {
     transition: none;
   }
 }
